@@ -1,7 +1,6 @@
-import { PUBLIC_SUPABASE_PUBLISHABLE_KEY, PUBLIC_SUPABASE_URL } from "$env/static/public";
+import { getSupabaseAdmin } from "$api/services/server-service";
 import { type FeeCode, type ReceiptData, type ReceiptItem } from "$lib/types";
 import { parseCSVAmount } from "$utils/math";
-import { createClient } from "@supabase/supabase-js";
 import { fail } from "@sveltejs/kit";
 import type { Actions, PageServerLoad } from "./$types";
 
@@ -25,7 +24,7 @@ export const actions: Actions = {
     }
 
     try {
-      const supabase = createClient(PUBLIC_SUPABASE_URL, PUBLIC_SUPABASE_PUBLISHABLE_KEY);
+      const supabase = getSupabaseAdmin();
 
       const { data: receiptRow, error: receiptErr } = await supabase
         .from("acknowledgment_receipts")
@@ -83,7 +82,7 @@ export const actions: Actions = {
 
       if (userIds.length > 0) {
         const { data: users, error: usersErr } = await supabase
-          .from("users")
+          .from("users_view")
           .select("*")
           .in("id", userIds);
 
