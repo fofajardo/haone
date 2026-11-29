@@ -94,7 +94,7 @@ export const columns: ColumnDef<PaymentRequestRecord>[] = [
       const amountSnippet = createRawSnippet<[{ amount: number }]>((p) => ({
         render: () => `<div class="text-right font-bold">${formatAccounting(p().amount)}</div>`
       }));
-      return renderSnippet(amountSnippet, { amount: r.waterFee + r.assocFee + r.misc });
+      return renderSnippet(amountSnippet, { amount: r.amount });
     }
   }
 ];

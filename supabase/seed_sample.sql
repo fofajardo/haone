@@ -41,11 +41,11 @@ INSERT INTO officers (
 
 -- Default fee codes
 INSERT INTO public.fee_codes (
-  label, short_label, color, can_waive, is_mandatory, payment_request_field, sort_order
+  label, short_label, color, can_waive, is_mandatory, sort_order
 ) VALUES
-  ('Water Fee', 'Water', '#06b6d4', true, true, 'waterFee', 0),
-  ('Association Fee', 'Association', '#3b82f6', true, true, 'assocFee', 1),
-  ('Miscellaneous', 'Misc', '#f59e0b', false, false, 'misc', 2)
+  ('Water Fee', 'Water', '#06b6d4', true, true, 0),
+  ('Association Fee', 'Association', '#3b82f6', true, true, 1),
+  ('Miscellaneous', 'Misc', '#f59e0b', false, false, 2)
 ON CONFLICT (label) DO NOTHING;
 
 -- Seed terms from student_terms reference (399 rows)

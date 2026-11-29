@@ -435,19 +435,24 @@ export interface LaundryRecord {
   raw: string[];
 }
 
+export interface PaymentRequestItemRecord {
+  feeCode: FeeCode;
+  value: number;
+}
+
 export interface PaymentRequestRecord {
   id: string;
   residentId: string;
   date: string;
-  waterFee: number;
-  assocFee: number;
-  misc: number;
+  items: PaymentRequestItemRecord[];
+  amount: number;
   mop: string;
   type: string;
   proofLink: string;
   status: string;
   notes: string;
   statusReason?: string;
+  name?: string;
   raw: string[];
 }
 
@@ -760,12 +765,11 @@ export interface FeeCodeConfig {
   color: string;
   canWaive: boolean;
   isMandatory: boolean;
-  paymentRequestField?: "waterFee" | "assocFee" | "misc";
   sortOrder: number;
 }
 
 export function getJournalFeeValue(
-  record: { items?: JournalItemRecord[]; feeCode?: FeeCode; value?: number },
+  record: { items?: { feeCode: FeeCode; value: number }[]; feeCode?: FeeCode; value?: number },
   code: FeeCode
 ): number {
   if (record.items && record.items.length > 0) {
@@ -780,32 +784,14 @@ export function getJournalFeeValue(
 }
 
 export function getJournalActiveItems(
-  record:
-    | { items?: JournalItemRecord[]; feeCode?: FeeCode; value?: number }
-    | Pick<PaymentRequestRecord, "waterFee" | "assocFee" | "misc">,
+  record: { items?: { feeCode: FeeCode; value: number }[]; feeCode?: FeeCode; value?: number },
   configs: FeeCodeConfig[] = []
 ): { code: FeeCode; name: string; amount: number }[] {
-  if ("waterFee" in record || "assocFee" in record) {
-    const pr = record as Pick<PaymentRequestRecord, "waterFee" | "assocFee" | "misc">;
-    return configs
-      .filter((cfg) => Boolean(cfg.paymentRequestField))
-      .map((cfg) => ({
-        code: cfg.code,
-        name: cfg.label,
-        amount: pr[cfg.paymentRequestField!] || 0
-      }))
-      .filter((item) => item.amount !== 0);
-  }
-  const jr = record as {
-    items?: JournalItemRecord[];
-    feeCode?: FeeCode;
-    value?: number;
-  };
   return configs
     .map((cfg) => ({
-      code: cfg.code,
+      code: cfg.id,
       name: cfg.label,
-      amount: getJournalFeeValue(jr, cfg.code)
+      amount: getJournalFeeValue(record, cfg.id)
     }))
     .filter((item) => item.amount !== 0);
 }

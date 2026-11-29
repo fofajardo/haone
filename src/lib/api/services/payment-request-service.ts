@@ -79,22 +79,31 @@ export const paymentRequestService = {
       }
     });
 
-    const items: PaymentRequestRecord[] = data.map((row: any) => ({
-      id: row.id,
-      residentId: row.resident_id,
-      date: row.date,
-      waterFee: row.water_fee ?? 0,
-      assocFee: row.assoc_fee ?? 0,
-      misc: row.misc ?? 0,
-      mop: row.mop || "",
-      type: row.type || "",
-      proofLink: row.proof_link || "",
-      status: (row.status || PaymentRequestStatus.PENDING).trim().toUpperCase(),
-      notes: row.notes || "",
-      statusReason: row.status_reason || "",
-      name: userMap.get(row.resident_id) || "",
-      raw: row
-    }));
+    const items: PaymentRequestRecord[] = data.map((row: any) => {
+      const rawItems = Array.isArray(row.items) ? row.items : [];
+      const mappedItems = rawItems
+        .map((it: any) => ({
+          feeCode: String(it.fee_code ?? it.feeCode ?? ""),
+          value: Number(it.value ?? 0)
+        }))
+        .filter((it: any) => Boolean(it.feeCode) && it.value !== 0);
+
+      return {
+        id: row.id,
+        residentId: row.resident_id,
+        date: row.date,
+        items: mappedItems,
+        amount: mappedItems.reduce((sum: number, it: { value: number }) => sum + it.value, 0),
+        mop: row.mop || "",
+        type: row.type || "",
+        proofLink: row.proof_link || "",
+        status: (row.status || PaymentRequestStatus.PENDING).trim().toUpperCase(),
+        notes: row.notes || "",
+        statusReason: row.status_reason || "",
+        name: userMap.get(row.resident_id) || "",
+        raw: row
+      };
+    });
 
     if (isPaginated) {
       return {
@@ -113,13 +122,18 @@ export const paymentRequestService = {
     if (!supabase) {
       return;
     }
+    const jsonItems = (data.items || [])
+      .filter((it) => Boolean(it.feeCode) && Number(it.value) !== 0)
+      .map((it) => ({
+        fee_code: it.feeCode,
+        value: Number(it.value)
+      }));
+
     const { error } = await supabase.from("payment_requests").insert({
       id: data.id || crypto.randomUUID(),
       resident_id: data.residentId,
       date: data.date,
-      water_fee: data.waterFee ?? 0,
-      assoc_fee: data.assocFee ?? 0,
-      misc: data.misc ?? 0,
+      items: jsonItems,
       mop: data.mop,
       type: data.type,
       proof_link: data.proofLink,

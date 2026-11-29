@@ -1,10 +1,17 @@
 <script lang="ts">
   import { pageState } from "$state/page-info.svelte";
+  import { feeCodesState } from "$state/fee-codes.svelte";
   import { onMount } from "svelte";
   import { addPaymentRequest } from "$api/controllers/payment-request-controller";
+  import { fetchResidentStatus } from "$api/controllers/resident-controller";
   import { fetchServer } from "$utils/api-client";
   import { formatCurrency, formatAccounting } from "$utils/formatters";
-  import { TransactionType, type ResidentRecord } from "$lib/types";
+  import {
+    TransactionType,
+    type FeeCode,
+    type PaymentRequestItemRecord,
+    type ResidentRecord
+  } from "$lib/types";
   import { Button } from "$ui/button";
   import { Input } from "$ui/input";
   import { Label } from "$ui/label";
@@ -37,36 +44,38 @@
 
   let formData = $state({
     date: new Date().toISOString().split("T")[0],
-    waterFee: "0",
-    assocFee: "0",
-    miscFee: "0",
+    fees: {} as Record<FeeCode, string>,
     mop: "GCASH",
     proofLink: "",
     notes: ""
   });
 
-  const waterLimit = $derived(resident?.waterBal || 0);
-  const assocLimit = $derived(resident?.assocBal || 0);
+  const totalAmount = $derived(
+    feeCodesState.list.reduce(
+      (sum, cfg) => sum + (parseFloat(formData.fees[cfg.id] || "0") || 0),
+      0
+    )
+  );
 
-  const currentWaterBal = $derived.by(() => {
-    if (!resident) return 0;
-    return waterLimit - (Number(formData.waterFee) || 0);
-  });
+  function getFeeLimit(code: FeeCode): number {
+    return resident?.feeBalances?.[code]?.balance ?? 0;
+  }
 
-  const currentAssocBal = $derived.by(() => {
-    if (!resident) return 0;
-    return assocLimit - (Number(formData.assocFee) || 0);
-  });
-
-  import { fetchResidentStatus } from "$api/controllers/resident-controller";
+  function getRemainingBalance(code: FeeCode): number {
+    if (!resident) {
+      return 0;
+    }
+    return getFeeLimit(code) - (Number(formData.fees[code]) || 0);
+  }
 
   async function loadData() {
     isLoading = true;
     error = null;
     try {
-      const statusData = await fetchResidentStatus();
+      const [statusData] = await Promise.all([fetchResidentStatus(), feeCodesState.load()]);
       resident = statusData.account;
       mopTypes = statusData.mopTypes;
+      formData.fees = Object.fromEntries(feeCodesState.list.map((cfg) => [cfg.id, "0"]));
       if (!resident) {
         return;
       }
@@ -83,13 +92,18 @@
   });
 
   async function handleSubmit() {
-    if (!resident) return;
+    if (!resident) {
+      return;
+    }
 
-    const water = parseFloat(formData.waterFee) || 0;
-    const assoc = parseFloat(formData.assocFee) || 0;
-    const misc = parseFloat(formData.miscFee) || 0;
+    const items: PaymentRequestItemRecord[] = feeCodesState.list
+      .map((cfg) => ({
+        feeCode: cfg.id,
+        value: parseFloat(formData.fees[cfg.id] || "0") || 0
+      }))
+      .filter((item) => item.value !== 0);
 
-    if (water === 0 && assoc === 0 && misc === 0) {
+    if (items.length === 0) {
       toast.error("Please enter at least one fee amount");
       return;
     }
@@ -107,6 +121,8 @@
       toast.error("Invalid proof of payment. Please provide a valid URL.");
       return;
     }
+
+    const hasNonMandatory = items.some((item) => !feeCodesState.byCode[item.feeCode]?.isMandatory);
 
     isSubmitting = true;
     try {
@@ -126,16 +142,17 @@
         id: crypto.randomUUID(),
         residentId: resident!.residentId,
         date: formData.date,
-        waterFee: water,
-        assocFee: assoc,
-        misc: misc,
+        items,
+        amount: items.reduce((sum, item) => sum + item.value, 0),
         mop: formData.mop,
-        type: misc > 0 ? TransactionType.COLLECTION_OTHERS : TransactionType.COLLECTION,
+        type: hasNonMandatory ? TransactionType.COLLECTION_OTHERS : TransactionType.COLLECTION,
         proofLink: finalProofLink,
         status: "PENDING",
         notes: formData.notes
       });
-      if (previewUrl) URL.revokeObjectURL(previewUrl);
+      if (previewUrl) {
+        URL.revokeObjectURL(previewUrl);
+      }
       toast.success("Payment submitted successfully");
       goto("/resident/payment-requests");
     } catch (e: any) {
@@ -189,119 +206,76 @@
             </Label>
 
             <div class="space-y-6">
-              <!-- Water Fee Row -->
-              <div class="grid gap-4 md:grid-cols-2">
-                <div class="space-y-1.5">
-                  <Label>Water Fee</Label>
-                  <div class="flex items-center gap-2">
+              {#each feeCodesState.list as cfg (cfg.id)}
+                {#if cfg.isMandatory}
+                  {@const limit = getFeeLimit(cfg.id)}
+                  {@const newBal = getRemainingBalance(cfg.id)}
+                  <div class="grid gap-4 md:grid-cols-2">
+                    <div class="space-y-1.5">
+                      <Label>{cfg.label}</Label>
+                      <div class="flex items-center gap-2">
+                        <Input
+                          type="number"
+                          step="0.01"
+                          bind:value={formData.fees[cfg.id]}
+                          disabled={isSubmitting}
+                          class="text-right font-mono"
+                        />
+                        <Tooltip.Root>
+                          <Tooltip.Trigger>
+                            {#snippet child({ props })}
+                              <Button
+                                variant="outline"
+                                size="icon"
+                                class="h-9 w-9 shrink-0"
+                                {...props}
+                                onclick={() => (formData.fees[cfg.id] = limit.toString())}
+                                disabled={limit <= 0 || isSubmitting}
+                                icon={ArrowLeftToLine}
+                              />
+                            {/snippet}
+                          </Tooltip.Trigger>
+                          <Tooltip.Content>
+                            <p class="text-xs font-bold">
+                              Pay remaining {cfg.shortLabel.toLowerCase()} balance
+                            </p>
+                          </Tooltip.Content>
+                        </Tooltip.Root>
+                      </div>
+                    </div>
+                    <div class="space-y-1.5">
+                      <Label>New {cfg.shortLabel} Balance</Label>
+                      <div
+                        class="flex h-9 items-center justify-between rounded-md bg-muted/20 px-3"
+                      >
+                        {#if newBal < 0}
+                          <Badge variant="destructive" class="font-bold">OVERPAID</Badge>
+                        {:else}
+                          <span></span>
+                        {/if}
+                        <div
+                          class="font-mono text-sm font-bold {newBal > 0
+                            ? 'text-destructive'
+                            : 'text-primary'}"
+                        >
+                          {formatAccounting(newBal)}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                {:else}
+                  <div class="space-y-1.5">
+                    <Label>{cfg.label}</Label>
                     <Input
                       type="number"
                       step="0.01"
-                      bind:value={formData.waterFee}
+                      bind:value={formData.fees[cfg.id]}
                       disabled={isSubmitting}
                       class="text-right font-mono"
                     />
-                    <Tooltip.Root>
-                      <Tooltip.Trigger>
-                        {#snippet child({ props })}
-                          <Button
-                            variant="outline"
-                            size="icon"
-                            class="h-9 w-9 shrink-0"
-                            {...props}
-                            onclick={() => (formData.waterFee = waterLimit.toString())}
-                            disabled={waterLimit <= 0 || isSubmitting}
-                            icon={ArrowLeftToLine}
-                          />
-                        {/snippet}
-                      </Tooltip.Trigger>
-                      <Tooltip.Content>
-                        <p class="text-xs font-bold">Pay remaining water balance</p>
-                      </Tooltip.Content>
-                    </Tooltip.Root>
                   </div>
-                </div>
-                <div class="space-y-1.5">
-                  <Label>New Water Balance</Label>
-                  <div class="flex h-9 items-center justify-between rounded-md bg-muted/20 px-3">
-                    {#if currentWaterBal < 0}
-                      <Badge variant="destructive" class="font-bold">OVERPAID</Badge>
-                    {:else}
-                      <span></span>
-                    {/if}
-                    <div
-                      class="font-mono text-sm font-bold {currentWaterBal > 0
-                        ? 'text-destructive'
-                        : 'text-primary'}"
-                    >
-                      {formatAccounting(currentWaterBal)}
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <!-- Association Fee Row -->
-              <div class="grid gap-4 md:grid-cols-2">
-                <div class="space-y-1.5">
-                  <Label>Association Fee</Label>
-                  <div class="flex items-center gap-2">
-                    <Input
-                      type="number"
-                      step="0.01"
-                      bind:value={formData.assocFee}
-                      disabled={isSubmitting}
-                      class="text-right font-mono"
-                    />
-                    <Tooltip.Root>
-                      <Tooltip.Trigger>
-                        {#snippet child({ props })}
-                          <Button
-                            variant="outline"
-                            size="icon"
-                            class="h-9 w-9 shrink-0"
-                            {...props}
-                            onclick={() => (formData.assocFee = assocLimit.toString())}
-                            disabled={assocLimit <= 0 || isSubmitting}
-                            icon={ArrowLeftToLine}
-                          />
-                        {/snippet}
-                      </Tooltip.Trigger>
-                      <Tooltip.Content>
-                        <p class="text-xs font-bold">Pay remaining assoc balance</p>
-                      </Tooltip.Content>
-                    </Tooltip.Root>
-                  </div>
-                </div>
-                <div class="space-y-1.5">
-                  <Label>New Association Balance</Label>
-                  <div class="flex h-9 items-center justify-between rounded-md bg-muted/20 px-3">
-                    {#if currentAssocBal < 0}
-                      <Badge variant="destructive" class="font-bold">OVERPAID</Badge>
-                    {:else}
-                      <span></span>
-                    {/if}
-                    <div
-                      class="font-mono text-sm font-bold {currentAssocBal > 0
-                        ? 'text-destructive'
-                        : 'text-primary'}"
-                    >
-                      {formatAccounting(currentAssocBal)}
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <!-- Misc Fee Row -->
-              <div class="space-y-1.5">
-                <Label>Misc / Other Payments</Label>
-                <Input
-                  type="number"
-                  step="0.01"
-                  bind:value={formData.miscFee}
-                  disabled={isSubmitting}
-                  class="text-right font-mono"
-                />
-              </div>
+                {/if}
+              {/each}
             </div>
           </div>
 
@@ -351,11 +325,7 @@
             <div>
               <p class="text-xs font-bold tracking-widest text-brand uppercase">Total Amount</p>
               <p class="text-3xl font-black text-brand tabular-nums">
-                {formatCurrency(
-                  (parseFloat(formData.waterFee) || 0) +
-                    (parseFloat(formData.assocFee) || 0) +
-                    (parseFloat(formData.miscFee) || 0)
-                )}
+                {formatCurrency(totalAmount)}
               </p>
             </div>
           </div>

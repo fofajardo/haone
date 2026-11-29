@@ -62,14 +62,12 @@
       filtered.forEach((p) => {
         const resident = r.find((res) => res.residentId === p.residentId);
         const user = u.find((usr) => usr.id === p.residentId);
-        const items = feeCodesState.codes
-          .map((code) => ({
-            feeCode: code,
-            value: feeCodesState.byCode[code].paymentRequestField
-              ? p[feeCodesState.byCode[code].paymentRequestField!] || 0
-              : 0
-          }))
-          .filter((item) => item.value !== 0);
+        const items = (p.items || [])
+          .filter((item) => item.value !== 0)
+          .map((item) => ({
+            feeCode: item.feeCode,
+            value: item.value
+          }));
 
         stagedForms[p.id] = {
           date: p.date,
@@ -282,24 +280,20 @@
                   </div>
                 {/if}
 
-                <div class="mt-1 flex justify-between border-t pt-2 text-sm">
-                  <span class="font-medium">Water Fee:</span>
-                  <span>{formatAmount(currentPayment.waterFee)}</span>
-                </div>
-                <div class="flex justify-between text-sm">
-                  <span class="font-medium">Association Fee:</span>
-                  <span>{formatAmount(currentPayment.assocFee)}</span>
-                </div>
-                <div class="flex justify-between text-sm">
-                  <span class="font-medium">Miscellaneous:</span>
-                  <span>{formatAmount(currentPayment.misc)}</span>
+                <div class="mt-1 space-y-1 border-t pt-2 text-sm">
+                  {#each currentPayment.items as item (item.feeCode)}
+                    <div class="flex justify-between">
+                      <span class="font-medium">
+                        {feeCodesState.byCode[item.feeCode]?.label || item.feeCode}:
+                      </span>
+                      <span>{formatAmount(item.value)}</span>
+                    </div>
+                  {/each}
                 </div>
                 <div class="mt-1 flex justify-between border-t pt-2 text-sm font-bold">
                   <span>Total:</span>
                   <span class="text-primary">
-                    {formatAmount(
-                      currentPayment.waterFee + currentPayment.assocFee + currentPayment.misc
-                    )}
+                    {formatAmount(currentPayment.amount)}
                   </span>
                 </div>
 

@@ -9,7 +9,6 @@ function mapRow(row: any): FeeCodeConfig {
     color: row.color,
     canWaive: Boolean(row.can_waive),
     isMandatory: Boolean(row.is_mandatory),
-    paymentRequestField: row.payment_request_field ?? undefined,
     sortOrder: Number(row.sort_order ?? 0)
   };
 }
@@ -50,7 +49,6 @@ export const feeCodeService = {
       color: config.color,
       can_waive: config.canWaive,
       is_mandatory: config.isMandatory ?? false,
-      payment_request_field: config.paymentRequestField || null,
       sort_order: config.sortOrder ?? 0
     };
 
