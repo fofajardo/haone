@@ -78,7 +78,6 @@ export const handle: Handle = async ({ event, resolve }) => {
 export const handleError: HandleServerError = ({ error }) => {
   console.error(error);
   return {
-    message: (error as Error)?.message ?? "An unexpected error occurred",
-    stack: (error as Error)?.stack ?? ""
+    message: "An unexpected error occurred"
   };
 };
