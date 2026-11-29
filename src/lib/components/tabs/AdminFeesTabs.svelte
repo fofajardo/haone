@@ -1,12 +1,12 @@
 <script lang="ts">
   import { goto } from "$app/navigation";
   import * as Tabs from "$ui/tabs";
-  import { GraduationCap, Tags } from "@lucide/svelte";
+  import { GraduationCap, Landmark, Tags } from "@lucide/svelte";
 
   let {
     active = "fee-codes"
   }: {
-    active?: "fee-codes" | "terms";
+    active?: "fee-codes" | "terms" | "fund-accounts";
   } = $props();
 
   function handleTabChange(value: string) {
@@ -14,6 +14,8 @@
       goto("/admin/fees");
     } else if (value === "terms") {
       goto("/admin/fees/terms");
+    } else if (value === "fund-accounts") {
+      goto("/admin/fees/fund-accounts");
     }
   }
 </script>
@@ -27,6 +29,10 @@
     <Tabs.Trigger value="terms" class="flex items-center gap-1.5">
       <GraduationCap class="h-3.5 w-3.5" />
       Terms
+    </Tabs.Trigger>
+    <Tabs.Trigger value="fund-accounts" class="flex items-center gap-1.5">
+      <Landmark class="h-3.5 w-3.5" />
+      Fund Accounts
     </Tabs.Trigger>
   </Tabs.List>
 </Tabs.Root>
