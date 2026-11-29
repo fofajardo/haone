@@ -2,14 +2,18 @@
   import { onMount, untrack } from "svelte";
   import { auth } from "$state/auth.svelte";
   import { page } from "$app/state";
-  import { brandingState } from "$state/branding.svelte";
   import { settings } from "$state/settings.svelte";
   import { fundAccountsState } from "$state/fund-accounts.svelte";
   import { fetchJournalEntries } from "$api/controllers/journal-controller";
   import { termService } from "$api/services/term-service";
   import { termsState } from "$state/terms.svelte";
   import { parseRef } from "$utils/parsers";
-  import { formatAmount, formatAccounting, formatTermLabel } from "$utils/formatters";
+  import {
+    formatAccountName,
+    formatAmount,
+    formatAccounting,
+    formatTermLabel
+  } from "$utils/formatters";
   import * as Card from "$ui/card";
   import { Button } from "$ui/button";
   import { Input } from "$ui/input";
@@ -70,6 +74,44 @@
   }: Props = $props();
 
   let accounts = $state<ResidentRecord[]>([]);
+  const residentAccountsWithOrg = $derived.by(() => {
+    const orgName = formatAccountName();
+    const orgEntry: ResidentRecord = {
+      email: "No Resident",
+      name: orgName,
+      stno: "",
+      period: formData.period || "",
+      room: "",
+      bed: "",
+      waterBase: 0,
+      waterPaid: 0,
+      waterWaived: 0,
+      waterBal: 0,
+      assocBase: 0,
+      assocPaid: 0,
+      assocWaived: 0,
+      assocBal: 0,
+      totalBase: 0,
+      paid: 0,
+      waived: 0,
+      bal: 0,
+      isFullyPaid: true,
+      notes: "",
+      college: "",
+      program: "",
+      ceIssued: "",
+      ceRefNo: "",
+      ceLink: "",
+      ceFullName: "",
+      id: "__association__",
+      residentId: "",
+      ledgerId: "",
+      checkInDate: "",
+      type: "",
+      raw: []
+    };
+    return [orgEntry, ...accounts];
+  });
   let academicTerms = $state<{ value: string; label: string }[]>([]);
   let mopTypes = $state<{ value: string; label: string }[]>([]);
   const mopOptions = $derived(mopTypes);
@@ -396,11 +438,23 @@
   }
 
   function selectAccount(a: ResidentRecord) {
+    if (!a.residentId) {
+      clearAccount();
+      return;
+    }
     formData.accountName = a.name;
     formData.accountStNo = a.stno;
     formData.accountId = a.residentId;
     accountSearch = a.name;
     selectedResident = a;
+  }
+
+  function clearAccount() {
+    formData.accountName = "";
+    formData.accountStNo = "";
+    formData.accountId = "";
+    accountSearch = formatAccountName();
+    selectedResident = null;
   }
 
   function confirmSubmitForInactiveTerm() {
@@ -424,9 +478,19 @@
     );
   }
 
+  const requiresResident = $derived(
+    formData.type === TransactionType.COLLECTION || formData.type === TransactionType.WAIVED
+  );
+  const isMissingRequiredResident = $derived(requiresResident && !formData.accountId);
+
   async function handleSubmit() {
-    if (!formData.creatorId || !formData.accountId) {
-      error = "Please select both a Recorder and an Account.";
+    if (!formData.creatorId) {
+      error = "Please select a Recorder.";
+      return;
+    }
+
+    if (isMissingRequiredResident) {
+      error = "Please select a Resident for this transaction type.";
       return;
     }
 
@@ -756,11 +820,11 @@
               {#if !isFundsOnly}
                 <div class="relative space-y-3">
                   <AccountCombobox
-                    label="Account"
+                    label="Resident"
                     placeholder="Search resident email or name…"
-                    {accounts}
+                    accounts={residentAccountsWithOrg}
                     filter={(a) =>
-                      a.email === "_funds" || !formData.period || a.period === formData.period}
+                      !a.residentId || !formData.period || a.period === formData.period}
                     onSelect={selectAccount}
                     bind:value={accountSearch}
                   />
@@ -773,7 +837,7 @@
                         >Current Selection</span
                       >
                       <span class="text-xs font-bold text-foreground/80"
-                        >{formData.accountName || "None selected"}</span
+                        >{formatAccountName(formData.accountName)}</span
                       >
                       {#if formData.accountStNo}
                         <span class="mt-0.5 font-mono text-xs text-muted-foreground"
@@ -782,7 +846,7 @@
                       {/if}
                     </div>
 
-                    {#if formData.type === TransactionType.COLLECTION && selectedResident && selectedResident.email !== "_funds"}
+                    {#if formData.type === TransactionType.COLLECTION && selectedResident}
                       <Dialog.Root bind:open={isStandingOpen}>
                         <Dialog.Trigger>
                           {#snippet child({ props })}
@@ -837,7 +901,7 @@
                           step="0.01"
                           bind:value={formData.fees[code]}
                           max={hasBalanceLimit && !allowOverpayment ? feeLimit : undefined}
-                          disabled={!formData.accountId || isSubmitting || isEos}
+                          disabled={isMissingRequiredResident || isSubmitting || isEos}
                           class="text-right font-mono"
                         />
                         {#if hasBalanceLimit}
@@ -918,7 +982,7 @@
                   <Combobox
                     bind:value={formData.mop}
                     options={mopOptions}
-                    disabled={!formData.accountId || isSubmitting}
+                    disabled={isMissingRequiredResident || isSubmitting}
                     class="w-full"
                   />
                 </div>
@@ -928,7 +992,7 @@
                     <Combobox
                       bind:value={formData.mopTo}
                       options={mopOptions}
-                      disabled={!formData.accountId || isSubmitting}
+                      disabled={isMissingRequiredResident || isSubmitting}
                       class="w-full"
                     />
                   </div>
@@ -942,7 +1006,7 @@
                   <Label>Reference Number</Label>
                   <Input
                     bind:value={formData.mopRefNo}
-                    disabled={!formData.accountId || isSubmitting}
+                    disabled={isMissingRequiredResident || isSubmitting}
                     placeholder="e.g., Transaction ID"
                   />
                 </div>
@@ -950,7 +1014,7 @@
                   <Label>InstaPay Invoice Number</Label>
                   <Input
                     bind:value={formData.instapayInvoice}
-                    disabled={!formData.accountId || isSubmitting}
+                    disabled={isMissingRequiredResident || isSubmitting}
                     placeholder="Optional"
                   />
                 </div>
@@ -988,7 +1052,7 @@
           <div class="flex justify-end gap-3 border-t pt-4">
             <Button
               onclick={handleSubmit}
-              disabled={!formData.accountId || !formData.creatorId}
+              disabled={isMissingRequiredResident || !formData.creatorId}
               isLoading={isSubmitting}
               icon={Save}
               class="min-w-30"
