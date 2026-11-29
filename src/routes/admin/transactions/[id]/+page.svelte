@@ -35,6 +35,7 @@
   const id = $derived(page.params.id);
 
   import { getJournalActiveItems, type JournalRecord } from "$lib/types";
+  import { feeCodesState } from "$state/fee-codes.svelte";
   import { fetchResidents } from "$api/controllers/resident-controller";
   import { toast } from "svelte-sonner";
   import Banner from "$components/content/Banner.svelte";
@@ -158,7 +159,7 @@
     loadTransaction();
   });
 
-  const fees = $derived(transaction ? getJournalActiveItems(transaction) : []);
+  const fees = $derived(transaction ? getJournalActiveItems(transaction, feeCodesState.list) : []);
 
   const total = $derived(fees.reduce((sum: number, f: { amount: number }) => sum + f.amount, 0));
   const mopInfo = $derived(transaction ? parseRef(transaction.mopRefNo) : null);

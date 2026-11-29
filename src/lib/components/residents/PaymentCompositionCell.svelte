@@ -2,6 +2,7 @@
   import { formatAccounting } from "$utils/formatters";
   import { translateTransactionType } from "$utils/translators";
   import { getJournalActiveItems, type JournalRecord, type PaymentRequestRecord } from "$lib/types";
+  import { feeCodesState } from "$state/fee-codes.svelte";
 
   let {
     record,
@@ -11,7 +12,7 @@
     variant: "account" | "composition" | "mop" | "total";
   } = $props();
 
-  const activeItems = $derived(getJournalActiveItems(record));
+  const activeItems = $derived(getJournalActiveItems(record, feeCodesState.list));
 </script>
 
 <div class="flex flex-col">

@@ -25,6 +25,7 @@
   import AdminTransactionsTabs from "$components/tabs/AdminTransactionsTabs.svelte";
   import { columns } from "./columns";
   import { getJournalActiveItems, type JournalRecord, type ReceiptData } from "$lib/types";
+  import { feeCodesState } from "$state/fee-codes.svelte";
 
   let queue = $state<JournalRecord[]>([]);
   let selectedIndices = $state<Set<string>>(new Set());
@@ -112,7 +113,7 @@
         transactionType: record.type,
         branding: brandingState.selectedKey,
         stno: record.stno.toString(),
-        items: getJournalActiveItems(record).map((item) => ({
+        items: getJournalActiveItems(record, feeCodesState.list).map((item) => ({
           name: item.name,
           amount: item.amount
         }))
