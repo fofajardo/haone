@@ -109,8 +109,8 @@ export const announcementService = {
     const { error } = await supabase.from("announcements").insert({
       id: data.id || crypto.randomUUID(),
       creator_id: data.creatorId,
-      start_date: data.startDate,
-      expiry_date: data.expiryDate,
+      start_date: data.startDate?.trim() || null,
+      expiry_date: data.expiryDate?.trim() || null,
       is_indefinite: data.isIndefinite ?? false,
       is_admin_only: data.isAdminOnly ?? false,
       is_unlisted: data.isUnlisted ?? false,
@@ -137,10 +137,10 @@ export const announcementService = {
       payload.content = data.content;
     }
     if (data.startDate !== undefined) {
-      payload.start_date = data.startDate;
+      payload.start_date = data.startDate?.trim() || null;
     }
     if (data.expiryDate !== undefined) {
-      payload.expiry_date = data.expiryDate;
+      payload.expiry_date = data.expiryDate?.trim() || null;
     }
     if (data.isIndefinite !== undefined) {
       payload.is_indefinite = data.isIndefinite;
