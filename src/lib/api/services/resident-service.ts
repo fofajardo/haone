@@ -5,7 +5,6 @@ import { auth } from "$state/auth.svelte";
 import { parseCSVAmount } from "$utils/math";
 import { parseDateWeight, parseDbDate, parseDbUuid } from "$utils/parsers";
 import { assertSupabaseFound, fetchAllSupabaseRows, handleSupabaseError, supabase } from "./common";
-import { constantsService } from "./constants-service";
 import { feeScheduleService } from "./fee-schedule-service";
 import { fundAccountService } from "./fund-account-service";
 import { termService } from "./term-service";
@@ -91,7 +90,7 @@ export const residentService = {
     }
     const sb = supabase;
 
-    const [accData, usersData, journalGroups, journalItems, consts] = await Promise.all([
+    const [accData, usersData, journalGroups, journalItems] = await Promise.all([
       fetchAllSupabaseRows(() => {
         let query = sb.from("accounts").select("*");
         if (term && !auth.isResident) {
@@ -115,8 +114,7 @@ export const residentService = {
           .select("*")
           .order("created_at", { ascending: true })
           .order("id", { ascending: true })
-      ),
-      constantsService.fetchConstants()
+      )
     ]);
 
     const groupMap = new Map<string, any>();
@@ -153,7 +151,6 @@ export const residentService = {
       userMap.set(u.id, u);
     });
 
-    const getConst = (k: string) => consts.find((c) => c.key === k)?.value || "0";
     const pmtWaived = TRANSACTION_TYPE_CONFIG[TransactionType.WAIVED].val;
     const isWaivedEntry = (t: string) =>
       t === pmtWaived || (t && t.toUpperCase().includes("WAIVED"));
