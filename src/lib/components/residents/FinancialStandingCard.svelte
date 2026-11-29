@@ -2,7 +2,8 @@
   import * as Card from "$ui/card";
   import { Label } from "$ui/label";
   import { formatCurrency, formatAmount } from "$utils/formatters";
-  import { CreditCard, Droplets, Users, Wallet } from "@lucide/svelte";
+  import { CreditCard, Wallet } from "@lucide/svelte";
+  import { feeCodesState } from "$state/fee-codes.svelte";
   import type { ResidentRecord } from "$lib/types";
 
   interface Props {
@@ -13,75 +14,50 @@
   }
 
   let { account, class: className, hideCard = false, actions }: Props = $props();
+
+  const mandatoryFees = $derived(feeCodesState.list.filter((c) => c.isMandatory));
 </script>
 
 {#snippet financialContent()}
   <div class="space-y-6">
-    <!-- Water Fee Section -->
-    <div class="space-y-3">
-      <div class="pb-1">
-        <Label
-          class="flex items-center gap-1.5 text-xs font-bold tracking-widest text-muted-foreground uppercase"
-        >
-          <Droplets class="h-3 w-3" /> Water Fee
-        </Label>
-      </div>
-      <div
-        class="grid grid-cols-4 gap-2 text-center text-xs font-bold text-muted-foreground uppercase"
-      >
-        <div class="flex flex-col gap-0.5">
-          <span>Base</span>
-          <span class="text-foreground">{formatAmount(account.waterBase)}</span>
-        </div>
-        <div class="flex flex-col gap-0.5">
-          <span>Paid</span>
-          <span class="text-foreground">{formatAmount(account.waterPaid)}</span>
-        </div>
-        <div class="flex flex-col gap-0.5">
-          <span>Waived</span>
-          <span class="text-foreground">{formatAmount(account.waterWaived)}</span>
-        </div>
-        <div class="flex flex-col gap-0.5">
-          <span>Balance</span>
-          <span class="text-foreground {account.waterBal < 0 ? 'text-primary' : ''}"
-            >{formatAmount(account.waterBal)}</span
+    {#each mandatoryFees as cfg (cfg.id)}
+      {@const fb = account.feeBalances?.[cfg.id]}
+      <div class="space-y-3">
+        <div class="pb-1">
+          <Label
+            class="flex items-center gap-1.5 text-xs font-bold tracking-widest text-muted-foreground uppercase"
           >
+            <span
+              class="inline-block h-2.5 w-2.5 rounded-full"
+              style="background-color: {cfg.color};"
+            ></span>
+            {cfg.label}
+          </Label>
         </div>
-      </div>
-    </div>
-
-    <!-- Association Fee Section -->
-    <div class="space-y-3">
-      <div class="pb-1">
-        <Label
-          class="flex items-center gap-1.5 text-xs font-bold tracking-widest text-muted-foreground uppercase"
+        <div
+          class="grid grid-cols-4 gap-2 text-center text-xs font-bold text-muted-foreground uppercase"
         >
-          <Users class="h-3 w-3" /> Association Fee
-        </Label>
-      </div>
-      <div
-        class="grid grid-cols-4 gap-2 text-center text-xs font-bold text-muted-foreground uppercase"
-      >
-        <div class="flex flex-col gap-0.5">
-          <span>Base</span>
-          <span class="text-foreground">{formatAmount(account.assocBase)}</span>
-        </div>
-        <div class="flex flex-col gap-0.5">
-          <span>Paid</span>
-          <span class="text-foreground">{formatAmount(account.assocPaid)}</span>
-        </div>
-        <div class="flex flex-col gap-0.5">
-          <span>Waived</span>
-          <span class="text-foreground">{formatAmount(account.assocWaived)}</span>
-        </div>
-        <div class="flex flex-col gap-0.5">
-          <span>Balance</span>
-          <span class="text-foreground {account.assocBal < 0 ? 'text-primary' : ''}"
-            >{formatAmount(account.assocBal)}</span
-          >
+          <div class="flex flex-col gap-0.5">
+            <span>Base</span>
+            <span class="text-foreground">{formatAmount(fb?.base ?? 0)}</span>
+          </div>
+          <div class="flex flex-col gap-0.5">
+            <span>Paid</span>
+            <span class="text-foreground">{formatAmount(fb?.paid ?? 0)}</span>
+          </div>
+          <div class="flex flex-col gap-0.5">
+            <span>Waived</span>
+            <span class="text-foreground">{formatAmount(fb?.waived ?? 0)}</span>
+          </div>
+          <div class="flex flex-col gap-0.5">
+            <span>Balance</span>
+            <span class="text-foreground {(fb?.balance ?? 0) < 0 ? 'text-primary' : ''}"
+              >{formatAmount(fb?.balance ?? 0)}</span
+            >
+          </div>
         </div>
       </div>
-    </div>
+    {/each}
 
     <div class="flex flex-col gap-1 pt-2">
       <Label
