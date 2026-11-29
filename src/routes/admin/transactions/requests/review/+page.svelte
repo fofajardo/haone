@@ -120,7 +120,7 @@
     isProcessing = true;
     try {
       await declinePaymentRequest(paymentId, declineReason);
-      await deleteUploadedImage(currentPayment.proofLink, auth.accessToken!);
+      await deleteUploadedImage(currentPayment.proofLink);
       toast.success("Payment request declined");
       declineReason = "";
 
@@ -150,7 +150,7 @@
     try {
       const target = Array.isArray(entry) ? entry[0] : entry;
       await approvePaymentRequest(currentPayment.id, target);
-      await deleteUploadedImage(currentPayment.proofLink, auth.accessToken!);
+      await deleteUploadedImage(currentPayment.proofLink);
 
       toast.success("Transaction added and payment request approved");
 

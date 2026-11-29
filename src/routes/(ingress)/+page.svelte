@@ -30,7 +30,7 @@
     <div class="flex items-center justify-center py-4">
       <LoaderCircleIcon class="h-6 w-6 animate-spin text-muted-foreground" />
     </div>
-  {:else if !auth.accessToken}
+  {:else if !auth.isAuthenticated}
     <Button
       href="/sign-in"
       class="h-14 rounded-xl bg-[#7B1113] text-lg font-bold text-white transition-all hover:bg-[#7B1113]/90 active:scale-[0.98]"

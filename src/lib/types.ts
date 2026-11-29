@@ -29,7 +29,6 @@ export interface TokenExchangeResponse {
   tokenData: GoogleAuthToken;
   user: UserRecord;
   isInstanceAdmin: boolean;
-  credentialJwt: string;
 }
 
 export interface CredentialPayload {
@@ -46,7 +45,6 @@ export interface AuthExchangeResult {
   };
   user: UserRecord;
   isInstanceAdmin: boolean;
-  credentialJwt: string;
   savedType: "admin" | "resident";
   target: string;
 }

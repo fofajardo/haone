@@ -6,7 +6,6 @@ import { globalDialog } from "$state/dialog.svelte";
 
 class AuthState {
   accessToken = $state<string | null>(null);
-  credentialJwt = $state<string | null>(null);
   user = $state<UserRecord | null>(null);
   isRemembered = $state(false);
   redirectTo = $state<string | null>(null);
@@ -14,6 +13,10 @@ class AuthState {
   avatarUrl = $state<string | null>(null);
   authType = $state<"admin" | "resident" | null>(null);
   isInstanceAdmin = $state(false);
+
+  get isAuthenticated(): boolean {
+    return Boolean(this.user);
+  }
 
   get userId(): string {
     return this.user?.id || "";
@@ -46,14 +49,10 @@ class AuthState {
 
   constructor() {
     if (browser) {
-      const savedToken = localStorage.getItem(LS_KEYS.ACCESS_TOKEN);
-      const savedCredentialJwt = localStorage.getItem(LS_KEYS.CREDENTIAL_JWT);
       const savedUser = localStorage.getItem(LS_KEYS.USER);
       const remembered = localStorage.getItem(LS_KEYS.REMEMBER) === "true";
 
-      if (remembered && savedToken && savedCredentialJwt && savedUser) {
-        this.accessToken = savedToken;
-        this.credentialJwt = savedCredentialJwt;
+      if (remembered && savedUser) {
         try {
           this.user = JSON.parse(savedUser);
         } catch {
@@ -95,11 +94,9 @@ class AuthState {
     remember: boolean,
     user: UserRecord,
     type: "admin" | "resident",
-    isInstanceAdmin: boolean = false,
-    credentialJwt: string
+    isInstanceAdmin: boolean = false
   ) {
     this.accessToken = token;
-    this.credentialJwt = credentialJwt;
     this.user = user;
 
     if (browser) {
@@ -113,8 +110,6 @@ class AuthState {
     this.isInstanceAdmin = isInstanceAdmin;
 
     if (browser && remember) {
-      localStorage.setItem(LS_KEYS.ACCESS_TOKEN, token);
-      localStorage.setItem(LS_KEYS.CREDENTIAL_JWT, this.credentialJwt);
       localStorage.setItem(LS_KEYS.USER, JSON.stringify(user));
       localStorage.setItem(LS_KEYS.REMEMBER, "true");
       localStorage.setItem(LS_KEYS.AUTH_TYPE, type);
@@ -125,11 +120,11 @@ class AuthState {
 
   signOut() {
     this.accessToken = null;
-    this.credentialJwt = null;
     this.user = null;
     this.isRemembered = false;
 
     if (browser) {
+      fetch("/api/auth/token", { method: "DELETE" }).catch(() => {});
       import("$api/services/common").then(({ supabase }) => {
         if (supabase) {
           supabase.auth.signOut();
@@ -160,8 +155,8 @@ class AuthState {
       authType: this.authType,
       redirectTo: this.redirectTo,
       rememberMe,
-      onSession: (token, remember, user, type, isInstanceAdmin, credentialJwt) => {
-        this.setSession(token, remember, user, type, isInstanceAdmin, credentialJwt);
+      onSession: (token, remember, user, type, isInstanceAdmin) => {
+        this.setSession(token, remember, user, type, isInstanceAdmin);
       },
       onSignOut: () => {
         this.signOut();

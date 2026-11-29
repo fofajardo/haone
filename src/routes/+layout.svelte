@@ -31,7 +31,7 @@
   });
 
   $effect(() => {
-    if (!auth.accessToken) {
+    if (!auth.isAuthenticated) {
       return;
     }
     try {

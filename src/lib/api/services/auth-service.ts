@@ -118,13 +118,29 @@ export async function verifyCredentialJwt(token: string): Promise<CredentialPayl
  * Extracts authenticated session claims (`email`, `residentId`, `isInstanceAdmin`)
  * or returns a 401 Unauthorized JSON response on missing/invalid/expired token.
  */
+function extractSessionCookie(request: Request): string | null {
+  const cookieHeader = request.headers.get("cookie");
+  if (!cookieHeader) {
+    return null;
+  }
+  for (const part of cookieHeader.split(";")) {
+    const [rawName, ...rest] = part.trim().split("=");
+    if (rawName === "haone_session") {
+      return decodeURIComponent(rest.join("="));
+    }
+  }
+  return null;
+}
+
 export async function authenticateResident(request: Request) {
   const authHeader = request.headers.get("Authorization");
-  if (!authHeader?.startsWith("Bearer ")) {
+  const token = authHeader?.startsWith("Bearer ")
+    ? authHeader.split(" ")[1]
+    : extractSessionCookie(request);
+
+  if (!token) {
     return { error: json({ error: "Unauthorized" }, { status: 401 }) };
   }
-
-  const token = authHeader.split(" ")[1];
 
   try {
     const session = await verifyCredentialJwt(token);

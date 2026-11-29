@@ -20,7 +20,7 @@ function getHighResPictureUrl(url?: string): string | undefined {
   return url.replace(/([=|\/])s\d+(-[c|p|o|g])?(\/|$)/, "$1s384-c$3");
 }
 
-export const POST: RequestHandler = async ({ request }) => {
+export const POST: RequestHandler = async ({ request, cookies, url }) => {
   try {
     const { code, code_verifier, redirect_uri } = await request.json();
 
@@ -127,14 +127,26 @@ export const POST: RequestHandler = async ({ request }) => {
       );
     }
 
+    cookies.set("haone_session", credentialJwt, {
+      path: "/",
+      httpOnly: true,
+      sameSite: "lax",
+      secure: url.protocol === "https:",
+      maxAge: 60 * 60
+    });
+
     return json({
       tokenData,
       user,
-      isInstanceAdmin,
-      credentialJwt
+      isInstanceAdmin
     } satisfies TokenExchangeResponse);
   } catch (e: any) {
     console.error(e);
     return json({ error: "server_error", error_description: e.message }, { status: 500 });
   }
+};
+
+export const DELETE: RequestHandler = async ({ cookies }) => {
+  cookies.delete("haone_session", { path: "/" });
+  return json({ success: true });
 };

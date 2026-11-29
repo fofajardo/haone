@@ -9,12 +9,12 @@
   let { children } = $props();
 
   const isLoading = $derived(
-    (!auth.accessToken && page.url.pathname !== "/sign-in") || auth.authType !== "admin"
+    (!auth.isAuthenticated && page.url.pathname !== "/sign-in") || auth.authType !== "admin"
   );
 
   // Redirect logic
   $effect(() => {
-    if (auth.accessToken) {
+    if (auth.isAuthenticated) {
       if (auth.authType !== "admin") {
         if (auth.isInstanceAdmin) {
           auth.signOut();

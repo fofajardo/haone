@@ -3,8 +3,13 @@ import { serverError } from "$api/services/server-service";
 import { deleteImageFromStorage, getImageFromStorage } from "$api/services/storage-service";
 import { json } from "@sveltejs/kit";
 
-export async function GET({ params }) {
+export async function GET({ params, request }) {
   const { id } = params;
+
+  const auth = await authenticateResident(request);
+  if (auth.error) {
+    return auth.error;
+  }
 
   try {
     const file = await getImageFromStorage(id);
@@ -15,7 +20,7 @@ export async function GET({ params }) {
     return new Response(file.data, {
       headers: {
         "Content-Type": file.contentType,
-        "Cache-Control": "public, max-age=31536000, immutable",
+        "Cache-Control": "private, max-age=3600",
         "Content-Length": file.data.byteLength.toString()
       }
     });

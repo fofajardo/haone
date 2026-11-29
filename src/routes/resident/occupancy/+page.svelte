@@ -20,7 +20,9 @@
   import { settings } from "$state/settings.svelte";
 
   async function loadData(bypassCache = false) {
-    if (!auth.accessToken) return;
+    if (!auth.isAuthenticated) {
+      return;
+    }
     isLoading = true;
     error = null;
     try {
@@ -40,11 +42,11 @@
 
   onMount(() => {
     pageState.title = "Occupancy";
-    if (auth.accessToken) {
+    if (auth.isAuthenticated) {
       loadData();
     } else {
       const interval = setInterval(() => {
-        if (auth.accessToken) {
+        if (auth.isAuthenticated) {
           clearInterval(interval);
           loadData();
         }

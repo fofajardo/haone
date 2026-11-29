@@ -80,8 +80,7 @@ async function exchangeAuthCode(): Promise<AuthExchangeResult | null> {
     throw new Error(err.error_description || "Token exchange failed");
   }
 
-  const { tokenData, user, isInstanceAdmin, credentialJwt } =
-    (await tokenResp.json()) as TokenExchangeResponse;
+  const { tokenData, user, isInstanceAdmin } = (await tokenResp.json()) as TokenExchangeResponse;
 
   sessionStorage.removeItem("pkce_verifier");
   sessionStorage.removeItem("pkce_auth_type");
@@ -95,7 +94,6 @@ async function exchangeAuthCode(): Promise<AuthExchangeResult | null> {
     tokenData,
     user,
     isInstanceAdmin,
-    credentialJwt,
     savedType,
     target
   };
@@ -111,8 +109,7 @@ export interface CallbackOptions {
     remember: boolean,
     user: UserRecord,
     type: "admin" | "resident",
-    isInstanceAdmin: boolean,
-    credentialJwt: string
+    isInstanceAdmin: boolean
   ) => void;
   onSignOut: () => void;
 }
@@ -153,17 +150,10 @@ export async function handleCallback(options: CallbackOptions): Promise<boolean>
     return false;
   }
 
-  const {
-    tokenData,
-    user,
-    isInstanceAdmin,
-    credentialJwt,
-    savedType,
-    target: exchangeTarget
-  } = exchangeResult;
+  const { tokenData, user, isInstanceAdmin, savedType, target: exchangeTarget } = exchangeResult;
   const { access_token: newAccessToken, id_token: idToken } = tokenData;
 
-  onSession(newAccessToken, rememberMe, user, savedType, isInstanceAdmin, credentialJwt);
+  onSession(newAccessToken, rememberMe, user, savedType, isInstanceAdmin);
 
   if (PUBLIC_DB_PROVIDER === "supabase") {
     if (!supabase || !idToken) {

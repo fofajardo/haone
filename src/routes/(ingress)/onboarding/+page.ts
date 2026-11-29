@@ -6,7 +6,7 @@ import type { PageLoad } from "./$types";
 export const ssr = false;
 
 export const load: PageLoad = async () => {
-  if (!auth.accessToken) {
+  if (!auth.isAuthenticated) {
     redirect(307, "/sign-in");
   }
 

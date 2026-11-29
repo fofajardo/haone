@@ -242,7 +242,7 @@ class Settings {
     }
     this.#saveTimeout = setTimeout(async () => {
       try {
-        if (!auth.accessToken || !auth.userId) {
+        if (!auth.isAuthenticated || !auth.userId) {
           return;
         }
 

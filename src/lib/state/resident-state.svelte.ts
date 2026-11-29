@@ -100,7 +100,9 @@ class ResidentState {
   error = $state<string | null>(null);
 
   async refresh() {
-    if (!auth.accessToken) return;
+    if (!auth.isAuthenticated) {
+      return;
+    }
     this.isLoading = true;
     this.error = null;
     try {

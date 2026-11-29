@@ -12,13 +12,13 @@
 
   const isLoading = $derived(
     isLoadingAuth ||
-      (auth.accessToken && !residentState.status) ||
-      (!auth.accessToken && page.url.pathname !== "/sign-in")
+      (auth.isAuthenticated && !residentState.status) ||
+      (!auth.isAuthenticated && page.url.pathname !== "/sign-in")
   );
 
   onMount(async () => {
     isLoadingAuth = false;
-    if (auth.accessToken) {
+    if (auth.isAuthenticated) {
       await residentState.refresh();
     }
   });
@@ -28,13 +28,13 @@
     const pathname = page.url.pathname as string;
     const isSignInPage = pathname === "/sign-in";
 
-    if (!auth.accessToken && !isSignInPage) {
+    if (!auth.isAuthenticated && !isSignInPage) {
       auth.redirectTo = page.url.pathname + page.url.search;
       goto("/sign-in");
       return;
     }
 
-    if (auth.accessToken) {
+    if (auth.isAuthenticated) {
       if (auth.isInstanceAdmin && pathname.startsWith("/resident")) {
         goto("/admin");
         return;

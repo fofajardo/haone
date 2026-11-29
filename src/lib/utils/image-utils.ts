@@ -80,7 +80,7 @@ export async function compressImage(file: File, maxSizeMB = 0.7): Promise<Blob |
 /**
  * Deletes an uploaded image from Supabase Storage via the proxy API.
  */
-export async function deleteUploadedImage(url: string, accessToken: string) {
+export async function deleteUploadedImage(url: string) {
   if (!url || !url.includes("/api/image/")) {
     return;
   }
@@ -92,8 +92,7 @@ export async function deleteUploadedImage(url: string, accessToken: string) {
 
   try {
     const resp = await fetch(`/api/image/${id}`, {
-      method: "DELETE",
-      headers: { Authorization: `Bearer ${accessToken}` }
+      method: "DELETE"
     });
     if (!resp.ok) {
       console.warn("Failed to delete image:", await resp.text());

@@ -2,8 +2,6 @@
  * Local Storage Keys
  */
 export const LS_KEYS = {
-  ACCESS_TOKEN: "halsk.auth.access_token",
-  CREDENTIAL_JWT: "halsk.auth.credential_jwt",
   USER: "halsk.auth.user",
   REMEMBER: "halsk.auth.remember",
   STUDENT_NUMBER: "halsk.student_number",
