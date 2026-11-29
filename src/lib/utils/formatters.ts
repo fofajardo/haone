@@ -141,5 +141,5 @@ export function pluralize(count: number, singular: string, plural: string) {
 }
 
 export function formatTermLabel(term: { ay: string; term: string; termId: number }): string {
-  return `AY ${term.ay}, ${term.term} (${term.termId})`;
+  return `AY ${term.ay} ${term.term} (${term.termId})`;
 }
