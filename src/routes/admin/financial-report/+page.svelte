@@ -34,7 +34,8 @@
   import * as Tabs from "$ui/tabs";
   import {
     computeFinancialReportData,
-    fetchFinancialReportData
+    fetchFinancialReportData,
+    getCollectionRowCount
   } from "$reports/financial-report-pdf";
   import { getPaymentStatus } from "$api/controllers/resident-controller";
   import * as Chart from "$ui/chart";
@@ -100,8 +101,7 @@
     feeSummary: reportData.feeSummary,
     feeTypeMopSummary: reportData.feeTypeMopSummary
   });
-  let waterColl = $derived(reportData.waterColl);
-  let assocColl = $derived(reportData.assocColl);
+  let collectionSummary = $derived(reportData.collectionSummary);
 
   const chartConfig = {
     value: { label: "Amount" },
@@ -472,108 +472,70 @@
                   </Table.Row>
                 </Table.Header>
                 <Table.Body>
-                  <!-- WATER FEE Group -->
-                  <Table.Row>
-                    <Table.Cell
-                      rowspan={waterColl.aquaAltria > 0 ? 10 : 9}
-                      class="border-r align-middle font-bold">WATER FEE</Table.Cell
-                    >
-                    <Table.Cell class="text-foreground">TARGET</Table.Cell>
-                    <Table.Cell class="text-right">{formatAccounting(waterColl.target)}</Table.Cell>
-                  </Table.Row>
-                  <Table.Row>
-                    <Table.Cell class="text-foreground">LESS: WAIVED</Table.Cell>
-                    <Table.Cell class="text-right">{formatAccounting(waterColl.waived)}</Table.Cell>
-                  </Table.Row>
-                  <Table.Row>
-                    <Table.Cell class="text-foreground">TOTAL COLLECTION FROM RESIDENTS</Table.Cell>
-                    <Table.Cell class="text-right"
-                      >{formatAccounting(waterColl.resident)}</Table.Cell
-                    >
-                  </Table.Row>
-                  <Table.Row>
-                    <Table.Cell class="text-foreground">LESS: COLLECTION REFUNDS</Table.Cell>
-                    <Table.Cell class="text-right">{formatAccounting(waterColl.refunds)}</Table.Cell
-                    >
-                  </Table.Row>
-                  <Table.Row>
-                    <Table.Cell class="text-foreground">TOTAL COLLECTION FROM UHO</Table.Cell>
-                    <Table.Cell class="text-right">{formatAccounting(waterColl.uho)}</Table.Cell>
-                  </Table.Row>
-                  <Table.Row class="bg-muted/30 font-bold">
-                    <Table.Cell>TOTAL COLLECTION</Table.Cell>
-                    <Table.Cell class="text-right"
-                      >{formatAccounting(
-                        waterColl.resident - waterColl.refunds + waterColl.uho
-                      )}</Table.Cell
-                    >
-                  </Table.Row>
-                  <Table.Row class="font-bold">
-                    <Table.Cell>OVERDUE ACCOUNTS²</Table.Cell>
-                    <Table.Cell class="text-right">{formatAccounting(waterColl.overdue)}</Table.Cell
-                    >
-                  </Table.Row>
-                  {#if waterColl.aquaAltria > 0}
-                    <Table.Row>
-                      <Table.Cell class="text-foreground"
-                        >PAID TO WATER SUPPLIER (AQUA ALTRIA)³</Table.Cell
-                      >
-                      <Table.Cell class="text-right"
-                        >{formatAccounting(waterColl.aquaAltria)}</Table.Cell
-                      >
-                    </Table.Row>
-                  {/if}
-                  <Table.Row>
-                    <Table.Cell class="text-foreground">PAID TO WATER SUPPLIER³</Table.Cell>
-                    <Table.Cell class="text-right"
-                      >{formatAccounting(waterColl.paidToWater)}</Table.Cell
-                    >
-                  </Table.Row>
-                  <Table.Row class="bg-muted/40 font-bold">
-                    <Table.Cell>PAID TO WATER SUPPLIER (TOTAL)³</Table.Cell>
-                    <Table.Cell class="text-right"
-                      >{formatAccounting(waterColl.aquaAltria + waterColl.paidToWater)}</Table.Cell
-                    >
-                  </Table.Row>
-
-                  <!-- ASSOCIATION FEE Group -->
-                  {#if assocColl.target > 0}
-                    <Table.Row class="border-t">
-                      <Table.Cell rowspan={5} class="border-r align-middle font-bold"
-                        >ASSOCIATION FEE</Table.Cell
+                  {#each collectionSummary as c, i (c.code)}
+                    <Table.Row class={i > 0 ? "border-t" : ""}>
+                      <Table.Cell
+                        rowspan={getCollectionRowCount(c)}
+                        class="border-r align-middle font-bold uppercase">{c.label}</Table.Cell
                       >
                       <Table.Cell class="text-foreground">TARGET</Table.Cell>
-                      <Table.Cell class="text-right"
-                        >{formatAccounting(assocColl.target)}</Table.Cell
-                      >
+                      <Table.Cell class="text-right">{formatAccounting(c.target)}</Table.Cell>
                     </Table.Row>
                     <Table.Row>
                       <Table.Cell class="text-foreground">LESS: WAIVED</Table.Cell>
-                      <Table.Cell class="text-right"
-                        >{formatAccounting(assocColl.waived)}</Table.Cell
-                      >
+                      <Table.Cell class="text-right">{formatAccounting(c.waived)}</Table.Cell>
                     </Table.Row>
                     <Table.Row>
                       <Table.Cell class="text-foreground"
                         >TOTAL COLLECTION FROM RESIDENTS</Table.Cell
                       >
-                      <Table.Cell class="text-right"
-                        >{formatAccounting(assocColl.resident)}</Table.Cell
-                      >
+                      <Table.Cell class="text-right">{formatAccounting(c.resident)}</Table.Cell>
                     </Table.Row>
-                    <Table.Row class="font-bold">
-                      <Table.Cell>LESS: COLLECTION REFUNDS</Table.Cell>
+                    <Table.Row>
+                      <Table.Cell class="text-foreground">LESS: COLLECTION REFUNDS</Table.Cell>
+                      <Table.Cell class="text-right">{formatAccounting(c.refunds)}</Table.Cell>
+                    </Table.Row>
+                    <Table.Row>
+                      <Table.Cell class="text-foreground">TOTAL COLLECTION FROM UHO</Table.Cell>
+                      <Table.Cell class="text-right">{formatAccounting(c.uho)}</Table.Cell>
+                    </Table.Row>
+                    <Table.Row class="bg-muted/30 font-bold">
+                      <Table.Cell>TOTAL COLLECTION</Table.Cell>
                       <Table.Cell class="text-right"
-                        >{formatAccounting(assocColl.resident - assocColl.refunds)}</Table.Cell
+                        >{formatAccounting(c.resident - c.refunds + c.uho)}</Table.Cell
                       >
                     </Table.Row>
                     <Table.Row class="font-bold">
                       <Table.Cell>OVERDUE ACCOUNTS²</Table.Cell>
-                      <Table.Cell class="text-right"
-                        >{formatAccounting(assocColl.overdue)}</Table.Cell
-                      >
+                      <Table.Cell class="text-right">{formatAccounting(c.overdue)}</Table.Cell>
                     </Table.Row>
-                  {/if}
+                    {#if c.supplier}
+                      {#if c.supplier.aquaAltria > 0}
+                        <Table.Row>
+                          <Table.Cell class="text-foreground"
+                            >PAID TO WATER SUPPLIER (AQUA ALTRIA)³</Table.Cell
+                          >
+                          <Table.Cell class="text-right"
+                            >{formatAccounting(c.supplier.aquaAltria)}</Table.Cell
+                          >
+                        </Table.Row>
+                      {/if}
+                      <Table.Row>
+                        <Table.Cell class="text-foreground">PAID TO WATER SUPPLIER³</Table.Cell>
+                        <Table.Cell class="text-right"
+                          >{formatAccounting(c.supplier.regular)}</Table.Cell
+                        >
+                      </Table.Row>
+                      <Table.Row class="bg-muted/40 font-bold">
+                        <Table.Cell>PAID TO WATER SUPPLIER (TOTAL)³</Table.Cell>
+                        <Table.Cell class="text-right"
+                          >{formatAccounting(
+                            c.supplier.aquaAltria + c.supplier.regular
+                          )}</Table.Cell
+                        >
+                      </Table.Row>
+                    {/if}
+                  {/each}
                 </Table.Body>
               </Table.Root>
             </div>

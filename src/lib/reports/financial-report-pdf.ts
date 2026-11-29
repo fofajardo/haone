@@ -101,14 +101,30 @@ export function computeFinancialReportData(
     mopSummary[m.value] = { incoming: 0, outgoing: 0 };
   });
 
+  // Resolve journal MOP to fund account ID (case-insensitive), falling back to legacy code
+  const resolveMopKey = (mop: string | null | undefined): string | null => {
+    const raw = (mop || "").trim();
+    if (raw.toUpperCase() === "N/A") {
+      return null;
+    }
+    const key = raw || "CASH";
+    const byId = availableMops.find((m) => m.value.toLowerCase() === key.toLowerCase());
+    if (byId) {
+      return byId.value;
+    }
+    const byCode = fundAccountsState.byCode[key.toUpperCase()];
+    if (byCode) {
+      return byCode.id;
+    }
+    return key.toUpperCase();
+  };
+
   processedJournal.forEach((j) => {
-    const rawMop = (j.mop || "").trim().toUpperCase();
-    if (rawMop === "N/A") {
+    const key = resolveMopKey(j.mop);
+    if (!key) {
       return;
     }
 
-    // Map to normalized key if possible, else use raw
-    const key = rawMop || "CASH";
     if (!mopSummary[key]) {
       mopSummary[key] = { incoming: 0, outgoing: 0 };
     }
@@ -134,11 +150,10 @@ export function computeFinancialReportData(
     if (isWaived) {
       return;
     }
-    const rawMop = (j.mop || "").trim().toUpperCase();
-    if (rawMop === "N/A") {
+    const mopKey = resolveMopKey(j.mop);
+    if (!mopKey) {
       return;
     }
-    const mopKey = rawMop || "CASH";
 
     for (const code of feeCodesState.codes) {
       const val = getJournalFeeValue(j, code);
@@ -158,48 +173,54 @@ export function computeFinancialReportData(
     }
   });
 
-  // Collection Summary
-  const waterColl = {
-    target: accounts.reduce((s, r) => s + r.waterBase, 0),
-    waived: accounts.reduce((s, r) => s + r.waterWaived, 0),
-    resident: processedJournal.reduce((s, j) => {
-      const w = getJournalFeeValue(j, FeeCode.WATER);
-      return s + (j.type === TransactionType.COLLECTION && w > 0 ? w : 0);
-    }, 0),
-    uho: processedJournal.reduce(
-      (s, j) =>
-        s +
-        (j.type === TransactionType.COLLECTION_OTHERS ? getJournalFeeValue(j, FeeCode.WATER) : 0),
-      0
-    ),
-    refunds: processedJournal.reduce((s, j) => {
-      const w = getJournalFeeValue(j, FeeCode.WATER);
-      return s + (j.type === TransactionType.COLLECTION && w < 0 ? Math.abs(w) : 0);
-    }, 0),
-    overdue: accounts.reduce((s, r) => s + (r.waterBal > 0 ? r.waterBal : 0), 0),
-    aquaAltria: processedJournal.reduce(
-      (s, j) => s + (j.type === "WATER_AQUA_ALTRIA" ? Math.abs(j.amount) : 0),
-      0
-    ),
-    paidToWater: processedJournal.reduce(
-      (s, j) => s + (j.type === "WATER" ? Math.abs(j.amount) : 0),
-      0
-    )
-  };
+  // Collection Summary (one block per mandatory fee code)
+  const getJournalTotal = (j: JournalRecord) =>
+    (j.items || []).reduce((sum, item) => sum + (item.value || 0), 0);
 
-  const assocColl = {
-    target: accounts.reduce((s, r) => s + r.assocBase, 0),
-    waived: accounts.reduce((s, r) => s + r.assocWaived, 0),
-    resident: processedJournal.reduce((s, j) => {
-      const a = getJournalFeeValue(j, FeeCode.ASSOC);
-      return s + (j.type === TransactionType.COLLECTION && a > 0 ? a : 0);
-    }, 0),
-    refunds: processedJournal.reduce((s, j) => {
-      const a = getJournalFeeValue(j, FeeCode.ASSOC);
-      return s + (j.type === TransactionType.COLLECTION && a < 0 ? Math.abs(a) : 0);
-    }, 0),
-    overdue: accounts.reduce((s, r) => s + (r.assocBal > 0 ? r.assocBal : 0), 0)
-  };
+  const collectionSummary: FeeCollectionSummary[] = feeCodesState.list
+    .filter((cfg) => cfg.isMandatory)
+    .map((cfg) => {
+      const code = cfg.id as FeeCode;
+      const summary: FeeCollectionSummary = {
+        code,
+        label: cfg.label,
+        target: accounts.reduce((s, r) => s + (r.feeBalances?.[code]?.base ?? 0), 0),
+        waived: accounts.reduce((s, r) => s + (r.feeBalances?.[code]?.waived ?? 0), 0),
+        resident: processedJournal.reduce((s, j) => {
+          const v = getJournalFeeValue(j, code);
+          return s + (j.type === TransactionType.COLLECTION && v > 0 ? v : 0);
+        }, 0),
+        refunds: processedJournal.reduce((s, j) => {
+          const v = getJournalFeeValue(j, code);
+          return s + (j.type === TransactionType.COLLECTION && v < 0 ? Math.abs(v) : 0);
+        }, 0),
+        uho: processedJournal.reduce(
+          (s, j) =>
+            s + (j.type === TransactionType.COLLECTION_OTHERS ? getJournalFeeValue(j, code) : 0),
+          0
+        ),
+        overdue: accounts.reduce((s, r) => {
+          const bal = r.feeBalances?.[code]?.balance ?? 0;
+          return s + (bal > 0 ? bal : 0);
+        }, 0),
+        supplier: null
+      };
+
+      if (cfg.label.toLowerCase().includes("water")) {
+        summary.supplier = {
+          aquaAltria: processedJournal.reduce(
+            (s, j) => s + (j.type === TransactionType.WATER_AA ? Math.abs(getJournalTotal(j)) : 0),
+            0
+          ),
+          regular: processedJournal.reduce(
+            (s, j) => s + (j.type === TransactionType.WATER ? Math.abs(getJournalTotal(j)) : 0),
+            0
+          )
+        };
+      }
+
+      return summary;
+    });
 
   return {
     processedJournal,
@@ -207,9 +228,33 @@ export function computeFinancialReportData(
     mopSummary,
     feeSummary,
     feeTypeMopSummary,
-    waterColl,
-    assocColl
+    collectionSummary
   };
+}
+
+export interface FeeCollectionSummary {
+  code: FeeCode;
+  label: string;
+  target: number;
+  waived: number;
+  resident: number;
+  refunds: number;
+  uho: number;
+  overdue: number;
+  supplier: { aquaAltria: number; regular: number } | null;
+}
+
+/**
+ * Number of detail rows rendered for a fee code block in the collection summary.
+ */
+export function getCollectionRowCount(c: FeeCollectionSummary): number {
+  // TARGET, WAIVED, RESIDENTS, REFUNDS, UHO, TOTAL, OVERDUE
+  let count = 7;
+  if (c.supplier) {
+    // REGULAR + TOTAL (+ AQUA ALTRIA when present)
+    count += c.supplier.aquaAltria > 0 ? 3 : 2;
+  }
+  return count;
 }
 
 export async function exportFinancialReportPDF(options: FinancialReportOptions) {
@@ -238,8 +283,7 @@ export async function exportFinancialReportPDF(options: FinancialReportOptions) 
     mopSummary,
     feeSummary,
     feeTypeMopSummary,
-    waterColl,
-    assocColl
+    collectionSummary
   } = computeFinancialReportData(journal, accounts, availableMops);
 
   const summaryLayout: CustomTableLayout = {
@@ -401,138 +445,51 @@ export async function exportFinancialReportPDF(options: FinancialReportOptions) 
               { text: "DETAILS", style: "tableHeader" },
               { text: "AMOUNT", style: "tableHeader", alignment: "right" }
             ] as TableCell[],
-            // WATER FEE
-            [
-              {
-                text: "WATER FEE",
-                rowSpan: waterColl.aquaAltria > 0 ? 10 : 9,
-                bold: true,
-                alignment: "center",
-                verticalAlignment: "middle",
-                fontSize: 9
-              } as any,
-              { text: "TARGET", fontSize: 9 },
-              { text: formatAccounting(waterColl.target), alignment: "right", fontSize: 9 }
-            ] as TableCell[],
-            [
-              "",
-              { text: "LESS: WAIVED", fontSize: 9 },
-              { text: formatAccounting(waterColl.waived), alignment: "right", fontSize: 9 }
-            ] as TableCell[],
-            [
-              "",
-              { text: "TOTAL COLLECTION FROM RESIDENTS", fontSize: 9 },
-              { text: formatAccounting(waterColl.resident), alignment: "right", fontSize: 9 }
-            ] as TableCell[],
-            [
-              "",
-              { text: "LESS: COLLECTION REFUNDS", fontSize: 9 },
-              {
-                text: formatAccounting(waterColl.resident - waterColl.refunds),
-                alignment: "right",
-                fontSize: 9
+            ...collectionSummary.flatMap((c) => {
+              const row = (label: string, value: number, bold = false) =>
+                [
+                  "",
+                  { text: label, bold, fontSize: 9 },
+                  { text: formatAccounting(value), alignment: "right", bold, fontSize: 9 }
+                ] as TableCell[];
+
+              const rows: TableCell[][] = [
+                [
+                  {
+                    text: c.label.toUpperCase(),
+                    rowSpan: getCollectionRowCount(c),
+                    bold: true,
+                    alignment: "center",
+                    verticalAlignment: "middle",
+                    fontSize: 9
+                  } as any,
+                  { text: "TARGET", fontSize: 9 },
+                  { text: formatAccounting(c.target), alignment: "right", fontSize: 9 }
+                ] as TableCell[],
+                row("LESS: WAIVED", c.waived),
+                row("TOTAL COLLECTION FROM RESIDENTS", c.resident),
+                row("LESS: COLLECTION REFUNDS", c.refunds),
+                row("TOTAL COLLECTION FROM UHO", c.uho),
+                row("TOTAL COLLECTION", c.resident - c.refunds + c.uho, true),
+                row("OVERDUE ACCOUNTS²", c.overdue, true)
+              ];
+
+              if (c.supplier) {
+                if (c.supplier.aquaAltria > 0) {
+                  rows.push(row("PAID TO WATER SUPPLIER (AQUA ALTRIA)³", c.supplier.aquaAltria));
+                }
+                rows.push(row("PAID TO WATER SUPPLIER³", c.supplier.regular));
+                rows.push(
+                  row(
+                    "PAID TO WATER SUPPLIER (TOTAL)³",
+                    c.supplier.aquaAltria + c.supplier.regular,
+                    true
+                  )
+                );
               }
-            ] as TableCell[],
-            [
-              "",
-              { text: "TOTAL COLLECTION FROM UHO", fontSize: 9 },
-              { text: formatAccounting(waterColl.uho), alignment: "right", fontSize: 9 }
-            ] as TableCell[],
-            [
-              "",
-              { text: "TOTAL COLLECTION", bold: true, fontSize: 9 },
-              {
-                text: formatAccounting(waterColl.resident - waterColl.refunds + waterColl.uho),
-                alignment: "right",
-                bold: true,
-                fontSize: 9
-              }
-            ] as TableCell[],
-            [
-              "",
-              { text: "OVERDUE ACCOUNTS²", bold: true, fontSize: 9 },
-              {
-                text: formatAccounting(waterColl.overdue),
-                alignment: "right",
-                bold: true,
-                fontSize: 9
-              }
-            ] as TableCell[],
-            ...(waterColl.aquaAltria > 0
-              ? [
-                  [
-                    "",
-                    { text: `PAID TO WATER SUPPLIER (AQUA ALTRIA)³`, fontSize: 9 },
-                    {
-                      text: formatAccounting(waterColl.aquaAltria),
-                      alignment: "right",
-                      fontSize: 9
-                    }
-                  ] as TableCell[]
-                ]
-              : []),
-            [
-              "",
-              { text: `PAID TO WATER SUPPLIER³`, fontSize: 9 },
-              { text: formatAccounting(waterColl.paidToWater), alignment: "right", fontSize: 9 }
-            ] as TableCell[],
-            [
-              "",
-              { text: "PAID TO WATER SUPPLIER (TOTAL)³", bold: true, fontSize: 9 },
-              {
-                text: formatAccounting(waterColl.aquaAltria + waterColl.paidToWater),
-                alignment: "right",
-                bold: true,
-                fontSize: 9
-              }
-            ] as TableCell[],
-            // ASSOC FEE
-            ...(assocColl.target > 0
-              ? [
-                  [
-                    {
-                      text: "ASSOCIATION FEE",
-                      rowSpan: 5,
-                      bold: true,
-                      alignment: "center",
-                      verticalAlignment: "middle",
-                      fontSize: 9
-                    } as any,
-                    { text: "TARGET", fontSize: 9 },
-                    { text: formatAccounting(assocColl.target), alignment: "right", fontSize: 9 }
-                  ] as TableCell[],
-                  [
-                    "",
-                    { text: "LESS: WAIVED", fontSize: 9 },
-                    { text: formatAccounting(assocColl.waived), alignment: "right", fontSize: 9 }
-                  ] as TableCell[],
-                  [
-                    "",
-                    { text: "TOTAL COLLECTION FROM RESIDENTS", fontSize: 9 },
-                    { text: formatAccounting(assocColl.resident), alignment: "right", fontSize: 9 }
-                  ] as TableCell[],
-                  [
-                    "",
-                    { text: "LESS: COLLECTION REFUNDS", bold: true, fontSize: 9 },
-                    {
-                      text: formatAccounting(assocColl.resident - assocColl.refunds),
-                      alignment: "right",
-                      bold: true,
-                      fontSize: 9
-                    }
-                  ] as TableCell[],
-                  [
-                    "",
-                    { text: "OVERDUE ACCOUNTS²", bold: true, fontSize: 9 },
-                    {
-                      text: formatAccounting(assocColl.overdue),
-                      alignment: "right",
-                      bold: true,
-                      fontSize: 9
-                    }
-                  ] as TableCell[]
-                ]
-              : [])
+
+              return rows;
+            })
           ]
         },
         layout: {
