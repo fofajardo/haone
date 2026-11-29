@@ -1,3 +1,5 @@
+import { brandingState } from "$state/branding.svelte";
+
 export function formatCurrency(amount: number) {
   if (amount === undefined || amount === null || isNaN(amount)) {
     console.warn("formatCurrency: invalid amount");
@@ -142,4 +144,16 @@ export function pluralize(count: number, singular: string, plural: string) {
 
 export function formatTermLabel(term: { ay: string; term: string; termId: number }): string {
   return `AY ${term.ay} ${term.term} (${term.termId})`;
+}
+
+export function formatAccountName(name?: string | null): string {
+  const trimmed = name?.trim();
+  if (trimmed) {
+    return trimmed;
+  }
+  return (
+    brandingState.profile.issuerName?.toUpperCase() ||
+    brandingState.profile.name?.toUpperCase() ||
+    "N/A"
+  );
 }

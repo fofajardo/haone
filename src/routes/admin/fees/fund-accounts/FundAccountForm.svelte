@@ -2,8 +2,8 @@
   import { onMount } from "svelte";
   import { goto } from "$app/navigation";
   import { auth } from "$state/auth.svelte";
-  import { brandingState } from "$state/branding.svelte";
   import { fundAccountsState } from "$state/fund-accounts.svelte";
+  import { formatAccountName } from "$utils/formatters";
   import { fetchUsers } from "$api/controllers/resident-controller";
   import type { FundAccountRecord, FundAccountStatus, UserRecord } from "$lib/types";
   import ContentHeader from "$components/content/ContentHeader.svelte";
@@ -48,7 +48,7 @@
   const handlerOptions = $derived([
     {
       value: "",
-      label: brandingState.profile.issuerName || "N/A"
+      label: formatAccountName()
     },
     ...users.map((u) => ({
       value: u.id,

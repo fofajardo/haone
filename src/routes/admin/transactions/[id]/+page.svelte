@@ -9,7 +9,12 @@
     deleteJournalEntry,
     batchAuditEntries
   } from "$api/controllers/journal-controller";
-  import { formatCurrency, formatAccounting, formatDate } from "$utils/formatters";
+  import {
+    formatAccountName,
+    formatCurrency,
+    formatAccounting,
+    formatDate
+  } from "$utils/formatters";
   import { translateTransactionType } from "$utils/translators";
   import { fundAccountsState } from "$state/fund-accounts.svelte";
   import { termsState } from "$state/terms.svelte";
@@ -364,7 +369,7 @@
               </Label>
               <div class="space-y-1 text-left">
                 <p class="text-base font-bold text-foreground">
-                  {transaction.name}
+                  {formatAccountName(transaction.name)}
                 </p>
                 <p class="text-xs font-medium text-muted-foreground">
                   {transaction.account}
@@ -388,7 +393,7 @@
               </Label>
               <div class="space-y-1 text-left">
                 <p class="text-base font-bold text-foreground">
-                  {transaction.name}
+                  {formatAccountName(transaction.name)}
                 </p>
                 <p class="text-xs font-medium text-muted-foreground">
                   {transaction.account}
@@ -404,7 +409,7 @@
               </Label>
               <div class="space-y-1">
                 <p class="text-base font-bold text-foreground">
-                  {transaction.name}
+                  {formatAccountName(transaction.name)}
                 </p>
                 <p class="text-xs font-medium text-muted-foreground">
                   {transaction.account}

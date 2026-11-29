@@ -8,7 +8,7 @@ import {
   renderSnippet,
   type ColumnDef
 } from "$ui/data-table/index.js";
-import { formatAccounting, formatDate } from "$utils/formatters";
+import { formatAccountName, formatAccounting, formatDate } from "$utils/formatters";
 import { translateTransactionType } from "$utils/translators";
 import { createRawSnippet } from "svelte";
 
@@ -53,10 +53,11 @@ export const columns: ColumnDef<JournalRecord>[] = [
     cell: ({ row }) => {
       const accountSnippet = createRawSnippet<[{ record: JournalRecord }]>((p) => {
         const r = p().record;
+        const displayName = formatAccountName(r.name);
         return {
           render: () => `
             <div class="flex md:block md:whitespace-normal md:max-w-50 md:wrap-break-word">
-              <span class="text-sm font-medium">${r.name}</span>
+              <span class="text-sm font-medium">${displayName}</span>
             </div>
           `
         };
