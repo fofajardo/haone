@@ -16,7 +16,7 @@ export async function fetchFridgeItems(
 ): Promise<{ items: FridgeItemRecord[]; currentResidentId: string }> {
   await checkFeatureEnabled(bypassCache);
   const currentResidentId = await getSignedInUserId();
-  const res = await fridgeService.fetchFridgeItems(currentResidentId, undefined, bypassCache);
+  const res = await fridgeService.fetchFridgeItems(undefined, undefined, bypassCache);
   const items = Array.isArray(res) ? res : res.items;
 
   // Enrich with user names and rooms if not already provided (e.g. Supabase or direct fetch)
