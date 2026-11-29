@@ -19,7 +19,7 @@ SELECT
   END AS display_name,
   CASE
     WHEN override_name IS NOT NULL AND TRIM(override_name) <> '' THEN TRIM(override_name)
-    ELSE TRIM(CONCAT_WS(' ', NULLIF(TRIM(first_name), ''), NULLIF(TRIM(middle_name), ''), NULLIF(TRIM(last_name), ''), NULLIF(TRIM(suffix), '')))
+    ELSE TRIM(CONCAT_WS(' ', NULLIF(TRIM(first_name), ''), NULLIF(TRIM(last_name), ''), NULLIF(TRIM(suffix), '')))
   END AS display_name_fl,
   student_no,
   CASE
