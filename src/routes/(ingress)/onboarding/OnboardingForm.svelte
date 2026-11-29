@@ -123,6 +123,9 @@
         isSubmitting = true;
         step = 4; // Go directly to the evaluation step to avoid spamming
         try {
+          if (!status.systemActiveTerm) {
+            throw new Error("No active academic term is configured.");
+          }
           await registerResident({
             ...formData,
             firstName: status.profile?.firstName || "",
@@ -130,7 +133,7 @@
             studentNo: status.profile?.studentNo || "",
             accountType: AccountType.ALUMNUS,
             email: status.profile?.email || auth.user?.email,
-            term: status.systemActiveTerm ? String(status.systemActiveTerm.termId) : ""
+            term: String(status.systemActiveTerm.termId)
           });
           residentState.forceOnboarding = false;
           await onSuccess();
@@ -275,12 +278,15 @@
 
     isSubmitting = true;
     try {
+      if (!status.systemActiveTerm) {
+        throw new Error("No active academic term is configured.");
+      }
       await registerResident({
         ...formData,
         studentNo: isStudentNoRequired ? formData.studentNo : "",
         accountType,
         email: status.profile?.email || auth.user?.email,
-        term: status.systemActiveTerm ? String(status.systemActiveTerm.termId) : ""
+        term: String(status.systemActiveTerm.termId)
       });
 
       residentState.forceOnboarding = false;
