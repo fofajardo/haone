@@ -106,9 +106,9 @@
       icon: ChartPie
     },
     {
-      title: "Academic Terms",
-      description: "Configure academic terms, fee schedules, and active periods.",
-      href: "/admin/academic-terms",
+      title: "Fees & Terms",
+      description: "Configure fee codes, academic terms, fee schedules, and fund accounts.",
+      href: "/admin/fees",
       icon: GraduationCap
     },
     {
