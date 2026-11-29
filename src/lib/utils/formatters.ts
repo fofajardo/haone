@@ -139,3 +139,7 @@ export function pluralize(count: number, singular: string, plural: string) {
   const word = type === "one" ? singular : plural;
   return `${count} ${word}`;
 }
+
+export function formatTermLabel(term: { ay: string; term: string; termId: number }): string {
+  return `AY ${term.ay}, ${term.term} (${term.termId})`;
+}

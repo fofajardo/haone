@@ -94,6 +94,7 @@
     globalDialog.confirm(
       "Delete Fee Code",
       `Are you sure you want to delete "${form.label}"?`,
+      undefined,
       async () => {
         try {
           await feeCodesState.remove(targetId);

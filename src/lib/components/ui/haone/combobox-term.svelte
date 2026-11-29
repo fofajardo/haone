@@ -1,8 +1,7 @@
 <script lang="ts">
   import { onMount } from "svelte";
-  import { fetchTerms } from "$api/controllers/constants-controller";
-  import { translatePeriod } from "$utils/translators";
-  import { sortPeriods } from "$utils/sort";
+  import { termService, type TermRecord } from "$api/services/term-service";
+  import { formatTermLabel } from "$utils/formatters";
   import { Combobox } from "$ui/combobox";
   import { Label } from "$ui/label";
   import { Input } from "$ui/input";
@@ -13,39 +12,20 @@
     onSelect?: () => void;
   }>();
 
-  interface TermOption {
-    value: string;
-    label: string;
-    description: string;
-  }
-
-  let terms = $state<TermOption[]>([]);
+  let terms = $state<TermRecord[]>([]);
 
   const termOptions = $derived(
     terms.map((t) => ({
-      value: t.value,
-      label: translatePeriod(t.value)
+      value: String(t.termId),
+      label: formatTermLabel(t)
     }))
   );
   let isLoading = $state(false);
 
   async function loadTerms() {
     isLoading = true;
-    // TODO: These values should be cached.
     try {
-      const allTerms = await fetchTerms();
-      if (allTerms.length == 0) {
-        return;
-      }
-      const sortedValues = sortPeriods(allTerms.map((t) => t.value));
-      terms = sortedValues.map((val) => {
-        const found = allTerms.find((t) => t.value === val)!;
-        return {
-          value: val,
-          label: val,
-          description: found.description
-        };
-      });
+      terms = await termService.getTerms();
     } catch (e) {
       console.error("Failed to load terms:", e);
     } finally {

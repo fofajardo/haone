@@ -1,60 +1,37 @@
 <script lang="ts">
   import { onMount } from "svelte";
   import { settings } from "$state/settings.svelte";
-  import {
-    fetchActiveTerm,
-    fetchConstants,
-    fetchTerms
-  } from "$api/controllers/constants-controller";
-  import { translatePeriod } from "$utils/translators";
-  import { sortPeriods } from "$utils/sort";
+  import { termService, type TermRecord } from "$api/services/term-service";
+  import { formatTermLabel } from "$utils/formatters";
   import { Combobox } from "$ui/combobox";
   import Skeleton from "../ui/skeleton/skeleton.svelte";
 
   let activeTerm = $derived(settings.currentTerm);
-
-  interface TermOption {
-    value: string;
-    label: string;
-    description: string;
-  }
-
-  let terms = $state<TermOption[]>([]);
+  let terms = $state<TermRecord[]>([]);
 
   const termOptions = $derived(
     terms.map((t) => ({
-      value: t.value,
-      label: translatePeriod(t.value)
+      value: String(t.termId),
+      label: formatTermLabel(t)
     }))
   );
   let isLoading = $state(false);
 
   async function loadTerms() {
     isLoading = true;
-    // TODO: These values should be cached.
     try {
-      const records = await fetchConstants();
-      if (records.length === 0) return;
+      const allTerms = await termService.getTerms();
+      terms = allTerms;
 
-      const allTerms = await fetchTerms();
-      if (!settings.activeTerm && allTerms.length > 0) {
-        settings.activeTerm = await fetchActiveTerm();
+      const activeRecord = allTerms.find((t) => t.isActive);
+      const activeId = activeRecord ? String(activeRecord.termId) : "";
+
+      if (!settings.activeTerm && activeId) {
+        settings.activeTerm = activeId;
       }
 
-      const sortedValues = sortPeriods(allTerms.map((t) => t.value));
-      terms = sortedValues.map((val) => {
-        const found = allTerms.find((t) => t.value === val)!;
-        return {
-          value: val,
-          label: val,
-          description: found.description
-        };
-      });
-
-      const termCurr = records.find((r) => r.key === "TERM_CURR")?.value || "";
-
-      if (!activeTerm && terms.length > 0) {
-        settings.currentTerm = termCurr || terms[0].value;
+      if (!activeTerm && allTerms.length > 0) {
+        settings.currentTerm = activeId || String(allTerms[0].termId);
       }
     } catch (e) {
       console.error("Failed to load terms:", e);

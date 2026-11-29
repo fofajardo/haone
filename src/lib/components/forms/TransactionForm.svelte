@@ -7,9 +7,10 @@
   import { SYSTEM_IDS } from "$lib/constants";
   import { fetchJournalEntries } from "$api/controllers/journal-controller";
   import { fetchConstants } from "$api/controllers/constants-controller";
+  import { termService } from "$api/services/term-service";
   import { translatePeriod, translateMop } from "$utils/translators";
   import { parseRef } from "$utils/parsers";
-  import { formatAmount, formatAccounting } from "$utils/formatters";
+  import { formatAmount, formatAccounting, formatTermLabel } from "$utils/formatters";
   import { sortPeriods } from "$utils/sort";
   import * as Card from "$ui/card";
   import { Button } from "$ui/button";
@@ -292,15 +293,11 @@
         new Map([...rawAccounts, fundsAccount].map((a) => [a.email, a])).values()
       );
 
-      const termValues = constants
-        .filter(
-          (r) => r.key.startsWith("TERM_") && r.key !== "TERM_CURR" && r.key !== "TERM_RESERVED"
-        )
-        .map((r) => r.value || r.key);
+      const termRecords = await termService.getTerms();
 
-      academicTerms = sortPeriods(termValues).map((val) => ({
-        value: val,
-        label: translatePeriod(val)
+      academicTerms = termRecords.map((t) => ({
+        value: String(t.termId),
+        label: formatTermLabel(t)
       }));
 
       mopTypes = [
