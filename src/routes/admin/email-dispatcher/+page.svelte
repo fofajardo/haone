@@ -419,11 +419,12 @@
                 </div>
               </div>
 
-              <div
-                class="max-h-150 overflow-auto rounded-lg border bg-background text-foreground shadow-inner"
-              >
-                {@html emailPreview.body}
-              </div>
+              <iframe
+                title="Email preview"
+                srcdoc={emailPreview.body}
+                sandbox=""
+                class="h-150 w-full rounded-lg border bg-background shadow-inner"
+              ></iframe>
             {/if}
           </Card.Content>
         </Card.Root>
