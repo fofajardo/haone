@@ -2,6 +2,7 @@
   import { pageState } from "$state/page-info.svelte";
   import { onMount } from "svelte";
   import { brandingState } from "$state/branding.svelte";
+  import { feeCodesState } from "$state/fee-codes.svelte";
   import { settings } from "$state/settings.svelte";
   import { type ResidentRecord as Resident } from "$lib/types";
   import {
@@ -38,13 +39,14 @@
   import EmptyView from "$components/content/EmptyView.svelte";
   import LoadingView from "$components/content/LoadingView.svelte";
   import ErrorView from "$components/content/ErrorView.svelte";
-  import { columns } from "./columns";
+  import { getColumns } from "./columns";
   import DataTable from "$ui/data-table/data-table.svelte";
   import ClearanceDialog from "$components/forms/ClearanceDialog.svelte";
   import AwardDialog from "$components/forms/AwardDialog.svelte";
   import AdminResidentsTabs from "$components/tabs/AdminResidentsTabs.svelte";
 
   let residents = $state<Resident[]>([]);
+  const tableColumns = $derived(getColumns(feeCodesState.list.filter((c) => c.isMandatory)));
   let isLoading = $state(false);
   let error = $state<string | null>(null);
   const tableSync = new TableSync({
@@ -272,7 +274,7 @@
       {#if filteredResidents.length > 0}
         <DataTable
           data={filteredResidents}
-          {columns}
+          columns={tableColumns}
           pagination={tableSync.pagination}
           onPaginationChange={(p) => (tableSync.pagination = p)}
           onRowClick={(r) => goto(`/admin/users/${r.residentId}?term=${r.period}`)}

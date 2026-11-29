@@ -61,7 +61,7 @@
     </Tooltip.Root>
   {/if}
 
-  {#if resident.bal === 0 && (resident.waterBal < 0 || resident.assocBal < 0)}
+  {#if resident.bal === 0 && Object.values(resident.feeBalances || {}).some((fb) => fb.balance < 0)}
     <Tooltip.Root>
       <Tooltip.Trigger>
         <Badge variant="outline" class="border-rose-500/20 bg-rose-500/10 p-1.5 text-rose-600">
