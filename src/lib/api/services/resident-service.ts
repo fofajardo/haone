@@ -656,15 +656,16 @@ export const residentService = {
       throw new Error("Only @up.edu.ph email addresses are allowed for student accounts.");
     }
 
-    const [academicTerms, activeTerm] = await Promise.all([
+    const [academicTerms, activeTermRecord] = await Promise.all([
       termService.getTerms(),
       termService.getActiveTerm()
     ]);
-    if (academicTerms.length === 0 || !activeTerm) {
+    if (academicTerms.length === 0 || !activeTermRecord) {
       throw new Error(
         "Onboarding is currently unavailable because no active academic term is configured."
       );
     }
+    const activeTerm = String(activeTermRecord.termId);
 
     const { data: userRows, error: userErr } = await supabase
       .from("users_view")
