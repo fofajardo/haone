@@ -4,6 +4,8 @@ import { parseCSVAmount } from "$utils/math";
 import { fail } from "@sveltejs/kit";
 import type { Actions, PageServerLoad } from "./$types";
 
+const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 export const load: PageServerLoad = async ({ params }) => {
   const id = params.id;
 
@@ -21,6 +23,10 @@ export const actions: Actions = {
 
     if (!stno || !id) {
       return fail(400, { error: "Missing verification data" });
+    }
+
+    if (!UUID_REGEX.test(id)) {
+      return fail(400, { error: "Invalid receipt reference" });
     }
 
     try {

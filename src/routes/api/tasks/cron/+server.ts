@@ -8,10 +8,12 @@ import type { RequestHandler } from "./$types";
  * Executes both Laundry Reminders and Announcement Notifications.
  * Call via: /api/tasks/cron?secret=YOUR_SECRET
  */
-export const GET: RequestHandler = async ({ url }) => {
-  const secret = url.searchParams.get("secret");
+export const GET: RequestHandler = async ({ request, url }) => {
+  const authHeader = request.headers.get("Authorization");
+  const bearerSecret = authHeader?.startsWith("Bearer ") ? authHeader.slice(7).trim() : null;
+  const secret = bearerSecret || url.searchParams.get("secret");
 
-  if (CRON_SECRET && secret !== CRON_SECRET) {
+  if (!CRON_SECRET || !secret || secret !== CRON_SECRET) {
     return json({ error: "Unauthorized" }, { status: 401 });
   }
 

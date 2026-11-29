@@ -57,7 +57,7 @@ export const POST: RequestHandler = async ({ request }) => {
  * DELETE: Remove a push subscription
  */
 export const DELETE: RequestHandler = async ({ url, request }) => {
-  const { error: authError } = await authenticateResident(request);
+  const { residentId, error: authError } = await authenticateResident(request);
   if (authError) {
     return authError;
   }
@@ -71,7 +71,11 @@ export const DELETE: RequestHandler = async ({ url, request }) => {
     const supabase = getSupabaseAdmin();
     const id = await getDocId(endpoint);
 
-    const { error } = await supabase.from("push_subscriptions").delete().eq("id", id);
+    const { error } = await supabase
+      .from("push_subscriptions")
+      .delete()
+      .eq("id", id)
+      .eq("resident_id", residentId);
 
     if (error) {
       throw new Error(error.message);
