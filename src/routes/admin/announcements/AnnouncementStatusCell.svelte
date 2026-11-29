@@ -4,7 +4,7 @@
   import { getAnnouncementStatus } from "$api/controllers/announcement-controller";
   import type { AnnouncementRecord } from "$lib/types";
 
-  let { row } = $props<{ row: any }>();
+  let { row }: { row: any } = $props();
   let announcement = $derived(row.original as AnnouncementRecord);
   let status = $derived(getAnnouncementStatus(announcement));
   let colorClass = $derived(

@@ -180,7 +180,7 @@ export async function handleCallback(options: CallbackOptions): Promise<boolean>
   }
 
   if (savedType === "admin") {
-    await settingsService.verifyAccess(newAccessToken);
+    await settingsService.verifyAccess();
   }
 
   let finalTarget = redirectTo || exchangeTarget;

@@ -7,10 +7,13 @@
   import { Input } from "$ui/input";
   import Skeleton from "../skeleton/skeleton.svelte";
 
-  let { value = $bindable(), onSelect } = $props<{
+  let {
+    value = $bindable(),
+    onSelect
+  }: {
     value: string;
     onSelect?: () => void;
-  }>();
+  } = $props();
 
   let terms = $state<TermRecord[]>([]);
 

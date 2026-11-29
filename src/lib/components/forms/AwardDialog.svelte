@@ -18,11 +18,11 @@
     open = $bindable(false),
     residents = [],
     onSuccess
-  } = $props<{
+  }: {
     open: boolean;
     residents: ResidentRecord[];
     onSuccess?: (count: number) => void;
-  }>();
+  } = $props();
 
   let isLoading = $state(false);
   let isAwarding = $state(false);

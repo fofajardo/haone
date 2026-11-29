@@ -11,7 +11,6 @@ import { computeDisplayNames, mapRowToJournal, mapRowToResident } from "../utils
 export { computeDisplayNames, mapRowToJournal, mapRowToResident, parseCSVAmount };
 
 import { residentService } from "$api/services/resident-service";
-import { termService } from "$api/services/term-service";
 import { fetchFeatureFlagMulti } from "$api/utils/feature-flags";
 import { getCustomServices } from "$lib/services";
 
@@ -45,14 +44,6 @@ export async function fetchResidents(
 
 export async function fetchUsers(bypassCache = false): Promise<UserRecord[]> {
   return residentService.fetchUsers(bypassCache);
-}
-
-/**
- * Fetches the current active term from constants.
- */
-export async function fetchActiveTerm(_bypassCache = false): Promise<string> {
-  const active = await termService.getActiveTerm();
-  return active ? String(active.termId) : "";
 }
 
 /**

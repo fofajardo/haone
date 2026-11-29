@@ -192,7 +192,7 @@ export const journalService = {
     for (const row of itemRows) {
       const groupKey = row.group_id || row.id;
       const val = parseCSVAmount(row.value);
-      const code = Number(row.fee_code) as FeeCode;
+      const code = String(row.fee_code) as FeeCode;
       const list = itemsByGroup.get(groupKey) || [];
       const existingItem = list.find((item) => item.feeCode === code);
       if (existingItem) {
@@ -458,13 +458,13 @@ export const journalService = {
         : [{ code: FeeCode.WATER, val: 0 }];
 
     const desiredCodes = new Set(desired.map((d) => d.code));
-    const existingByCode = new Map<number, any>();
+    const existingByCode = new Map<FeeCode, any>();
     for (const r of existingRows || []) {
-      existingByCode.set(Number(r.fee_code), r);
+      existingByCode.set(String(r.fee_code), r);
     }
 
     const idsToDelete = (existingRows || [])
-      .filter((r) => !desiredCodes.has(Number(r.fee_code) as FeeCode))
+      .filter((r) => !desiredCodes.has(String(r.fee_code)))
       .map((r) => r.id);
 
     for (const item of desired) {

@@ -3,10 +3,13 @@
   import { Button } from "$ui/button";
   import { CircleAlert } from "@lucide/svelte";
 
-  let { error, onRetry } = $props<{
+  let {
+    error,
+    onRetry
+  }: {
     error: string;
     onRetry: () => void;
-  }>();
+  } = $props();
 </script>
 
 <Card.Root class="w-full max-w-sm shadow-none ring-0 sm:shadow-sm sm:ring-1 sm:ring-destructive/50">

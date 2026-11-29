@@ -267,9 +267,10 @@ export const residentService = {
       handleSupabaseError(userErr);
     }
 
-    const [activeTermObj, academicTerms] = await Promise.all([
+    const [activeTermObj, academicTerms, consts] = await Promise.all([
       termService.getActiveTerm(),
-      termService.getTerms()
+      termService.getTerms(),
+      constantsService.fetchConstants()
     ]);
     const activeTerm = activeTermObj ? String(activeTermObj.termId) : "";
     const targetTerm = term || activeTerm;

@@ -112,19 +112,19 @@ export const actions: Actions = {
 
         for (const r of groupRows || []) {
           const val = parseCSVAmount(r.value);
-          const code = Number(r.fee_code) as FeeCode;
+          const code = String(r.fee_code) as FeeCode;
           totalsByCode.set(code, (totalsByCode.get(code) || 0) + val);
         }
 
         const { data: feeCodeRows } = await supabase
           .from("fee_codes")
-          .select("code, label")
+          .select("id, label")
           .order("sort_order", { ascending: true });
 
         const items: ReceiptItem[] = (feeCodeRows || [])
           .map((fc: any) => ({
             name: fc.label,
-            amount: totalsByCode.get(Number(fc.code) as FeeCode) || 0
+            amount: totalsByCode.get(String(fc.id)) || 0
           }))
           .filter((item) => item.amount !== 0);
 

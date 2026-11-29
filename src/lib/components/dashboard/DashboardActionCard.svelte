@@ -4,12 +4,12 @@
     description,
     href,
     icon: Icon
-  } = $props<{
+  }: {
     title: string;
     description: string;
     href: string;
     icon: any;
-  }>();
+  } = $props();
 </script>
 
 <a {href} class="group relative flex h-full gap-4 rounded-2xl border-2 border-transparent bg-card">

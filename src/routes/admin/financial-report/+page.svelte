@@ -173,7 +173,7 @@
       const total = feeCodesState.codes.reduce((sum, code) => sum + runningByCode[code], 0);
       const feeValues = Object.fromEntries(
         feeCodesState.codes.map((code) => [
-          feeCodesState.byCode[code].key,
+          feeCodesState.byCode[code].id,
           Math.round(runningByCode[code] * 100) / 100
         ])
       );
@@ -194,7 +194,7 @@
   const balanceTrendSeries = [
     { key: "balance", label: "Net Balance", color: "#10b981" },
     ...feeCodesState.codes.map((code) => ({
-      key: feeCodesState.byCode[code].key,
+      key: feeCodesState.byCode[code].id,
       label: feeCodesState.labels[code],
       color: feeCodesState.byCode[code].color
     }))

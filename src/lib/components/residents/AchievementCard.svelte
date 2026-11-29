@@ -12,7 +12,7 @@
     unlockedAt,
     showProgressBar = true,
     alwaysShowPercentage = false
-  } = $props<{
+  }: {
     achievement: AchievementRecord;
     isEarned?: boolean;
     percentage: number;
@@ -22,7 +22,7 @@
     unlockedAt?: string;
     showProgressBar?: boolean;
     alwaysShowPercentage?: boolean;
-  }>();
+  } = $props();
 
   // Only navigate when earned (or not using status badge i.e. admin)
   const isClickable = $derived(!showStatusBadge || isEarned);

@@ -62,12 +62,12 @@
     placeholder = "Start typing reminders…",
     editable = true,
     actions = $bindable()
-  } = $props<{
+  }: {
     content: string;
     placeholder?: string;
     editable?: boolean;
     actions?: { uploadImages: () => Promise<void> };
-  }>();
+  } = $props();
 
   let element: HTMLElement;
   let editor: Editor | undefined = $state();

@@ -17,7 +17,7 @@
   import type { PageData, ActionData } from "./$types";
   import { enhance } from "$app/forms";
 
-  let { data, form } = $props<{ data: PageData; form: ActionData }>();
+  let { data, form }: { data: PageData; form: ActionData } = $props();
 
   let receiptData = $state<ReceiptData | null>(null);
   let error = $state("");
@@ -28,7 +28,9 @@
     } else {
       receiptData = data.receiptData;
     }
-    if (data.error) error = data.error;
+    if ("error" in data && typeof data.error === "string") {
+      error = data.error;
+    }
   });
 
   let studentNo = $state("");

@@ -13,11 +13,11 @@
     open = $bindable(false),
     residents = [],
     onSuccess
-  } = $props<{
+  }: {
     open: boolean;
     residents: ResidentRecord[];
     onSuccess?: (count: number) => void;
-  }>();
+  } = $props();
 
   let isClearing = $state(false);
 

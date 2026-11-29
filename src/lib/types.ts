@@ -337,6 +337,7 @@ export interface ResidentRecord {
   paid: number;
   waived: number;
   bal: number;
+  feeBalances?: Record<string, { base: number; paid: number; waived: number; balance: number }>;
   isFullyPaid: boolean;
   notes: string;
   college: string;
@@ -752,11 +753,13 @@ export enum LaundryStatus {
   CANCELLED_BY_USER = "CANCELLED_BY_USER"
 }
 
-export enum FeeCode {
-  WATER = 1,
-  ASSOC = 2,
-  MISC = 3
-}
+export type FeeCode = string;
+
+export const FeeCode = {
+  WATER: "1",
+  ASSOC: "2",
+  MISC: "3"
+} as const;
 
 export interface FeeCodeConfig {
   id: string;

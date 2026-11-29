@@ -3,7 +3,7 @@
   import { ANNOUNCEMENT_TAG_COLORS } from "$lib/types";
   import type { AnnouncementRecord } from "$lib/types";
 
-  let { row } = $props<{ row: any }>();
+  let { row }: { row: any } = $props();
   let announcement = $derived(row.original as AnnouncementRecord);
   let tags = $derived(
     (announcement.tags || "")

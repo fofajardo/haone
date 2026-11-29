@@ -15,14 +15,14 @@
     onAuthenticate,
     title = "Authentication Required",
     description = "Please enter your student number (temporary or permanent) to access this document."
-  } = $props<{
+  }: {
     studentNo: string;
     rememberMe: boolean;
     isDecrypting: boolean;
     onAuthenticate: () => void;
     title?: string;
     description?: string;
-  }>();
+  } = $props();
 </script>
 
 <div class="mb-5 flex justify-center">

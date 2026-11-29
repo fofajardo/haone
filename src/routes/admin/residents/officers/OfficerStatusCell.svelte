@@ -2,7 +2,7 @@
   import { Badge } from "$ui/badge";
   import { OfficerStatus } from "$lib/types";
 
-  let { status } = $props<{ status: string }>();
+  let { status }: { status: string } = $props();
 
   const variants: Record<string, any> = {
     [OfficerStatus.ACTIVE]: "default",

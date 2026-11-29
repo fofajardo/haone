@@ -16,7 +16,7 @@
   import type { PageData, ActionData } from "./$types";
   import { enhance } from "$app/forms";
 
-  let { data, form } = $props<{ data: PageData; form: ActionData }>();
+  let { data, form }: { data: PageData; form: ActionData } = $props();
 
   let clearanceData = $state<any>(null);
   let error = $state("");
@@ -32,7 +32,7 @@
     } else if (data.clearanceData) {
       clearanceData = data.clearanceData;
     }
-    if (data.error) {
+    if ("error" in data && typeof data.error === "string") {
       error = data.error;
     }
   });

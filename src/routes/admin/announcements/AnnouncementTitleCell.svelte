@@ -2,7 +2,7 @@
   import { Badge } from "$ui/badge";
   import type { AnnouncementRecord } from "$lib/types";
 
-  let { row } = $props<{ row: any }>();
+  let { row }: { row: any } = $props();
   let announcement = $derived(row.original as AnnouncementRecord);
 </script>
 

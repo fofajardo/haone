@@ -20,12 +20,12 @@
     earners,
     isAdmin = false,
     currentResidentId = ""
-  } = $props<{
+  }: {
     achievement: AchievementRecord;
     earners: Earner[];
     isAdmin?: boolean;
     currentResidentId?: string;
-  }>();
+  } = $props();
 
   let uniqueEarnersCount = $derived(new Set(earners.map((e: Earner) => e.residentId)).size);
 

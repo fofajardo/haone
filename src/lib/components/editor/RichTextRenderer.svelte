@@ -2,7 +2,7 @@
   import { twMerge } from "tailwind-merge";
   import RichTextWrapper from "./RichTextWrapper.svelte";
 
-  let { content = $bindable(), class: className } = $props<{ content: string; class?: string }>();
+  let { content = $bindable(), class: className }: { content: string; class?: string } = $props();
 </script>
 
 <RichTextWrapper>

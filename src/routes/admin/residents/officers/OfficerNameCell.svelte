@@ -1,7 +1,7 @@
 <script lang="ts">
   import type { OfficerRecord } from "$lib/types";
 
-  let { officer } = $props<{ officer: OfficerRecord }>();
+  let { officer }: { officer: OfficerRecord } = $props();
 </script>
 
 <div class="flex flex-col">
