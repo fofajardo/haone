@@ -3,6 +3,7 @@
   import { translateTransactionType } from "$utils/translators";
   import { getJournalActiveItems, type JournalRecord, type PaymentRequestRecord } from "$lib/types";
   import { feeCodesState } from "$state/fee-codes.svelte";
+  import { fundAccountsState } from "$state/fund-accounts.svelte";
 
   let {
     record,
@@ -27,7 +28,7 @@
     </div>
   {:else if variant === "mop"}
     <div class="flex flex-col">
-      <span class="">{record.mop}</span>
+      <span class="">{fundAccountsState.getLabel(record.mop)}</span>
       <span class="text-muted-foreground"
         >{"mopRefNo" in record && record.mopRefNo && record.mopRefNo !== "N/A"
           ? record.mopRefNo
