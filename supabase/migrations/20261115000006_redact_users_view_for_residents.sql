@@ -10,17 +10,11 @@ SELECT
   middle_name,
   suffix,
   override_name,
-  CASE
-    WHEN override_name IS NOT NULL AND TRIM(override_name) <> '' THEN TRIM(override_name)
-    ELSE TRIM(CONCAT(
-      CASE WHEN last_name IS NOT NULL AND TRIM(last_name) <> '' THEN CONCAT(TRIM(last_name), ', ') ELSE '' END,
-      TRIM(CONCAT_WS(' ', NULLIF(TRIM(first_name), ''), NULLIF(TRIM(suffix), '')))
-    ))
-  END AS display_name,
-  CASE
-    WHEN override_name IS NOT NULL AND TRIM(override_name) <> '' THEN TRIM(override_name)
-    ELSE TRIM(CONCAT_WS(' ', NULLIF(TRIM(first_name), ''), NULLIF(TRIM(last_name), ''), NULLIF(TRIM(suffix), '')))
-  END AS display_name_fl,
+  TRIM(CONCAT(
+    CASE WHEN last_name IS NOT NULL AND TRIM(last_name) <> '' THEN CONCAT(TRIM(last_name), ', ') ELSE '' END,
+    TRIM(CONCAT_WS(' ', NULLIF(TRIM(first_name), ''), NULLIF(TRIM(suffix), '')))
+  )) AS display_name,
+  TRIM(CONCAT_WS(' ', NULLIF(TRIM(first_name), ''), NULLIF(TRIM(last_name), ''), NULLIF(TRIM(suffix), ''))) AS display_name_fl,
   student_no,
   CASE
     WHEN auth.role() = 'service_role' OR public.is_officer() THEN secondary_contact
