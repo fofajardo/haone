@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount } from "svelte";
+  import { auth } from "$state/auth.svelte";
   import { Button } from "$ui/button";
   import { Input } from "$ui/input";
   import { Label } from "$ui/label";
@@ -163,15 +164,21 @@
         finalPhotoUrl = data.url;
       }
 
+      const resolvedResidentId = isAdmin
+        ? formData.residentId
+        : formData.residentId || auth.userId || "";
+
       if (itemId) {
         await updateFridgeItem(itemId, {
           ...formData,
+          residentId: resolvedResidentId,
           photoUrl: finalPhotoUrl === "PENDING_UPLOAD" ? "" : finalPhotoUrl
         });
         toast.success("Fridge item updated!");
       } else {
         await addFridgeItem({
           ...formData,
+          residentId: resolvedResidentId,
           photoUrl: finalPhotoUrl === "PENDING_UPLOAD" ? "" : finalPhotoUrl
         });
         toast.success("Item added to fridge!");
