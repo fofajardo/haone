@@ -12,7 +12,7 @@
   import { Input } from "$ui/input";
   import { Label } from "$ui/label";
   import { HandCoins, RefreshCcw } from "@lucide/svelte";
-  import { translatePeriod } from "$utils/translators";
+  import { formatTermLabel } from "$utils/formatters";
   import { pluralize } from "$utils/formatters";
   import { getJournalDateRange } from "$utils/parsers";
   import {
@@ -110,7 +110,9 @@
       await exportFinancialReportPDF({
         journal,
         accounts,
-        semester: translatePeriod(settings.currentTerm),
+        semester: settings.currentTermRecord
+          ? formatTermLabel(settings.currentTermRecord)
+          : settings.currentTerm,
         brandingKey: brandingState.selectedKey,
         issuedBy: issuedBy ? `${issuedBy} <${issuedByEmail}>` : "—",
         assessedBy: assessedBy ? `${assessedBy} <${assessedByEmail}>` : "—",
@@ -158,7 +160,12 @@
           <div class="space-y-4">
             <div class="space-y-2">
               <Label>Academic Term</Label>
-              <Input value={translatePeriod(settings.currentTerm)} readonly />
+              <Input
+                value={settings.currentTermRecord
+                  ? formatTermLabel(settings.currentTermRecord)
+                  : settings.currentTerm}
+                readonly
+              />
             </div>
             <div class="grid gap-4 sm:grid-cols-2">
               <div class="space-y-2">

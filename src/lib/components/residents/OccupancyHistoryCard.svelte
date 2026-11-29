@@ -4,7 +4,7 @@
   import { type ResidentRecord as Account } from "$lib/types";
   import * as Card from "$ui/card";
   import { Badge } from "$ui/badge";
-  import { translatePeriod } from "$utils/translators";
+  import { termsState } from "$state/terms.svelte";
   import { pluralize, formatDate } from "$utils/formatters";
   import DataTableColumnHeader from "$ui/data-table/data-table-column-header.svelte";
   import StatusBadge from "./StatusBadge.svelte";
@@ -25,7 +25,7 @@
       header: ({ column }) => renderComponent(DataTableColumnHeader, { column, title: "Period" }),
       cell: ({ row }) => {
         const periodSnippet = createRawSnippet<[{ period: string }]>((p) => ({
-          render: () => `<span class="font-medium">${translatePeriod(p().period)}</span>`
+          render: () => `<span class="font-medium">${termsState.getLabel(p().period)}</span>`
         }));
         return renderSnippet(periodSnippet, { period: row.original.period });
       }

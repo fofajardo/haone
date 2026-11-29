@@ -23,7 +23,7 @@ export const load: PageLoad = async () => {
   }
 
   const canOnboard = Boolean(
-    residentState.status?.hasAcademicTerms && (residentState.status?.systemActiveTerm || "").trim()
+    residentState.status?.hasAcademicTerms && Boolean(residentState.status?.systemActiveTerm)
   );
 
   if (!canOnboard) {

@@ -18,7 +18,8 @@
   import * as Card from "$ui/card";
   import * as Chart from "$ui/chart";
   import { PieChart, LineChart, Tooltip } from "layerchart";
-  import { translateCollege, translateProgram, translatePeriod } from "$utils/translators";
+  import { translateCollege, translateProgram } from "$utils/translators";
+  import { termsState } from "$state/terms.svelte";
 
   import { fetchResidents } from "$api/controllers/resident-controller";
   import { cn } from "$utils";
@@ -227,7 +228,7 @@
         const data: HistoricalPoint[] = sortedTerms.map((term) => {
           const point: HistoricalPoint = {
             term,
-            termLabel: translatePeriod(term)
+            termLabel: termsState.getLabel(term)
           };
           primaryKeys.forEach((key) => {
             point[key] = countsByTerm[term]?.[key] || 0;
@@ -455,14 +456,16 @@
                 series={historicalData.collegesSeries}
                 props={{
                   xAxis: {
-                    format: (d) => translatePeriod(d)
+                    format: (d) => termsState.getLabel(d)
                   }
                 }}
               >
                 {#snippet tooltip({ context })}
                   <Tooltip.Root {context}>
                     <Tooltip.Header
-                      value={context.tooltip.data ? translatePeriod(context.tooltip.data.term) : ""}
+                      value={context.tooltip.data
+                        ? termsState.getLabel(context.tooltip.data.term)
+                        : ""}
                     />
                     <Tooltip.List>
                       {#each context.tooltip.series.filter((s) => s.visible) as s}
@@ -520,14 +523,16 @@
                 series={historicalData.batchesSeries}
                 props={{
                   xAxis: {
-                    format: (d) => translatePeriod(d)
+                    format: (d) => termsState.getLabel(d)
                   }
                 }}
               >
                 {#snippet tooltip({ context })}
                   <Tooltip.Root {context}>
                     <Tooltip.Header
-                      value={context.tooltip.data ? translatePeriod(context.tooltip.data.term) : ""}
+                      value={context.tooltip.data
+                        ? termsState.getLabel(context.tooltip.data.term)
+                        : ""}
                     />
                     <Tooltip.List>
                       {#each context.tooltip.series.filter((s) => s.visible) as s}

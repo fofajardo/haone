@@ -5,7 +5,7 @@
   import { OfficerStatus } from "$lib/types";
   import * as Card from "$ui/card";
   import { Button } from "$ui/button";
-  import { translatePeriod } from "$utils/translators";
+  import { termsState } from "$state/terms.svelte";
   import DataTableColumnHeader from "$ui/data-table/data-table-column-header.svelte";
   import DataTable from "$ui/data-table/data-table.svelte";
   import EmptyView from "$components/content/EmptyView.svelte";
@@ -26,7 +26,7 @@
       header: ({ column }) => renderComponent(DataTableColumnHeader, { column, title: "Term" }),
       cell: ({ row }) => {
         const periodSnippet = createRawSnippet<[{ term: string }]>((p) => ({
-          render: () => `<span class="font-medium">${translatePeriod(p().term)}</span>`
+          render: () => `<span class="font-medium">${termsState.getLabel(p().term)}</span>`
         }));
         return renderSnippet(periodSnippet, { term: row.original.term });
       }

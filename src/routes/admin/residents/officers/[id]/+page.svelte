@@ -22,7 +22,7 @@
   import * as AlertDialog from "$ui/alert-dialog";
   import { pageState } from "$state/page-info.svelte";
   import { brandingState } from "$state/branding.svelte";
-  import { translatePeriod } from "$utils/translators";
+  import { termsState } from "$state/terms.svelte";
   import { globalDialog } from "$state/dialog.svelte";
   import ChangeOfficerPositionDialog from "$components/forms/ChangeOfficerPositionDialog.svelte";
 
@@ -181,7 +181,7 @@
       <Card.Header>
         <Card.Title>{officer.name}</Card.Title>
         <Card.Description
-          >Update officer details for {translatePeriod(officer.term)}.</Card.Description
+          >Update officer details for {termsState.getLabel(officer.term)}.</Card.Description
         >
       </Card.Header>
       <Card.Content class="space-y-6">

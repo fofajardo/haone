@@ -10,7 +10,8 @@
     type SyncPreviewAction
   } from "$api/controllers/rooms-controller.svelte";
   import { pluralize } from "$utils/formatters";
-  import { translateCollege, translatePeriod, translateProgram } from "$utils/translators";
+  import { translateCollege, translateProgram } from "$utils/translators";
+  import { formatTermLabel } from "$utils/formatters";
   import ContentHeader from "$components/content/ContentHeader.svelte";
   import LoadingView from "$components/content/LoadingView.svelte";
   import ErrorView from "$components/content/ErrorView.svelte";
@@ -192,9 +193,15 @@
   {#if settings.currentTerm !== settings.activeTerm}
     <Banner variant="warning">
       <p>
-        The selected term is <strong>{translatePeriod(settings.currentTerm)}</strong>, but changes
-        only apply to the active term (<strong>{translatePeriod(settings.activeTerm)}</strong>).
-        Switch to the active term in settings to proceed.
+        The selected term is <strong
+          >{settings.currentTermRecord
+            ? formatTermLabel(settings.currentTermRecord)
+            : settings.currentTerm}</strong
+        >, but changes only apply to the active term (<strong
+          >{settings.activeTermRecord
+            ? formatTermLabel(settings.activeTermRecord)
+            : settings.activeTerm}</strong
+        >). Switch to the active term in settings to proceed.
       </p>
     </Banner>
   {:else if isLoading}

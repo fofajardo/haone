@@ -1,6 +1,6 @@
 <script lang="ts">
   import { brandingState } from "$state/branding.svelte";
-  import { translatePeriod } from "$utils/translators";
+  import { termsState } from "$state/terms.svelte";
 
   interface Props {
     clearanceData: {
@@ -55,7 +55,7 @@
         This is to certify that <strong>{clearanceData.name.toUpperCase()},</strong> a resident of
         the {activeBranding.hallName}, {activeBranding.campus}, has been cleared of any liability
         regarding association and water fees for the
-        <strong>{translatePeriod(clearanceData.period)}.</strong>
+        <strong>{termsState.getLabel(clearanceData.period)}.</strong>
       </p>
 
       <p>

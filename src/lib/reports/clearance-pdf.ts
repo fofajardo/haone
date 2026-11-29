@@ -1,5 +1,5 @@
 import { brandingState } from "$state/branding.svelte";
-import { translatePeriod } from "$utils/translators";
+import { termsState } from "$state/terms.svelte";
 import type {
   Alignment,
   Content,
@@ -41,7 +41,7 @@ export async function exportClearancePDF(options: ClearancePDFOptions) {
   const day = getOrdinalNum(now.getDate());
   const month = now.toLocaleString("en-US", { month: "long" });
   const year = now.getFullYear();
-  const semester = translatePeriod(period);
+  const semester = termsState.getLabel(period);
 
   const docDefinition: TDocumentDefinitions = {
     pageSize: "A4",

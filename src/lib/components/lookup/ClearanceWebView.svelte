@@ -5,7 +5,7 @@
   import { Spinner } from "$ui/spinner";
   import { brandingState } from "$state/branding.svelte";
   import { formatDate } from "$utils/formatters";
-  import { translatePeriod } from "$utils/translators";
+  import { termsState } from "$state/terms.svelte";
 
   interface Props {
     clearanceData: {
@@ -102,7 +102,7 @@
       <p class="text-justify leading-relaxed">
         This certifies that <span class="font-bold">{clearanceData.name}</span>
         has been cleared of any liability regarding association and water fees for the
-        <span class="font-bold">{translatePeriod(clearanceData.period)}</span>.
+        <span class="font-bold">{termsState.getLabel(clearanceData.period)}</span>.
       </p>
 
       <div class="flex flex-col items-center pt-2 text-center text-sm">

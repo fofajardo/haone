@@ -29,7 +29,7 @@
     fetchUsers
   } from "$api/controllers/resident-controller";
   import type { ResidentRecord, OfficerRecord, UserRecord } from "$lib/types";
-  import { translatePeriod } from "$utils/translators";
+  import { formatTermLabel } from "$utils/formatters";
   import { exportReportPDF } from "$reports/report-pdf";
   import { fetchOfficers } from "$api/controllers/officer-controller";
   import { OfficerStatus } from "$lib/types";
@@ -438,7 +438,9 @@
         await exportReportPDF({
           residents: filteredResidents,
           categoryLabel: combinedCategoryLabel,
-          semester: translatePeriod(settings.currentTerm),
+          semester: settings.currentTermRecord
+            ? formatTermLabel(settings.currentTermRecord)
+            : settings.currentTerm,
           brandingKey: brandingState.selectedKey,
           isPublic: isPublic,
           isOfficerReport,
@@ -596,7 +598,12 @@
           <div class="flex flex-col gap-8">
             <div class="space-y-2">
               <Label>Academic Term</Label>
-              <Input value={translatePeriod(settings.currentTerm)} readonly />
+              <Input
+                value={settings.currentTermRecord
+                  ? formatTermLabel(settings.currentTermRecord)
+                  : settings.currentTerm}
+                readonly
+              />
             </div>
             <div class="grid gap-6 sm:grid-cols-2">
               <div class="space-y-2">

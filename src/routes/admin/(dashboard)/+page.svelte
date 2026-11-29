@@ -26,7 +26,7 @@
   import { fetchJournalEntries } from "$api/controllers/journal-controller";
   import { fetchResidents } from "$api/controllers/resident-controller";
   import { formatCurrency } from "$utils/formatters";
-  import { translatePeriod } from "$utils/translators";
+  import { formatTermLabel } from "$utils/formatters";
   import DashboardActionCard from "$components/dashboard/DashboardActionCard.svelte";
   import { onMount } from "svelte";
   import { pageState } from "$state/page-info.svelte";
@@ -217,7 +217,10 @@
     </h1>
     <div>
       Manage residents, track collections, and automate communications for <span
-        class="font-semibold">{translatePeriod(settings.currentTerm) || "Active Term"}</span
+        class="font-semibold"
+        >{settings.currentTermRecord
+          ? formatTermLabel(settings.currentTermRecord)
+          : settings.currentTerm || "Active Term"}</span
       >.
     </div>
   </div>

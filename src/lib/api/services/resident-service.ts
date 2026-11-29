@@ -471,13 +471,16 @@ export const residentService = {
       ? (currentUser.degree_program || "").split(":").pop()?.trim() || ""
       : "";
 
+    const targetTermObj =
+      academicTerms.find((t) => String(t.termId) === targetTerm) || activeTermObj || null;
+
     return {
       isRegistered: !!(currentUser?.first_name && currentUser?.last_name),
       hasExistingAccounts: userAccounts.length > 0,
       hasActiveAccount: !!targetAccount,
       waitingForConfirmation: !!(currEntryData && !isEvaluated),
-      activeTerm: targetTerm,
-      systemActiveTerm: activeTerm,
+      activeTerm: targetTermObj,
+      systemActiveTerm: activeTermObj ?? null,
       hasAcademicTerms: academicTerms.length > 0,
       allTerms: allTerms.sort().reverse(),
       mopTypes,

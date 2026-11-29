@@ -10,7 +10,8 @@
     batchAuditEntries
   } from "$api/controllers/journal-controller";
   import { formatCurrency, formatAccounting, formatDate } from "$utils/formatters";
-  import { translateMop, translateTransactionType, translatePeriod } from "$utils/translators";
+  import { translateMop, translateTransactionType } from "$utils/translators";
+  import { termsState } from "$state/terms.svelte";
   import { parseRef } from "$utils/parsers";
   import * as Card from "$ui/card";
   import { Button } from "$ui/button";
@@ -273,7 +274,7 @@
             <div class="flex flex-col items-end gap-1">
               <Label class="text-xs font-bold text-muted-foreground uppercase">Term</Label>
               <p class="text-sm font-bold text-foreground">
-                {translatePeriod(transaction.period)}
+                {termsState.getLabel(transaction.period)}
               </p>
             </div>
           </div>

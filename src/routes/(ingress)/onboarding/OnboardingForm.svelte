@@ -31,7 +31,7 @@
 
   import { residentState, type ResidentStatus } from "$state/resident-state.svelte";
   import { roomsState } from "$state/rooms.svelte";
-  import { translatePeriod } from "$utils/translators";
+  import { formatTermLabel } from "$utils/formatters";
   import * as Stepper from "$ui/stepper";
   import { globalDialog } from "$state/dialog.svelte";
 
@@ -130,7 +130,7 @@
             studentNo: status.profile?.studentNo || "",
             accountType: AccountType.ALUMNUS,
             email: status.profile?.email || auth.user?.email,
-            term: status.systemActiveTerm
+            term: status.systemActiveTerm ? String(status.systemActiveTerm.termId) : ""
           });
           residentState.forceOnboarding = false;
           await onSuccess();
@@ -280,7 +280,7 @@
         studentNo: isStudentNoRequired ? formData.studentNo : "",
         accountType,
         email: status.profile?.email || auth.user?.email,
-        term: status.systemActiveTerm
+        term: status.systemActiveTerm ? String(status.systemActiveTerm.termId) : ""
       });
 
       residentState.forceOnboarding = false;
@@ -755,7 +755,9 @@
                 We've received your registration for an <strong>alumni account</strong>.
               {:else}
                 We've received your registration for <strong
-                  >{translatePeriod(status.activeTerm) || "the current term"}</strong
+                  >{status.activeTerm
+                    ? formatTermLabel(status.activeTerm)
+                    : "the current term"}</strong
                 >.
               {/if}
             </p>

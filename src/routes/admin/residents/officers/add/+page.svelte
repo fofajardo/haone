@@ -18,7 +18,7 @@
   import { pageState } from "$state/page-info.svelte";
   import * as Card from "$ui/card";
 
-  import { translatePeriod } from "$utils/translators";
+  import { formatTermLabel } from "$utils/formatters";
   import { settings } from "$state/settings.svelte";
 
   let residents = $state<ResidentRecord[]>([]);
@@ -142,9 +142,9 @@
       <Card.Header>
         <Card.Title>Officer Details</Card.Title>
         <Card.Description
-          >Assign a resident to an officer position for {translatePeriod(
-            settings.currentTerm
-          )}.</Card.Description
+          >Assign a resident to an officer position for {settings.currentTermRecord
+            ? formatTermLabel(settings.currentTermRecord)
+            : settings.currentTerm}.</Card.Description
         >
       </Card.Header>
       <Card.Content class="space-y-6">

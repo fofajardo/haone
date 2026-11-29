@@ -18,7 +18,8 @@
   import { calculateTotal } from "$utils/math";
   import { formatAccounting, formatCurrency, formatDate } from "$utils/formatters";
   import { parseRef } from "$utils/parsers";
-  import { translateMop, translatePeriod } from "$utils/translators";
+  import { translateMop } from "$utils/translators";
+  import { termsState } from "$state/terms.svelte";
   import { Badge } from "../ui/badge";
 
   interface Props {
@@ -59,7 +60,7 @@
 
   const receiptDetails = $derived([
     { label: "Date Issued", value: formatDate(receiptData.dateIssued) },
-    { label: "Period", value: translatePeriod(receiptData.period) },
+    { label: "Period", value: termsState.getLabel(receiptData.period) },
     { label: "Series Number", value: receiptData.seriesNumber, mono: true },
     { label: "Received From", value: receiptData.receivedFrom },
     { label: "Received By", value: receiptData.receivedBy },

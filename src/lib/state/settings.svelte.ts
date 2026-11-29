@@ -1,4 +1,5 @@
 import { fetchUserSettings, updateUserSettings } from "$api/controllers/settings-controller";
+import type { TermRecord } from "$api/services/term-service";
 import { browser, dev } from "$app/environment";
 import { PUBLIC_APP_ENV, PUBLIC_APP_STORAGE_ENABLED } from "$env/static/public";
 import { LS_KEYS } from "$lib/constants";
@@ -20,7 +21,9 @@ class Settings {
   #showAllTimeAchievements = $state(true);
 
   #currentTerm = $state<string>("");
+  currentTermRecord = $state<TermRecord | null>(null);
   activeTerm = $state<string>("");
+  activeTermRecord = $state<TermRecord | null>(null);
 
   constructor() {
     if (browser) {

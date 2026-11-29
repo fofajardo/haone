@@ -2,7 +2,8 @@
   import { calculateTotal } from "$utils/math";
   import { formatCurrency, formatDate } from "$utils/formatters";
   import { parseRef } from "$utils/parsers";
-  import { translateMop, translatePeriod } from "$utils/translators";
+  import { translateMop } from "$utils/translators";
+  import { termsState } from "$state/terms.svelte";
   import { brandingState } from "$state/branding.svelte";
   import { TransactionType, type ReceiptData } from "$lib/types";
 
@@ -33,7 +34,7 @@
     </header>
 
     <div class="mb-8 w-full">
-      {#each [["Issuer", activeBranding.issuerName], ["Date Issued", formatDate(receiptData.dateIssued)], ["Payment Date", formatDate(receiptData.paymentDate)], ["Payment Processor", translateMop(receiptData.processor)], ["Reference Number", refInfo.reference], ...(refInfo.invoice ? [["InstaPay Invoice No.", refInfo.invoice]] : []), ["Period", translatePeriod(receiptData.period)], ["Series Number", receiptData.seriesNumber], ["Received From", receiptData.receivedFrom.toUpperCase()], ["Received By", receiptData.receivedBy.toUpperCase()], ["Notes", receiptData.notes || ""]] as [label, val]}
+      {#each [["Issuer", activeBranding.issuerName], ["Date Issued", formatDate(receiptData.dateIssued)], ["Payment Date", formatDate(receiptData.paymentDate)], ["Payment Processor", translateMop(receiptData.processor)], ["Reference Number", refInfo.reference], ...(refInfo.invoice ? [["InstaPay Invoice No.", refInfo.invoice]] : []), ["Period", termsState.getLabel(receiptData.period)], ["Series Number", receiptData.seriesNumber], ["Received From", receiptData.receivedFrom.toUpperCase()], ["Received By", receiptData.receivedBy.toUpperCase()], ["Notes", receiptData.notes || ""]] as [label, val]}
         <div class="grid grid-cols-[200px_1fr] items-center">
           <div class="font-bold">
             {label}

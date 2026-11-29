@@ -8,10 +8,10 @@
   import { fetchJournalEntries } from "$api/controllers/journal-controller";
   import { fetchConstants } from "$api/controllers/constants-controller";
   import { termService } from "$api/services/term-service";
-  import { translatePeriod, translateMop } from "$utils/translators";
+  import { translateMop } from "$utils/translators";
+  import { termsState } from "$state/terms.svelte";
   import { parseRef } from "$utils/parsers";
   import { formatAmount, formatAccounting, formatTermLabel } from "$utils/formatters";
-  import { sortPeriods } from "$utils/sort";
   import * as Card from "$ui/card";
   import { Button } from "$ui/button";
   import { Input } from "$ui/input";
@@ -433,7 +433,7 @@
   function confirmSubmitForInactiveTerm() {
     globalDialog.confirm(
       "Record transaction for inactive term?",
-      `This transaction will be recorded under ${translatePeriod(formData.period)} instead of the active term (${translatePeriod(settings.activeTerm)}).`,
+      `This transaction will be recorded under ${termsState.getLabel(formData.period)} instead of the active term (${settings.activeTermRecord ? formatTermLabel(settings.activeTermRecord) : settings.activeTerm}).`,
       undefined,
       async () => {
         try {

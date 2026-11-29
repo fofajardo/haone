@@ -1,9 +1,10 @@
 import { TransactionType, type ReceiptData } from "$lib/types";
 import { brandingState } from "$state/branding.svelte";
+import { termsState } from "$state/terms.svelte";
 import { formatAmount, formatCurrency, formatDate } from "$utils/formatters";
 import { calculateTotal } from "$utils/math";
 import { parseRef } from "$utils/parsers";
-import { translateMop, translatePeriod } from "$utils/translators";
+import { translateMop } from "$utils/translators";
 import type {
   Alignment,
   Content,
@@ -65,7 +66,7 @@ export async function exportReceiptPDF(receiptData: ReceiptData, qrDataUrl: stri
             ...(refInfo.invoice
               ? [[{ text: "InstaPay Invoice No.", bold: true }, { text: refInfo.invoice }]]
               : []),
-            [{ text: "Period", bold: true }, { text: translatePeriod(receiptData.period) }],
+            [{ text: "Period", bold: true }, { text: termsState.getLabel(receiptData.period) }],
             [{ text: "Series Number", bold: true }, { text: receiptData.seriesNumber }],
             [
               { text: "Received From", bold: true },

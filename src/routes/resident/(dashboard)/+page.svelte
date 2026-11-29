@@ -17,7 +17,7 @@
   } from "@lucide/svelte";
   import AnnouncementsSection from "$components/dashboard/AnnouncementsSection.svelte";
   import RecentActivityCard from "$components/dashboard/RecentActivityCard.svelte";
-  import { translatePeriod } from "$utils/translators";
+  import { formatTermLabel } from "$utils/formatters";
   import { pageState } from "$state/page-info.svelte";
   import DashboardActionCard from "$components/dashboard/DashboardActionCard.svelte";
   import type { ResidentStatus } from "$state/resident-state.svelte";
@@ -141,7 +141,10 @@
       </h1>
       <div>
         View your profile, track your financial standing, and manage your clearance for <span
-          class="font-semibold">{translatePeriod(settings.currentTerm) || "Active Term"}</span
+          class="font-semibold"
+          >{settings.currentTermRecord
+            ? formatTermLabel(settings.currentTermRecord)
+            : settings.currentTerm || "Active Term"}</span
         >.
       </div>
     </div>

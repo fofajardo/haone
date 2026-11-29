@@ -1,3 +1,4 @@
+import type { TermRecord } from "$api/services/term-service";
 import { type JournalRecord, type ResidentRecord, type UserRecord, AccountType } from "$lib/types";
 import { auth } from "$state/auth.svelte";
 
@@ -70,9 +71,9 @@ export interface ResidentStatus {
   /** User has a pending confirmation for their account */
   waitingForConfirmation: boolean;
   /** Front-end selected term (defaults to system active term) */
-  activeTerm: string;
+  activeTerm: TermRecord | null;
   /** System active term */
-  systemActiveTerm: string;
+  systemActiveTerm: TermRecord | null;
   /** Whether academic terms are configured in constants */
   hasAcademicTerms?: boolean;
   /** An array of all available terms */

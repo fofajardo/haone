@@ -23,15 +23,22 @@
       const allTerms = await termService.getTerms();
       terms = allTerms;
 
-      const activeRecord = allTerms.find((t) => t.isActive);
+      const activeRecord = allTerms.find((t) => t.isActive) ?? null;
       const activeId = activeRecord ? String(activeRecord.termId) : "";
 
-      if (!settings.activeTerm && activeId) {
-        settings.activeTerm = activeId;
+      if (activeRecord) {
+        settings.activeTermRecord = activeRecord;
+        if (!settings.activeTerm) {
+          settings.activeTerm = activeId;
+        }
       }
 
       if (!activeTerm && allTerms.length > 0) {
-        settings.currentTerm = activeId || String(allTerms[0].termId);
+        const chosen = activeRecord ?? allTerms[0];
+        settings.currentTerm = String(chosen.termId);
+        settings.currentTermRecord = chosen;
+      } else if (activeTerm) {
+        settings.currentTermRecord = allTerms.find((t) => String(t.termId) === activeTerm) ?? null;
       }
     } catch (e) {
       console.error("Failed to load terms:", e);
@@ -45,6 +52,7 @@
   function handleChange(val: string | undefined) {
     if (val) {
       settings.currentTerm = val;
+      settings.currentTermRecord = terms.find((t) => String(t.termId) === val) ?? null;
     }
   }
 </script>
