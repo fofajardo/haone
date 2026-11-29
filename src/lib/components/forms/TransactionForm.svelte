@@ -273,7 +273,9 @@
         if (!val) {
           return "";
         }
-        return fundAccountsState.byId[val]?.id || fundAccountsState.byCode[val.toUpperCase()]?.id || val;
+        return (
+          fundAccountsState.byId[val]?.id || fundAccountsState.byCode[val.toUpperCase()]?.id || val
+        );
       };
 
       if (!initialData) {
