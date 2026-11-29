@@ -223,7 +223,9 @@ export const residentService = {
           bed: row.bed || "",
           ceRefNo: row.ce_ref_no || "",
           ceIssued: row.ce_issued || "",
-          ceLink: row.ce_link || "",
+          ceLink:
+            (row.ce_link || "").trim() ||
+            (row.ce_issued && row.ce_ref_no ? `/clearance/${row.ce_ref_no}` : ""),
           notes: row.account_notes || "",
           issuerId: row.issuer_id || "",
           checkInDate: row.check_in_date || "",
@@ -520,7 +522,11 @@ export const residentService = {
             isFullyPaid: bal <= 0,
             ceRefNo: targetAccount.ce_ref_no || "",
             ceIssued: targetAccount.ce_issued || "",
-            ceLink: targetAccount.ce_link || "",
+            ceLink:
+              (targetAccount.ce_link || "").trim() ||
+              (targetAccount.ce_issued && targetAccount.ce_ref_no
+                ? `/clearance/${targetAccount.ce_ref_no}`
+                : ""),
             college,
             program,
             type: (targetAccount.type || "").trim().toUpperCase()
@@ -629,12 +635,15 @@ export const residentService = {
       return;
     }
 
+    const rawCeLink = (data.publicLink || "").trim();
+    const storedCeLink = rawCeLink && !rawCeLink.includes("/clearance/") ? rawCeLink : null;
+
     const { data: updated, error } = await supabase
       .from("accounts")
       .update({
         ce_ref_no: data.refNo,
         ce_issued: parseDbDate(data.dateString),
-        ce_link: data.publicLink,
+        ce_link: storedCeLink,
         issuer_id: parseDbUuid(data.issuerId)
       })
       .eq("resident_id", residentId)

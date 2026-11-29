@@ -53,7 +53,9 @@ function mapAccountRow(row: any): AccountRow {
     bed: row.bed || "",
     ceRefNo: row.ce_ref_no || "",
     ceIssued: row.ce_issued || "",
-    ceLink: row.ce_link || "",
+    ceLink:
+      (row.ce_link || "").trim() ||
+      (row.ce_issued && row.ce_ref_no ? `/clearance/${row.ce_ref_no}` : ""),
     accountNotes: row.account_notes || "",
     issuerId: row.issuer_id || "",
     checkInDate: row.check_in_date || "",

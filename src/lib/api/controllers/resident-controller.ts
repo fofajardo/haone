@@ -308,6 +308,10 @@ function mapResidentToStagedEmail(
  * Private mapper from record to staged clearance email.
  */
 function mapResidentToStagedClearance(resident: ResidentRecord, branding: BrandingProfile) {
+  const ceLink = resident.ceLink.startsWith("/")
+    ? `${window.location.origin}${resident.ceLink}`
+    : resident.ceLink;
+
   return {
     id: resident.stno,
     to: resident.email,
@@ -317,7 +321,7 @@ function mapResidentToStagedClearance(resident: ResidentRecord, branding: Brandi
       accountName: resident.name,
       ceFullName: resident.ceFullName,
       period: resident.period,
-      ceLink: resident.ceLink,
+      ceLink,
       ceRefNo: resident.ceRefNo
     },
     branding: branding
@@ -337,7 +341,7 @@ export async function clearResident(resident: ResidentRecord, issuerId: string) 
 
   const refNo = crypto.randomUUID();
 
-  const publicLink = `${window.location.origin}/clearance/${refNo}`;
+  const publicLink = `/clearance/${refNo}`;
 
   await residentService.updateClearance(resident.residentId, resident.period, {
     refNo,
