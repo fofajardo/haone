@@ -31,6 +31,7 @@ SET items = COALESCE(
 );
 
 ALTER TABLE public.payment_requests
+  ALTER COLUMN resident_id SET NOT NULL,
   DROP CONSTRAINT IF EXISTS payment_requests_amounts_chk,
   DROP COLUMN IF EXISTS water_fee,
   DROP COLUMN IF EXISTS assoc_fee,

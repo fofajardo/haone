@@ -501,6 +501,9 @@ export const residentService = {
         : null,
       account: targetAccount
         ? {
+            id: targetAccount.id || "",
+            residentId: currentUser?.id || targetAccount.resident_id || "",
+            ledgerId: targetAccount.id || "",
             email: currentUser?.email || "",
             period: targetAccount.period || "",
             room: targetAccount.room || "",

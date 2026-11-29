@@ -5,7 +5,7 @@ import type {
   PaymentRequestRecord
 } from "$lib/types";
 import { PaymentRequestStatus } from "$lib/types";
-import { isUuid } from "$utils/parsers";
+import { isUuid, parseDbUuid } from "$utils/parsers";
 import { assertSupabaseFound, fetchAllSupabaseRows, handleSupabaseError, supabase } from "./common";
 import { buildJournalInsertPayload, syncAcknowledgmentReceipt } from "./journal-service";
 
@@ -122,6 +122,11 @@ export const paymentRequestService = {
     if (!supabase) {
       return;
     }
+    const residentId = parseDbUuid(data.residentId);
+    if (!residentId) {
+      throw new Error("Invalid resident ID");
+    }
+
     const jsonItems = (data.items || [])
       .filter((it) => Boolean(it.feeCode) && Number(it.value) !== 0)
       .map((it) => ({
@@ -131,7 +136,7 @@ export const paymentRequestService = {
 
     const { error } = await supabase.from("payment_requests").insert({
       id: data.id || crypto.randomUUID(),
-      resident_id: data.residentId,
+      resident_id: residentId,
       date: data.date,
       items: jsonItems,
       fund_account_id: data.mop && isUuid(data.mop) ? data.mop : null,
