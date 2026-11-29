@@ -11,6 +11,7 @@
     fetchPaymentRequests,
     cancelPaymentRequest
   } from "$api/controllers/payment-request-controller";
+  import { deleteUploadedImage } from "$utils/image-utils";
   import { type PaymentRequestRecord, PaymentRequestStatus } from "$lib/types";
   import { toast } from "svelte-sonner";
   import { pageState } from "$state/page-info.svelte";
@@ -67,7 +68,11 @@
           return;
         }
         try {
+          const target = payments.find((p) => p.id === discardRequestId);
           await cancelPaymentRequest(discardRequestId);
+          if (target?.proofLink) {
+            await deleteUploadedImage(target.proofLink);
+          }
           toast.success("Payment request discarded.");
           discardRequestId = null;
           await loadData();
