@@ -2,6 +2,7 @@ import { goto } from "$app/navigation";
 import type { BrandingProfile } from "$lib/types";
 import { type ResidentRecord, type UserRecord, AccountType, FeatureFlagKey } from "$lib/types";
 import { emailDispatcher } from "$state/dispatcher.svelte";
+import { feeCodesState } from "$state/fee-codes.svelte";
 import { ClearanceCertificateTemplate } from "$templates/clearance";
 import { PaymentStatusTemplate, StatementOfAccountTemplate } from "$templates/payment-status";
 
@@ -262,6 +263,21 @@ function mapResidentToStagedEmail(
   template: "SOA" | "REMINDER",
   customReminders?: string
 ) {
+  const fees = feeCodesState.list
+    .filter((cfg) => cfg.isMandatory)
+    .map((cfg) => {
+      const fb = resident.feeBalances?.[cfg.id];
+      return {
+        id: cfg.id,
+        label: cfg.label,
+        base: fb?.base ?? 0,
+        paid: fb?.paid ?? 0,
+        waived: fb?.waived ?? 0,
+        bal: fb?.balance ?? 0,
+        collectionPeriods: fb?.collectionPeriods ?? 1
+      };
+    });
+
   return {
     id: resident.stno,
     to: resident.email,
@@ -271,14 +287,7 @@ function mapResidentToStagedEmail(
       accountName: resident.name,
       room: resident.room,
       bed: resident.bed,
-      waterBase: resident.waterBase,
-      waterPaid: resident.waterPaid,
-      waterWaived: resident.waterWaived,
-      waterBal: resident.waterBal,
-      assocBase: resident.assocBase,
-      assocPaid: resident.assocPaid,
-      assocWaived: resident.assocWaived,
-      assocBal: resident.assocBal,
+      fees,
       totalBase: resident.totalBase,
       paid: resident.paid,
       waived: resident.waived,

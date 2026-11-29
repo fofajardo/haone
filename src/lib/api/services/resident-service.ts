@@ -160,10 +160,13 @@ export const residentService = {
     const feeConfigs = await feeCodeService.getFeeCodes();
     const { data: feeSchedRows } = await sb
       .from("fee_schedule")
-      .select("term_id, fee_code_id, amount");
-    const feeSchedMap = new Map<string, number>();
+      .select("term_id, fee_code_id, amount, collection_periods");
+    const feeSchedMap = new Map<string, { amount: number; collectionPeriods: number }>();
     for (const schedRow of feeSchedRows || []) {
-      feeSchedMap.set(`${schedRow.term_id}_${schedRow.fee_code_id}`, Number(schedRow.amount || 0));
+      feeSchedMap.set(`${schedRow.term_id}_${schedRow.fee_code_id}`, {
+        amount: Number(schedRow.amount || 0),
+        collectionPeriods: Math.max(1, Number(schedRow.collection_periods || 1))
+      });
     }
     const result = targetAccounts
       .map((row: any) => {
@@ -186,7 +189,7 @@ export const residentService = {
 
         const feeBalances: Record<
           string,
-          { base: number; paid: number; waived: number; balance: number }
+          { base: number; paid: number; waived: number; balance: number; collectionPeriods: number }
         > = {};
         for (const cfg of feeConfigs) {
           if (cfg.isMandatory) {
@@ -196,13 +199,15 @@ export const residentService = {
             const feeWaived = filtered
               .filter((j: any) => String(j.fee_code) === cfg.id && isWaivedEntry(j.type || ""))
               .reduce((sum: number, j: any) => sum + parseCSVAmount(j.value), 0);
-            const feeBase = feeSchedMap.get(`${period}_${cfg.id}`) ?? 0;
+            const sched = feeSchedMap.get(`${period}_${cfg.id}`);
+            const feeBase = sched?.amount ?? 0;
 
             feeBalances[cfg.id] = {
               base: feeBase,
               paid: feePaid,
               waived: feeWaived,
-              balance: feeBase - feePaid - feeWaived
+              balance: feeBase - feePaid - feeWaived,
+              collectionPeriods: sched?.collectionPeriods ?? 1
             };
 
             totalBase += feeBase;
@@ -420,7 +425,7 @@ export const residentService = {
     const feeConfigs = await feeCodeService.getFeeCodes();
     const feeBalances: Record<
       string,
-      { base: number; paid: number; waived: number; balance: number }
+      { base: number; paid: number; waived: number; balance: number; collectionPeriods: number }
     > = {};
     for (const cfg of feeConfigs) {
       if (cfg.isMandatory) {
@@ -430,13 +435,15 @@ export const residentService = {
         const feeWaived = termJournals
           .filter((j: any) => String(j.fee_code) === cfg.id && j.type === pmtWaived)
           .reduce((sum: number, j: any) => sum + parseCSVAmount(j.value), 0);
-        const feeBase = feeSchedule.find((f) => String(f.feeCodeId) === cfg.id)?.amount ?? 0;
+        const sched = feeSchedule.find((f) => String(f.feeCodeId) === cfg.id);
+        const feeBase = sched?.amount ?? 0;
 
         feeBalances[cfg.id] = {
           base: feeBase,
           paid: feePaid,
           waived: feeWaived,
-          balance: feeBase - feePaid - feeWaived
+          balance: feeBase - feePaid - feeWaived,
+          collectionPeriods: Math.max(1, sched?.collectionPeriods ?? 1)
         };
 
         totalBase += feeBase;

@@ -2,18 +2,21 @@ import type { BrandingProfile, EmailTemplate } from "$lib/types";
 import { formatAccounting, formatAmount } from "$utils/formatters";
 import { wrapEmailHtml } from "./base";
 
+export interface PaymentStatusFeeItem {
+  id: string;
+  label: string;
+  base: number;
+  paid: number;
+  waived: number;
+  bal: number;
+  collectionPeriods: number;
+}
+
 export interface PaymentStatusData {
   accountName: string;
   room: string;
   bed: string;
-  waterBase: number;
-  waterPaid: number;
-  waterWaived: number;
-  waterBal: number;
-  assocBase: number;
-  assocPaid: number;
-  assocWaived: number;
-  assocBal: number;
+  fees: PaymentStatusFeeItem[];
   totalBase: number;
   paid: number;
   waived: number;
@@ -23,6 +26,22 @@ export interface PaymentStatusData {
   warnReservationCancellation?: boolean;
   warnClearance?: boolean;
   hideBedNotice?: boolean;
+}
+
+function buildSectionRuleReplacements(fees: PaymentStatusFeeItem[]): Record<string, string> {
+  const replacements: Record<string, string> = {};
+  for (const fee of fees) {
+    const cp = Math.max(1, fee.collectionPeriods || 1);
+    const slug = fee.label.toLowerCase().replace(/[^a-z0-9]+/g, "");
+    const perPeriod = fee.base / cp;
+    replacements[`{fee:${fee.id}:base}`] = formatAmount(fee.base);
+    replacements[`{fee:${fee.id}:period}`] = formatAmount(perPeriod);
+    replacements[`{fee:${fee.id}:half}`] = formatAmount(perPeriod / 2);
+    replacements[`{${slug}Base}`] = formatAmount(fee.base);
+    replacements[`{${slug}Period}`] = formatAmount(perPeriod);
+    replacements[`{${slug}Half}`] = formatAmount(perPeriod / 2);
+  }
+  return replacements;
 }
 
 /**
@@ -75,12 +94,7 @@ export function generatePaymentStatusHtml(data: PaymentStatusData, branding: Bra
   `
     : "";
 
-  const replacements = {
-    "{assocBase}": formatAmount(data.assocBase),
-    "{assocHalf}": formatAmount(data.assocBase / 2),
-    "{waterMonthly}": formatAmount(data.waterBase / 4),
-    "{waterHalf}": formatAmount(data.waterBase / 8)
-  };
+  const replacements = buildSectionRuleReplacements(data.fees);
 
   const sectionRules =
     !data.isFullyPaid && branding.sectionRules
@@ -139,57 +153,36 @@ export function generatePaymentStatusHtml(data: PaymentStatusData, branding: Bra
     <h3 style="background-color: #000; color: #ffffff; text-align: center; padding: 10px; font-size: 14px; letter-spacing: 1px; margin: 0; display: block; font-weight: bold;">PAYMENT STATUS AS OF ${dateStr}</h3>
 
     <table style="width: 100%; border-collapse: collapse; border: 1px solid #000; display: table;">
-      <!-- WATER FEES SECTION -->
-      <tr>
+      ${data.fees
+        .map(
+          (fee, idx) => `
+      <tr${idx > 0 ? ' style="border-top: 2px solid #000;"' : ""}>
         <td rowspan="4" style="padding: 10px 12px; border: 1px solid #000; font-size: 13px; vertical-align: top; width: 30%;">
-          <p style="font-weight: bold; margin-bottom: 2px;">Water Fees</p>
+          <p style="font-weight: bold; margin-bottom: 2px;">${fee.label}</p>
           <p style="font-size: 11px; color: #000; line-height: 1.4; margin: 0; font-style: italic;">for the entire semester</p>
         </td>
         <td style="padding: 10px 12px; border: 1px solid #000; font-size: 13px; vertical-align: middle;">Billed Amount</td>
         <td style="padding: 10px 12px; border: 1px solid #000; font-size: 13px; vertical-align: middle; border-right: none; width: 25px; padding-right: 0;"></td>
-        <td style="padding: 10px 12px; border: 1px solid #000; font-size: 13px; vertical-align: middle; text-align: right; border-left: none; width: 100px;">${formatAccounting(data.waterBase)}</td>
+        <td style="padding: 10px 12px; border: 1px solid #000; font-size: 13px; vertical-align: middle; text-align: right; border-left: none; width: 100px;">${formatAccounting(fee.base)}</td>
       </tr>
       <tr>
         <td style="padding: 10px 12px; border: 1px solid #000; font-size: 13px; vertical-align: middle;">Less: Total Amount Paid</td>
         <td style="padding: 10px 12px; border: 1px solid #000; font-size: 13px; vertical-align: middle; border-right: none; width: 25px; padding-right: 0;"></td>
-        <td style="padding: 10px 12px; border: 1px solid #000; font-size: 13px; vertical-align: middle; text-align: right; border-left: none; width: 100px;">${formatAccounting(data.waterPaid)}</td>
+        <td style="padding: 10px 12px; border: 1px solid #000; font-size: 13px; vertical-align: middle; text-align: right; border-left: none; width: 100px;">${formatAccounting(fee.paid)}</td>
       </tr>
       <tr>
         <td style="padding: 10px 12px; border: 1px solid #000; font-size: 13px; vertical-align: middle;">Less: Waived</td>
         <td style="padding: 10px 12px; border: 1px solid #000; font-size: 13px; vertical-align: middle; border-right: none; width: 25px; padding-right: 0;"></td>
-        <td style="padding: 10px 12px; border: 1px solid #000; font-size: 13px; vertical-align: middle; text-align: right; border-left: none; width: 100px;">${formatAccounting(data.waterWaived)}</td>
+        <td style="padding: 10px 12px; border: 1px solid #000; font-size: 13px; vertical-align: middle; text-align: right; border-left: none; width: 100px;">${formatAccounting(fee.waived)}</td>
       </tr>
       <tr style="background-color: #f8fafc;">
         <td style="padding: 10px 12px; border: 1px solid #000; font-size: 13px; vertical-align: middle; font-weight: bold;">Amount Due</td>
         <td style="padding: 10px 12px; border: 1px solid #000; font-size: 13px; vertical-align: middle; border-right: none; width: 25px; padding-right: 0; font-weight: bold;">₱</td>
-        <td style="padding: 10px 12px; border: 1px solid #000; font-size: 13px; vertical-align: middle; text-align: right; border-left: none; width: 100px; font-weight: bold;">${formatAmount(data.waterBal)}</td>
+        <td style="padding: 10px 12px; border: 1px solid #000; font-size: 13px; vertical-align: middle; text-align: right; border-left: none; width: 100px; font-weight: bold;">${formatAmount(fee.bal)}</td>
       </tr>
-
-      <!-- ASSOCIATION FEE SECTION -->
-      <tr style="border-top: 2px solid #000;">
-        <td rowspan="4" style="padding: 10px 12px; border: 1px solid #000; font-size: 13px; vertical-align: top; width: 30%;">
-          <p style="font-weight: bold; margin-bottom: 2px;">Association Fee</p>
-          <p style="font-size: 11px; color: #000; line-height: 1.4; margin: 0; font-style: italic;">for the entire semester</p>
-        </td>
-        <td style="padding: 10px 12px; border: 1px solid #000; font-size: 13px; vertical-align: middle;">Billed Amount</td>
-        <td style="padding: 10px 12px; border: 1px solid #000; font-size: 13px; vertical-align: middle; border-right: none; width: 25px; padding-right: 0;"></td>
-        <td style="padding: 10px 12px; border: 1px solid #000; font-size: 13px; vertical-align: middle; text-align: right; border-left: none; width: 100px;">${formatAccounting(data.assocBase)}</td>
-      </tr>
-      <tr>
-        <td style="padding: 10px 12px; border: 1px solid #000; font-size: 13px; vertical-align: middle;">Less: Total Amount Paid</td>
-        <td style="padding: 10px 12px; border: 1px solid #000; font-size: 13px; vertical-align: middle; border-right: none; width: 25px; padding-right: 0;"></td>
-        <td style="padding: 10px 12px; border: 1px solid #000; font-size: 13px; vertical-align: middle; text-align: right; border-left: none; width: 100px;">${formatAccounting(data.assocPaid)}</td>
-      </tr>
-      <tr>
-        <td style="padding: 10px 12px; border: 1px solid #000; font-size: 13px; vertical-align: middle;">Less: Waived</td>
-        <td style="padding: 10px 12px; border: 1px solid #000; font-size: 13px; vertical-align: middle; border-right: none; width: 25px; padding-right: 0;"></td>
-        <td style="padding: 10px 12px; border: 1px solid #000; font-size: 13px; vertical-align: middle; text-align: right; border-left: none; width: 100px;">${formatAccounting(data.assocWaived)}</td>
-      </tr>
-      <tr style="background-color: #f8fafc;">
-        <td style="padding: 10px 12px; border: 1px solid #000; font-size: 13px; vertical-align: middle; font-weight: bold;">Amount Due</td>
-        <td style="padding: 10px 12px; border: 1px solid #000; font-size: 13px; vertical-align: middle; border-right: none; width: 25px; padding-right: 0; font-weight: bold;">₱</td>
-        <td style="padding: 10px 12px; border: 1px solid #000; font-size: 13px; vertical-align: middle; text-align: right; border-left: none; width: 100px; font-weight: bold;">${formatAmount(data.assocBal)}</td>
-      </tr>
+      `
+        )
+        .join("")}
 
       <!-- SUMMARY SECTION -->
       <tr style="background-color: #000; color: #ffffff;">
@@ -269,12 +262,7 @@ export function generateStatementOfAccountHtml(data: PaymentStatusData, branding
   `
     : "";
 
-  const replacements = {
-    "{assocBase}": formatAmount(data.assocBase),
-    "{assocHalf}": formatAmount(data.assocBase / 2),
-    "{waterMonthly}": formatAmount(data.waterBase / 4),
-    "{waterHalf}": formatAmount(data.waterBase / 8)
-  };
+  const replacements = buildSectionRuleReplacements(data.fees);
 
   const sectionRules =
     !data.isFullyPaid && branding.sectionRules
@@ -287,7 +275,7 @@ export function generateStatementOfAccountHtml(data: PaymentStatusData, branding
   const content = `
     <p style="font-size: 16px; margin-bottom: 5px; font-weight: normal; display: block; color: #000;">Hi, <strong style="font-weight: bold;">${data.accountName}</strong> (Room ${data.room})</p>
 
-    <p style="font-size: 14px; color: #000; margin-bottom: 25px; line-height: 1.5; display: block;"> Please review the breakdown of your water and association fees for the current semester below:</p>
+    <p style="font-size: 14px; color: #000; margin-bottom: 25px; line-height: 1.5; display: block;">Please review the breakdown of your fees for the current semester below:</p>
 
     ${sectionRules}
 
@@ -303,22 +291,19 @@ export function generateStatementOfAccountHtml(data: PaymentStatusData, branding
         <td colspan="1" style="text-align: center; padding: 10px; font-size: 13px; letter-spacing: 1px; font-weight: bold;">DESCRIPTION</td>
         <td colspan="2" style="text-align: center; padding: 10px; font-size: 13px; letter-spacing: 1px; font-weight: bold;">BILLED AMOUNT FOR THE ENTIRE SEMESTER</td>
       </tr>
-      <!-- WATER FEES SECTION -->
+      ${data.fees
+        .map(
+          (fee) => `
       <tr>
         <td rowspan="1" style="padding: 10px 12px; border: 1px solid #000; font-size: 13px; vertical-align: top; width: 30%;">
-          <p style="font-weight: bold; margin-bottom: 2px;">Water Fees</p>
+          <p style="font-weight: bold; margin-bottom: 2px;">${fee.label}</p>
         </td>
         <td style="padding: 10px 12px; border: 1px solid #000; font-size: 13px; vertical-align: middle; border-right: none; width: 25px; padding-right: 0;"></td>
-        <td style="padding: 10px 12px; border: 1px solid #000; font-size: 13px; vertical-align: middle; text-align: right; border-left: none; width: 100px;">${formatAccounting(data.waterBase)}</td>
+        <td style="padding: 10px 12px; border: 1px solid #000; font-size: 13px; vertical-align: middle; text-align: right; border-left: none; width: 100px;">${formatAccounting(fee.base)}</td>
       </tr>
-      <!-- ASSOCIATION FEE SECTION -->
-      <tr>
-        <td rowspan="1" style="padding: 10px 12px; border: 1px solid #000; font-size: 13px; vertical-align: top; width: 30%;">
-          <p style="font-weight: bold; margin-bottom: 2px;">Association Fee</p>
-        </td>
-        <td style="padding: 10px 12px; border: 1px solid #000; font-size: 13px; vertical-align: middle; border-right: none; width: 25px; padding-right: 0;"></td>
-        <td style="padding: 10px 12px; border: 1px solid #000; font-size: 13px; vertical-align: middle; text-align: right; border-left: none; width: 100px;">${formatAccounting(data.assocBase)}</td>
-      </tr>
+      `
+        )
+        .join("")}
       <!-- SUMMARY SECTION -->
       <tr>
         <td colspan="1" style="padding: 10px 12px; border: 1px solid #000; font-size: 13px; vertical-align: middle;">

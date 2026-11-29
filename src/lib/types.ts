@@ -337,7 +337,10 @@ export interface ResidentRecord {
   paid: number;
   waived: number;
   bal: number;
-  feeBalances?: Record<string, { base: number; paid: number; waived: number; balance: number }>;
+  feeBalances?: Record<
+    string,
+    { base: number; paid: number; waived: number; balance: number; collectionPeriods: number }
+  >;
   isFullyPaid: boolean;
   notes: string;
   college: string;
