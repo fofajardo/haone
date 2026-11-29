@@ -4,11 +4,9 @@
   import { page } from "$app/state";
   import { brandingState } from "$state/branding.svelte";
   import { settings } from "$state/settings.svelte";
-  import { SYSTEM_IDS } from "$lib/constants";
+  import { fundAccountsState } from "$state/fund-accounts.svelte";
   import { fetchJournalEntries } from "$api/controllers/journal-controller";
-  import { fetchConstants } from "$api/controllers/constants-controller";
   import { termService } from "$api/services/term-service";
-  import { translateMop } from "$utils/translators";
   import { termsState } from "$state/terms.svelte";
   import { parseRef } from "$utils/parsers";
   import { formatAmount, formatAccounting, formatTermLabel } from "$utils/formatters";
@@ -93,8 +91,8 @@
     accountStNo: "",
     accountId: "",
     fees: Object.fromEntries(feeCodesState.codes.map((k) => [k, "0"])) as Record<FeeCode, string>,
-    mop: "CASH",
-    mopTo: "CASH",
+    mop: "",
+    mopTo: "",
     period: settings.currentTerm || "",
     type: TransactionType.COLLECTION,
     notes: "",
@@ -230,11 +228,11 @@
   });
 
   $effect(() => {
-    if (isFundsOnly && formData.accountId !== SYSTEM_IDS.FUNDS) {
-      formData.accountName = (brandingState.profile.issuerName || "").toUpperCase();
-      formData.accountId = SYSTEM_IDS.FUNDS;
-      accountSearch = (brandingState.profile.issuerName || "").toUpperCase();
-      selectedResident = accounts.find((a) => a.email === "_funds") || null;
+    if (isFundsOnly && formData.accountId !== "") {
+      formData.accountName = "";
+      formData.accountId = "";
+      accountSearch = "";
+      selectedResident = null;
     }
   });
 
@@ -250,48 +248,9 @@
   async function loadData() {
     isLoading = true;
     try {
-      const [allResidents, constants] = await Promise.all([fetchResidents(), fetchConstants()]);
+      const [allResidents] = await Promise.all([fetchResidents(), fundAccountsState.load()]);
 
-      const rawAccounts = allResidents;
-
-      const fundsAccount: ResidentRecord = {
-        email: "_funds",
-        name: (brandingState.profile.issuerName || "").toUpperCase(),
-        stno: "SYSTEM",
-        period: "ALWAYS",
-        room: "",
-        bed: "",
-        waterBase: 0,
-        waterPaid: 0,
-        waterWaived: 0,
-        waterBal: 0,
-        assocBase: 0,
-        assocPaid: 0,
-        assocWaived: 0,
-        assocBal: 0,
-        totalBase: 0,
-        paid: 0,
-        waived: 0,
-        bal: 0,
-        isFullyPaid: true,
-        notes: "",
-        college: "",
-        program: "",
-        ceIssued: "",
-        ceRefNo: "",
-        ceLink: "",
-        ceFullName: "",
-        id: SYSTEM_IDS.FUNDS,
-        residentId: SYSTEM_IDS.FUNDS,
-        ledgerId: SYSTEM_IDS.FUNDS,
-        checkInDate: "",
-        type: "FUNDS" as any,
-        raw: []
-      };
-
-      accounts = Array.from(
-        new Map([...rawAccounts, fundsAccount].map((a) => [a.email, a])).values()
-      );
+      accounts = Array.from(new Map(allResidents.map((a) => [a.email, a])).values());
 
       const termRecords = await termService.getTerms();
 
@@ -302,13 +261,25 @@
 
       mopTypes = [
         { value: "", label: "N/A" },
-        ...constants
-          .filter((r) => r.key.startsWith("MOP_"))
-          .map((r) => ({
-            value: r.value || r.key,
-            label: translateMop(r.value || r.key)
-          }))
+        ...fundAccountsState.activeList.map((fa) => ({
+          value: fa.id,
+          label: fa.label
+        }))
       ];
+
+      const defaultFundId =
+        fundAccountsState.byCode["CASH"]?.id || fundAccountsState.activeList[0]?.id || "";
+      const resolveFundId = (val?: string | null) => {
+        if (!val) {
+          return "";
+        }
+        return fundAccountsState.byId[val]?.id || fundAccountsState.byCode[val.toUpperCase()]?.id || val;
+      };
+
+      if (!initialData) {
+        formData.mop = defaultFundId;
+        formData.mopTo = defaultFundId;
+      }
 
       if (initialData) {
         const mopRefInfo = parseRef(initialData.mopRefNo);
@@ -328,8 +299,8 @@
           accountStNo: initialData.stno,
           accountId: initialData.accountId || "",
           fees: initialFees,
-          mop: initialData.mop,
-          mopTo: (initialData as any).mopTo || "CASH",
+          mop: resolveFundId(initialData.mop),
+          mopTo: resolveFundId((initialData as any).mopTo) || defaultFundId,
           period: initialData.period,
           type:
             (TRANSACTION_TYPE_OPTIONS.find((t) => t.value === initialData!.type)
@@ -458,7 +429,7 @@
     }
 
     if (formData.type === TransactionType.FUND_TRANSFER && formData.mop === formData.mopTo) {
-      error = "Source (From) and destination (To) payment processors cannot be the same.";
+      error = "Source (From) and destination (To) fund accounts cannot be the same.";
       return;
     }
 
@@ -588,7 +559,7 @@
         (TRANSACTION_TYPE_OPTIONS.find((t) => t.value === formData.type)
           ?.value as TransactionType) || formData.type;
 
-      const isFunds = formData.accountId === SYSTEM_IDS.FUNDS;
+      const isFunds = isFundsOnly || !formData.accountId;
       const isRefund =
         mappedType === TransactionType.REFUND || mappedType === TransactionType.REFUND_COLLECTION;
 
@@ -939,8 +910,8 @@
                 <div class="space-y-1.5">
                   <Label
                     >{formData.type === TransactionType.FUND_TRANSFER
-                      ? "Payment Processor (From)"
-                      : "Payment Processor"}</Label
+                      ? "Fund Account (From)"
+                      : "Fund Account"}</Label
                   >
                   <Combobox
                     bind:value={formData.mop}
@@ -951,7 +922,7 @@
                 </div>
                 {#if formData.type === TransactionType.FUND_TRANSFER}
                   <div class="space-y-1.5">
-                    <Label>Payment Processor (To)</Label>
+                    <Label>Fund Account (To)</Label>
                     <Combobox
                       bind:value={formData.mopTo}
                       options={mopOptions}

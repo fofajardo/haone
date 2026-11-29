@@ -5,7 +5,7 @@
   import { TableSync } from "$ui/data-table/table-sync.svelte";
   import { settings } from "$state/settings.svelte";
   import { fetchJournalEntries, batchAuditEntries } from "$api/controllers/journal-controller";
-  import { fetchMopTypes } from "$api/controllers/constants-controller";
+  import { fundAccountService } from "$api/services/fund-account-service";
   import { parseDateWeight } from "$utils/parsers";
   import { Combobox } from "$ui/combobox";
   import { Button } from "$ui/button";
@@ -45,7 +45,9 @@
     try {
       const [entries, mops] = await Promise.all([
         fetchJournalEntries(undefined, undefined, bypassCache),
-        fetchMopTypes(bypassCache)
+        fundAccountService
+          .getFundAccounts()
+          .then((list) => list.map((fa) => ({ value: fa.id, label: fa.label })))
       ]);
 
       mopTypes = [{ value: "", label: "N/A" }, ...mops];
@@ -132,7 +134,7 @@
     { value: "ALL", label: "All Types" },
     ...TRANSACTION_TYPE_OPTIONS
   ]);
-  const mopOptions = $derived([{ value: "ALL", label: "All Methods" }, ...mopTypes]);
+  const mopOptions = $derived([{ value: "ALL", label: "All Fund Accounts" }, ...mopTypes]);
 
   const filteredJournal = $derived.by(() => {
     return journal
@@ -208,7 +210,7 @@
         </div>
 
         <div class="space-y-1 lg:col-span-2">
-          <Label>Payment Processor</Label>
+          <Label>Fund Account</Label>
           <Combobox bind:value={tableSync.filters!.mop} options={mopOptions} class="h-9" />
         </div>
       </div>

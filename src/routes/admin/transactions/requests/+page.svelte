@@ -113,7 +113,7 @@
           <InputGroup.Root class="h-9">
             <InputGroup.Input
               bind:value={searchQuery}
-              placeholder="Search by resident ID, MOP, or notes…"
+              placeholder="Search by resident ID, fund account, or notes…"
             />
             <InputGroup.Addon>
               <Search />

@@ -1,7 +1,8 @@
 <script lang="ts">
   import { renderSnippet, type ColumnDef } from "$ui/data-table/index.js";
   import { formatDate, formatCurrency, pluralize } from "$utils/formatters";
-  import { translateMop, translateTransactionType } from "$utils/translators";
+  import { translateTransactionType } from "$utils/translators";
+  import { fundAccountsState } from "$state/fund-accounts.svelte";
   import { type JournalRecord } from "$lib/types";
   import { createRawSnippet } from "svelte";
   import * as Card from "$ui/card";
@@ -40,7 +41,7 @@
     },
     {
       accessorKey: "type",
-      header: "Type/MOP",
+      header: "Type / Fund Account",
       cell: ({ row }) => {
         const typeSnippet = createRawSnippet<[{ record: JournalRecord }]>((p) => {
           const r = p().record;
@@ -48,7 +49,7 @@
             render: () => `
               <div class="flex flex-col">
                 <span class="text-sm font-medium">${translateTransactionType(r.type)}</span>
-                <span class="text-sm text-muted-foreground">${translateMop(r.mop)}</span>
+                <span class="text-sm text-muted-foreground">${fundAccountsState.getLabel(r.mop)}</span>
               </div>
             `
           };

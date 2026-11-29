@@ -7,6 +7,7 @@ import { parseDateWeight, parseDbDate, parseDbUuid } from "$utils/parsers";
 import { assertSupabaseFound, fetchAllSupabaseRows, handleSupabaseError, supabase } from "./common";
 import { constantsService } from "./constants-service";
 import { feeScheduleService } from "./fee-schedule-service";
+import { fundAccountService } from "./fund-account-service";
 import { termService } from "./term-service";
 
 function mapDbUserToUserRecord(u: any): UserRecord {
@@ -178,7 +179,7 @@ export const residentService = {
           if (j.period !== period) {
             return false;
           }
-          const accId = (j.account_id || "").toLowerCase().trim();
+          const accId = (j.resident_id || "").toLowerCase().trim();
           return (resId && accId === resId) || (u.id && accId === u.id.toLowerCase());
         });
 
@@ -273,10 +274,10 @@ export const residentService = {
       handleSupabaseError(userErr);
     }
 
-    const [activeTermObj, academicTerms, consts] = await Promise.all([
+    const [activeTermObj, academicTerms, fundAccounts] = await Promise.all([
       termService.getActiveTerm(),
       termService.getTerms(),
-      constantsService.fetchConstants()
+      fundAccountService.getFundAccounts()
     ]);
     const activeTerm = activeTermObj ? String(activeTermObj.termId) : "";
     const targetTerm = term || activeTerm;
@@ -295,7 +296,7 @@ export const residentService = {
               sb
                 .from("journal_groups")
                 .select("*")
-                .eq("account_id", userRow.id)
+                .eq("resident_id", userRow.id)
                 .order("created_at", { ascending: true })
                 .order("id", { ascending: true })
             )
@@ -395,7 +396,7 @@ export const residentService = {
         type: j.type || "",
         amount: val,
         period: j.period || "",
-        mop: j.mop || "",
+        mop: j.fund_account_id || "",
         notes: j.notes || "",
         creator: j.creator_id || j.creator_email || "",
         receipt,
@@ -461,9 +462,9 @@ export const residentService = {
       allTerms.push(activeTerm);
     }
 
-    const mopTypes = consts
-      .filter((c) => c.key.startsWith("MOP_"))
-      .map((c) => ({ value: c.value || c.key, label: c.description || c.value || c.key }));
+    const mopTypes = fundAccounts
+      .filter((fa) => fa.status === "ACTIVE")
+      .map((fa) => ({ value: fa.id, label: fa.label }));
 
     const isEvaluated = currEntryData?.evaluated ?? false;
 

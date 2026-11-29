@@ -16,12 +16,12 @@ INSERT INTO users (
   ARRAY['STUDENT']
 ) ON CONFLICT (email) DO NOTHING;
 
--- Internal System Accounts
-INSERT INTO users (id, email, override_name) VALUES
-  ('65eb6240-8200-48dd-a1b9-01c5994c77d7', '_funds', 'RESIDENCE HALL ASSOCIATION'),
-  ('45ee82f7-103f-4607-80b8-6377a76441b7', '_imported', 'RESIDENCE HALL ASSOCIATION (IMPORTED)'),
-  ('62383fc4-ce56-407e-adb0-962f0c77a132', '_dummy', 'DUMMY USER (FOR TESTING PURPOSES)')
-ON CONFLICT (email) DO NOTHING;
+-- Default fund accounts
+INSERT INTO public.fund_accounts (code, label, short_label, status, sort_order) VALUES
+  ('CASH', 'Cash', 'Cash', 'ACTIVE', 0),
+  ('GCASH', 'G-Xchange / GCash', 'GCash', 'ACTIVE', 1),
+  ('MAYA', 'Maya Philippines, Inc. / Maya Wallet', 'Maya', 'ACTIVE', 2)
+ON CONFLICT (code) DO NOTHING;
 
 INSERT INTO officers (
   id,

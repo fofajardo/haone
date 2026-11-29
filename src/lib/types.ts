@@ -764,6 +764,24 @@ export const FeeCode = {
   MISC: "3"
 } as const;
 
+export type FundAccountStatus = "ACTIVE" | "INACTIVE" | "RETIRED";
+
+export interface FundAccountRecord {
+  id: string;
+  code: string;
+  label: string;
+  shortLabel: string;
+  handlerId: string | null;
+  accountNumber: string | null;
+  notes: string | null;
+  qrContents: string | null;
+  status: FundAccountStatus;
+  sortOrder: number;
+  createdAt?: string;
+  updatedAt?: string;
+  updatedBy?: string | null;
+}
+
 export interface FeeCodeConfig {
   id: string;
   label: string;

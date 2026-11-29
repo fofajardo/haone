@@ -1,11 +1,11 @@
 import CompositionCell from "$components/residents/PaymentCompositionCell.svelte";
 import type { PaymentRequestRecord } from "$lib/types";
 import { PAYMENT_REQUEST_STATUS_COLORS, PaymentRequestStatus } from "$lib/types";
+import { fundAccountsState } from "$state/fund-accounts.svelte";
 import { Button } from "$ui/button";
 import DataTableColumnHeader from "$ui/data-table/data-table-column-header.svelte";
 import { renderComponent, renderSnippet, type ColumnDef } from "$ui/data-table/index.js";
 import { formatAccounting, formatDate } from "$utils/formatters";
-import { translateMop } from "$utils/translators";
 import { Trash2 } from "@lucide/svelte";
 import { createRawSnippet } from "svelte";
 
@@ -33,7 +33,7 @@ export const columns: ColumnDef<PaymentRequestRecord>[] = [
       const snippet = createRawSnippet<[{ mop: string; notes: string }]>((p) => ({
         render: () => `
           <div class="flex flex-col">
-            <span class="text-sm font-medium uppercase">${translateMop(p().mop)}</span>
+            <span class="text-sm font-medium uppercase">${fundAccountsState.getLabel(p().mop)}</span>
             ${p().notes ? `<span class="text-sm text-muted-foreground italic truncate max-w-50 block">— ${p().notes}</span>` : ""}
           </div>
         `

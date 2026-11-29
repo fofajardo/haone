@@ -6,6 +6,7 @@
   import favicon from "$assets/favicon.svg";
 
   import { feeCodesState } from "$state/fee-codes.svelte";
+  import { fundAccountsState } from "$state/fund-accounts.svelte";
   import { termsState } from "$state/terms.svelte";
   import { onMount } from "svelte";
   import { auth } from "$state/auth.svelte";
@@ -19,6 +20,7 @@
 
   onMount(async () => {
     feeCodesState.load();
+    fundAccountsState.load();
     termsState.load();
     // Service Worker Registration
     if ("serviceWorker" in navigator) {

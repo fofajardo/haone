@@ -1,6 +1,6 @@
-import { fetchMopTypes } from "$api/controllers/constants-controller";
 import { fetchJournalEntries } from "$api/controllers/journal-controller";
 import { fetchResidents } from "$api/controllers/resident-controller";
+import { fundAccountService } from "$api/services/fund-account-service";
 import {
   FeeCode,
   getJournalFeeValue,
@@ -10,9 +10,9 @@ import {
 } from "$lib/types";
 import { brandingState } from "$state/branding.svelte";
 import { feeCodesState } from "$state/fee-codes.svelte";
+import { fundAccountsState } from "$state/fund-accounts.svelte";
 import { formatAccounting } from "$utils/formatters";
 import { parseDateWeight } from "$utils/parsers";
-import { translateMop } from "$utils/translators";
 import type {
   Alignment,
   Content,
@@ -41,7 +41,9 @@ export async function fetchFinancialReportData(bypassCache = false) {
   const [entries, mappedAccounts, mops] = await Promise.all([
     fetchJournalEntries(undefined, undefined, bypassCache),
     fetchResidents(bypassCache),
-    fetchMopTypes(bypassCache)
+    fundAccountService
+      .getFundAccounts()
+      .then((list) => list.map((fa) => ({ value: fa.id, label: fa.label })))
   ]);
 
   const list = Array.isArray(entries) ? entries : entries.items;
@@ -283,14 +285,14 @@ export async function exportFinancialReportPDF(options: FinancialReportOptions) 
           widths: ["*", 100, 100, 100],
           body: [
             [
-              { text: "BY MODE OF PAYMENT¹", style: "tableHeader" },
+              { text: "BY FUND ACCOUNT¹", style: "tableHeader" },
               { text: "INCOMING", style: "tableHeader", alignment: "right" },
               { text: "OUTGOING", style: "tableHeader", alignment: "right" },
               { text: "BALANCE", style: "tableHeader", alignment: "right" }
             ] as TableCell[],
             ...Object.entries(mopSummary).map(([mop, data]) => {
               const mopConst = availableMops.find((m) => m.value === mop);
-              let label = mopConst ? mopConst.label : translateMop(mop);
+              let label = mopConst ? mopConst.label : fundAccountsState.getLabel(mop);
 
               return [
                 { text: label.toUpperCase(), fontSize: 9 },
@@ -357,7 +359,7 @@ export async function exportFinancialReportPDF(options: FinancialReportOptions) 
                 const mopConst = availableMops.find((m) => {
                   return m.value === mop;
                 });
-                const label = mopConst ? mopConst.label : translateMop(mop);
+                const label = mopConst ? mopConst.label : fundAccountsState.getLabel(mop);
                 return [
                   { text: label.toUpperCase(), fontSize: 9, margin: [15, 0, 0, 0] },
                   { text: formatAccounting(data.incoming), alignment: "right", fontSize: 9 },

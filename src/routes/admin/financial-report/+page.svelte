@@ -20,7 +20,8 @@
     DownloadIcon
   } from "@lucide/svelte";
   import { formatAccounting } from "$utils/formatters";
-  import { translateMop, translateTransactionType } from "$utils/translators";
+  import { translateTransactionType } from "$utils/translators";
+  import { fundAccountsState } from "$state/fund-accounts.svelte";
   import { getJournalDateRange } from "$utils/parsers";
   import { feeCodesState } from "$state/fee-codes.svelte";
   import {
@@ -366,7 +367,7 @@
                 <Table.Root>
                   <Table.Header>
                     <Table.Row>
-                      <Table.Head>BY MODE OF PAYMENT¹</Table.Head>
+                      <Table.Head>BY FUND ACCOUNT¹</Table.Head>
                       <Table.Head class="text-right">INCOMING</Table.Head>
                       <Table.Head class="text-right">OUTGOING</Table.Head>
                       <Table.Head class="text-right">BALANCE</Table.Head>
@@ -377,7 +378,7 @@
                       <Table.Row>
                         <Table.Cell class="uppercase"
                           >{availableMops.find((m) => m.value === mop)?.label ||
-                            translateMop(mop)}</Table.Cell
+                            fundAccountsState.getLabel(mop)}</Table.Cell
                         >
                         <Table.Cell class="text-right">{formatAccounting(data.incoming)}</Table.Cell
                         >
@@ -430,7 +431,7 @@
                         <Table.Row>
                           <Table.Cell class="pl-6 uppercase"
                             >{availableMops.find((m) => m.value === mop)?.label ||
-                              translateMop(mop)}</Table.Cell
+                              fundAccountsState.getLabel(mop)}</Table.Cell
                           >
                           <Table.Cell class="text-right"
                             >{formatAccounting(data.incoming)}</Table.Cell

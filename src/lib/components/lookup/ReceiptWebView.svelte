@@ -18,7 +18,7 @@
   import { calculateTotal } from "$utils/math";
   import { formatAccounting, formatCurrency, formatDate } from "$utils/formatters";
   import { parseRef } from "$utils/parsers";
-  import { translateMop } from "$utils/translators";
+  import { fundAccountsState } from "$state/fund-accounts.svelte";
   import { termsState } from "$state/terms.svelte";
   import { Badge } from "../ui/badge";
 
@@ -66,7 +66,7 @@
     { label: "Received By", value: receiptData.receivedBy },
     ...(receiptData.processor === "N/A"
       ? [
-          { label: "Payment Processor", value: translateMop(receiptData.processor) },
+          { label: "Fund Account", value: fundAccountsState.getLabel(receiptData.processor) },
           { label: "Reference Number", value: refInfo.reference, mono: true }
         ]
       : []),
@@ -134,7 +134,7 @@
           <div class="min-w-0 flex-1">
             <div class="flex items-center gap-2">
               <span class="truncate text-sm font-semibold">
-                {translateMop(receiptData.processor)}
+                {fundAccountsState.getLabel(receiptData.processor)}
               </span>
             </div>
             <p class="truncate text-xs">

@@ -77,7 +77,7 @@ export const actions: Actions = {
         receipt = groupReceipt;
       }
 
-      const userIds = [groupRow.account_id, groupRow.creator_id].filter(Boolean);
+      const userIds = [groupRow.resident_id, groupRow.creator_id].filter(Boolean);
       let accountUser: any = null;
       let creatorUser: any = null;
 
@@ -92,7 +92,7 @@ export const actions: Actions = {
           return fail(500, { error: "Internal verification error" });
         }
 
-        accountUser = (users || []).find((u) => u.id === groupRow.account_id) || null;
+        accountUser = (users || []).find((u) => u.id === groupRow.resident_id) || null;
         creatorUser = (users || []).find((u) => u.id === groupRow.creator_id) || null;
       }
 
@@ -128,10 +128,20 @@ export const actions: Actions = {
           }))
           .filter((item) => item.amount !== 0);
 
+        let processorLabel = "";
+        if (groupRow.fund_account_id) {
+          const { data: faRow } = await supabase
+            .from("fund_accounts")
+            .select("label")
+            .eq("id", groupRow.fund_account_id)
+            .maybeSingle();
+          processorLabel = faRow?.label || "";
+        }
+
         const receiptData: ReceiptData = {
           dateIssued: receipt?.date_issued || new Date().toISOString().split("T")[0],
           paymentDate: groupRow.date,
-          processor: groupRow.mop || "",
+          processor: processorLabel,
           referenceNumber: groupRow.mop_ref_no || "N/A",
           period: groupRow.period || "",
           seriesNumber: prRefNo,

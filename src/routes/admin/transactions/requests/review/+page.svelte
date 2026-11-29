@@ -26,7 +26,7 @@
   import { settings } from "$state/settings.svelte";
   import { toast } from "svelte-sonner";
   import { formatAmount, formatDate } from "$utils/formatters";
-  import { translateMop } from "$utils/translators";
+  import { fundAccountsState } from "$state/fund-accounts.svelte";
   import { Textarea } from "$ui/textarea";
   import { goto } from "$app/navigation";
   import * as Card from "$ui/card";
@@ -269,8 +269,8 @@
                   <span class="">{formatDate(currentPayment.date)}</span>
                 </div>
                 <div class="flex flex-col space-y-1">
-                  <span class="font-medium">Mode of Payment</span>
-                  <span class="">{translateMop(currentPayment.mop)}</span>
+                  <span class="font-medium">Fund Account</span>
+                  <span class="">{fundAccountsState.getLabel(currentPayment.mop)}</span>
                 </div>
 
                 {#if currentPayment.notes}

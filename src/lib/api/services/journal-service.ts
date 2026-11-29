@@ -25,10 +25,10 @@ function applyFilters(query: any, filters?: JournalFilters) {
     query = query.eq("type", filters.type);
   }
   if (filters?.mop) {
-    query = query.eq("mop", filters.mop);
+    query = query.eq("fund_account_id", filters.mop);
   }
   if (filters?.accountId) {
-    query = query.or(`account_id.eq.${filters.accountId},creator_id.eq.${filters.accountId}`);
+    query = query.or(`resident_id.eq.${filters.accountId},creator_id.eq.${filters.accountId}`);
   }
   return query;
 }
@@ -43,8 +43,8 @@ export function buildJournalInsertPayload(
     id: groupId,
     date: parseDbDate(data.date) || getLocalDateString(),
     creator_id: creatorId && isUuid(creatorId) ? creatorId : null,
-    account_id: accountId && isUuid(accountId) ? accountId : null,
-    mop: data.mop,
+    resident_id: accountId && isUuid(accountId) ? accountId : null,
+    fund_account_id: data.mop && isUuid(data.mop) ? data.mop : null,
     period: data.period,
     type: data.type,
     notes: data.notes,
@@ -210,7 +210,7 @@ export const journalService = {
       const items = itemsByGroup.get(groupKey) || [];
       const amount = items.reduce((sum, item) => sum + item.value, 0);
 
-      const accountId = (group.account_id || "").toLowerCase().trim();
+      const accountId = (group.resident_id || "").toLowerCase().trim();
       const creatorId = (group.creator_id || "").toLowerCase().trim();
       const accountUser = userMap.get(accountId);
       const creatorUser = userMap.get(creatorId);
@@ -237,7 +237,7 @@ export const journalService = {
         creator: creatorUser?.email || "",
         account: accountUser?.email || "",
         amount,
-        mop: group.mop || "",
+        mop: group.fund_account_id || "",
         period: group.period || "",
         type: group.type || "",
         notes: group.notes || "",
@@ -248,7 +248,7 @@ export const journalService = {
         stno: accountUser?.student_no || "",
         wasAudited: group.was_audited || false,
         creatorId: group.creator_id || undefined,
-        accountId: group.account_id || undefined,
+        accountId: group.resident_id || undefined,
         raw: group
       });
     }
@@ -404,10 +404,10 @@ export const journalService = {
           }
         }
       }
-      payload.account_id = aId && isUuid(aId) ? aId : null;
+      payload.resident_id = aId && isUuid(aId) ? aId : null;
     }
     if (data.mop !== undefined) {
-      payload.mop = data.mop;
+      payload.fund_account_id = data.mop && isUuid(data.mop) ? data.mop : null;
     }
     if (data.period !== undefined) {
       payload.period = data.period;

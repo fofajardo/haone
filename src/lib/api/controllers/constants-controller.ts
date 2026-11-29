@@ -9,18 +9,6 @@ export async function fetchConstantByKey(key: string): Promise<string | null> {
   return constantsService.fetchConstantByKey(key);
 }
 
-export async function fetchMopTypes(
-  bypassCache = false
-): Promise<{ value: string; label: string }[]> {
-  const constants = await constantsService.fetchConstants(bypassCache);
-  return constants
-    .filter((c) => c.key.startsWith("MOP_"))
-    .map((c) => ({
-      value: c.value || c.key,
-      label: c.description || c.value || c.key
-    }));
-}
-
 export async function addConstant(key: string, value: string, description = ""): Promise<void> {
   return constantsService.addConstant(key, value, description);
 }

@@ -121,7 +121,10 @@
         <div class="space-y-1 lg:col-span-8">
           <Label>Search</Label>
           <InputGroup.Root class="h-9">
-            <InputGroup.Input bind:value={searchQuery} placeholder="Search by MOP or notes…" />
+            <InputGroup.Input
+              bind:value={searchQuery}
+              placeholder="Search by fund account or notes…"
+            />
             <InputGroup.Addon>
               <Search />
             </InputGroup.Addon>

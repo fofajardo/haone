@@ -2,23 +2,6 @@ import collegeMapping from "$assets/colleges.json";
 import programMapping from "$assets/programs.json";
 import { ACCOUNT_TYPE_LABELS, TRANSACTION_TYPE_CONFIG } from "$lib/types";
 
-export function translateMop(mop: string) {
-  const val = mop?.trim().toUpperCase() || "";
-  if (val === "CASH") {
-    return "CASH";
-  }
-  if (val === "GCASH") {
-    return "G-XCHANGE/GCASH";
-  }
-  if (val === "MAYA") {
-    return "MAYA PHILIPPINES, INC./MAYA WALLET";
-  }
-  if (val === "") {
-    return "N/A";
-  }
-  return mop;
-}
-
 export function translateCollege(college: string): string[] {
   if (!college) {
     return ["—"];

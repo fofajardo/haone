@@ -1,4 +1,5 @@
 import { type JournalRecord } from "$lib/types";
+import { fundAccountsState } from "$state/fund-accounts.svelte";
 import DataTableColumnHeader from "$ui/data-table/data-table-column-header.svelte";
 import {
   DataTableSelectCell,
@@ -8,7 +9,7 @@ import {
   type ColumnDef
 } from "$ui/data-table/index.js";
 import { formatAccounting, formatDate } from "$utils/formatters";
-import { translateMop, translateTransactionType } from "$utils/translators";
+import { translateTransactionType } from "$utils/translators";
 import { createRawSnippet } from "svelte";
 
 export const columns: ColumnDef<JournalRecord>[] = [
@@ -74,7 +75,7 @@ export const columns: ColumnDef<JournalRecord>[] = [
             <div class="flex flex-col gap-2">
               <div class="flex flex-col">
                 <span class="text-sm uppercase">${translateTransactionType(r.type)}</span>
-                <span class="text-sm text-muted-foreground">${translateMop(r.mop)}</span>
+                <span class="text-sm text-muted-foreground">${fundAccountsState.getLabel(r.mop)}</span>
               </div>
               ${r.notes ? `<span class="text-sm text-muted-foreground truncate max-w-75 block italic">— ${r.notes}</span>` : ""}
             </div>

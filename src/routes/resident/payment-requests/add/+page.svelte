@@ -75,6 +75,9 @@
       const [statusData] = await Promise.all([fetchResidentStatus(), feeCodesState.load()]);
       resident = statusData.account;
       mopTypes = statusData.mopTypes;
+      if (mopTypes.length > 0 && !mopTypes.some((m) => m.value === formData.mop)) {
+        formData.mop = mopTypes[0].value;
+      }
       formData.fees = Object.fromEntries(feeCodesState.list.map((cfg) => [cfg.id, "0"]));
       if (!resident) {
         return;
@@ -186,7 +189,7 @@
                 <Input type="date" bind:value={formData.date} disabled={isSubmitting} />
               </div>
               <div class="space-y-2">
-                <Label>Payment Method</Label>
+                <Label>Fund Account</Label>
                 <Combobox
                   bind:value={formData.mop}
                   options={mopTypes}

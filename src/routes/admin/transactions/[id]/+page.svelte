@@ -10,7 +10,8 @@
     batchAuditEntries
   } from "$api/controllers/journal-controller";
   import { formatCurrency, formatAccounting, formatDate } from "$utils/formatters";
-  import { translateMop, translateTransactionType } from "$utils/translators";
+  import { translateTransactionType } from "$utils/translators";
+  import { fundAccountsState } from "$state/fund-accounts.svelte";
   import { termsState } from "$state/terms.svelte";
   import { parseRef } from "$utils/parsers";
   import * as Card from "$ui/card";
@@ -264,7 +265,7 @@
             <div
               class="flex items-center gap-1.5 font-bold tracking-widest text-foreground uppercase"
             >
-              <span class="text-xs">{translateMop(transaction.mop)}</span>
+              <span class="text-xs">{fundAccountsState.getLabel(transaction.mop)}</span>
             </div>
           </div>
           <div class="flex gap-10">

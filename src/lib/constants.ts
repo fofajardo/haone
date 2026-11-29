@@ -24,9 +24,3 @@ export const LS_KEYS = {
   UI_NAV_RESIDENT: "halsk.ui.nav.res",
   UI_NAV_ADMIN: "halsk.ui.nav.adm"
 } as const;
-
-export const SYSTEM_IDS = {
-  FUNDS: "65eb6240-8200-48dd-a1b9-01c5994c77d7",
-  IMPORTED: "45ee82f7-103f-4607-80b8-6377a76441b7",
-  DUMMY: "62383fc4-ce56-407e-adb0-962f0c77a132"
-} as const;

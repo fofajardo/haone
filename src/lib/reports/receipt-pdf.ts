@@ -1,10 +1,10 @@
 import { TransactionType, type ReceiptData } from "$lib/types";
 import { brandingState } from "$state/branding.svelte";
+import { fundAccountsState } from "$state/fund-accounts.svelte";
 import { termsState } from "$state/terms.svelte";
 import { formatAmount, formatCurrency, formatDate } from "$utils/formatters";
 import { calculateTotal } from "$utils/math";
 import { parseRef } from "$utils/parsers";
-import { translateMop } from "$utils/translators";
 import type {
   Alignment,
   Content,
@@ -59,8 +59,8 @@ export async function exportReceiptPDF(receiptData: ReceiptData, qrDataUrl: stri
             [{ text: "Date Issued", bold: true }, { text: formatDate(receiptData.dateIssued) }],
             [{ text: "Payment Date", bold: true }, { text: formatDate(receiptData.paymentDate) }],
             [
-              { text: "Payment Processor", bold: true },
-              { text: translateMop(receiptData.processor) }
+              { text: "Fund Account", bold: true },
+              { text: fundAccountsState.getLabel(receiptData.processor) }
             ],
             [{ text: "Reference Number", bold: true }, { text: refInfo.reference }],
             ...(refInfo.invoice
