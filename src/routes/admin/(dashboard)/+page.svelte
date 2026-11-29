@@ -22,6 +22,7 @@
     ListOrdered
   } from "@lucide/svelte";
   import { auth } from "$state/auth.svelte";
+  import { isPendingReceipt } from "$lib/types";
   import { settings } from "$state/settings.svelte";
   import { fetchJournalEntries } from "$api/controllers/journal-controller";
   import { fetchResidents } from "$api/controllers/resident-controller";
@@ -183,9 +184,7 @@
 
       // Stats from Journal
       const journalData = journals;
-      const pending = journalData.filter((r) => {
-        return r.period === settings.currentTerm && !!r.receipt && !r.receipt.dateIssued;
-      });
+      const pending = journalData.filter((r) => isPendingReceipt(r, settings.currentTerm));
 
       stats.pendingSettlements = pending.length;
 

@@ -818,6 +818,22 @@ export function getJournalActiveItems(
     .filter((item) => item.amount !== 0);
 }
 
+export function isPendingReceipt(
+  record: Pick<JournalRecord, "period" | "accountId" | "receipt" | "type">,
+  term: string
+): boolean {
+  if (record.period !== term || !record.accountId) {
+    return false;
+  }
+  if (record.receipt?.dateIssued) {
+    return false;
+  }
+  const isReceiptType =
+    TRANSACTION_TYPE_WITH_RECEIPT.includes(record.type as TransactionType) ||
+    record.type === TransactionType.COLLECTION_OTHERS;
+  return Boolean(record.receipt) || isReceiptType;
+}
+
 export function getJournalReceiptHref(record: Pick<JournalGroupRecord, "id" | "receipt">): string {
   const receipt = record.receipt;
   if (!receipt) {

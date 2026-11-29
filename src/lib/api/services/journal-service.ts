@@ -76,7 +76,7 @@ export async function syncAcknowledgmentReceipt(
     return;
   }
 
-  if (data.receipt === null) {
+  if (data.receipt === null || !data.accountId || !isUuid(data.accountId)) {
     const { error: delErr } = await supabase
       .from("acknowledgment_receipts")
       .delete()
@@ -214,7 +214,7 @@ export const journalService = {
       const creatorId = (group.creator_id || "").toLowerCase().trim();
       const accountUser = userMap.get(accountId);
       const creatorUser = userMap.get(creatorId);
-      const receiptRow = receiptMap.get(groupKey);
+      const receiptRow = group.resident_id ? receiptMap.get(groupKey) : undefined;
 
       const dateIssued = receiptRow?.date_issued || "";
       const rawReceiptUrl = (receiptRow?.receipt_url || "").trim();

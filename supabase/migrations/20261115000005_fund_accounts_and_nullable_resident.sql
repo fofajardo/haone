@@ -85,6 +85,12 @@ ALTER TABLE public.journal_groups
 ALTER TABLE public.journal_groups
   RENAME COLUMN account_id TO resident_id;
 
+-- Remove acknowledgment receipts for org-level transactions (no resident)
+DELETE FROM public.acknowledgment_receipts ar
+USING public.journal_groups jg
+WHERE ar.group_id = jg.id
+  AND jg.resident_id IS NULL;
+
 -- payment_requests: add fund_account_id, backfill from mop, drop mop
 ALTER TABLE public.payment_requests
   ADD COLUMN IF NOT EXISTS fund_account_id UUID REFERENCES public.fund_accounts(id) ON DELETE RESTRICT;

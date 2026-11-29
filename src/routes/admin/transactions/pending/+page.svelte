@@ -24,7 +24,12 @@
   import DataTable from "$ui/data-table/data-table.svelte";
   import AdminTransactionsTabs from "$components/tabs/AdminTransactionsTabs.svelte";
   import { columns } from "./columns";
-  import { getJournalActiveItems, type JournalRecord, type ReceiptData } from "$lib/types";
+  import {
+    getJournalActiveItems,
+    isPendingReceipt,
+    type JournalRecord,
+    type ReceiptData
+  } from "$lib/types";
   import { feeCodesState } from "$state/fee-codes.svelte";
 
   let queue = $state<JournalRecord[]>([]);
@@ -65,9 +70,7 @@
           ...journal,
           dateWeight: parseDateWeight(journal.date)
         }))
-        .filter((r) => {
-          return r.period === settings.currentTerm && !!r.receipt && !r.receipt.dateIssued;
-        });
+        .filter((r) => isPendingReceipt(r, settings.currentTerm));
     } catch (e: any) {
       error = e.message;
     } finally {

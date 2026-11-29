@@ -57,7 +57,7 @@ export const actions: Actions = {
         return fail(500, { error: "Internal verification error" });
       }
 
-      if (!groupRow) {
+      if (!groupRow || !groupRow.resident_id) {
         return fail(404, { error: "Transaction record not found" });
       }
 
