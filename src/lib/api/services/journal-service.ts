@@ -35,7 +35,7 @@ function applyFilters(query: any, filters?: JournalFilters) {
     query = query.eq("fund_account_id", filters.fundAccountId);
   }
   if (filters?.residentId) {
-    query = query.or(`resident_id.eq.${filters.residentId},creator_id.eq.${filters.residentId}`);
+    query = query.eq("resident_id", filters.residentId);
   }
   return query;
 }

@@ -51,8 +51,7 @@ export async function fetchUsers(bypassCache = false): Promise<UserRecord[]> {
  * Fetches a single user by their ID.
  */
 export async function fetchUserById(id: string, bypassCache = false): Promise<UserRecord | null> {
-  const users = await fetchUsers(bypassCache);
-  return users.find((u) => u.id === id) || null;
+  return residentService.fetchUserById(id, bypassCache);
 }
 
 /**
@@ -70,8 +69,7 @@ export async function fetchReservationsByUserId(
   userId: string,
   bypassCache = false
 ): Promise<ResidentRecord[]> {
-  const allResidents = await fetchResidents(bypassCache);
-  return allResidents.filter((r) => r.residentId === userId);
+  return residentService.fetchResidents(bypassCache, undefined, true, userId);
 }
 
 export async function deleteUser(userId: string) {

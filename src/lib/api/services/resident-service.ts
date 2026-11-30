@@ -3,7 +3,7 @@ import type { ResidentRecord, UserRecord } from "$lib/types";
 import { ReservationType, TRANSACTION_TYPE_CONFIG, TransactionType } from "$lib/types";
 import { auth } from "$state/auth.svelte";
 import { parseCSVAmount } from "$utils/math";
-import { parseDateWeight, parseDbDate, parseDbUuid } from "$utils/parsers";
+import { isUuid, parseDateWeight, parseDbDate, parseDbUuid } from "$utils/parsers";
 import {
   assertSupabaseFound,
   cachedQuery,
@@ -93,17 +93,18 @@ export const residentService = {
   async fetchResidents(
     bypassCache = false,
     term?: number | null,
-    includeFinancials = true
+    includeFinancials = true,
+    residentId?: string | null
   ): Promise<ResidentRecord[]> {
     if (!supabase) {
       return [];
     }
     const sb = supabase;
     const termScope = term && !auth.isResident ? term : null;
-    const accKey = termScope ? `table:reservations:${termScope}` : "table:reservations:all";
-    const jgKey = termScope
-      ? `table:journal_groups_items:${termScope}`
-      : "table:journal_groups_items:all";
+    const resScope = residentId && isUuid(residentId) ? residentId : null;
+    const scopeSuffix = `${termScope || "all"}:${resScope || "all"}`;
+    const accKey = `table:reservations:${scopeSuffix}`;
+    const jgKey = `table:journal_groups_items:${scopeSuffix}`;
 
     const [accData, journalGroups] = await Promise.all([
       cachedQuery(
@@ -117,6 +118,9 @@ export const residentService = {
               );
             if (termScope) {
               query = query.eq("term_id", termScope);
+            }
+            if (resScope) {
+              query = query.eq("resident_id", resScope);
             }
             return query.order("created_at", { ascending: true }).order("id", { ascending: true });
           }),
@@ -132,6 +136,9 @@ export const residentService = {
                   .select("id, resident_id, term_id, type, journal(id, group_id, fee_code, value)");
                 if (termScope) {
                   query = query.eq("term_id", termScope);
+                }
+                if (resScope) {
+                  query = query.eq("resident_id", resScope);
                 }
                 return query
                   .order("created_at", { ascending: true })
@@ -635,6 +642,26 @@ export const residentService = {
       { bypassCache }
     );
     return data.map(mapDbUserToUserRecord);
+  },
+
+  async fetchUserById(id: string, bypassCache = false): Promise<UserRecord | null> {
+    if (!supabase || !isUuid(id)) {
+      return null;
+    }
+    const sb = supabase;
+    const viewName = auth.isResident ? "resident_directory" : "users_view";
+    const row = await cachedQuery(
+      `table:${viewName}:${id}`,
+      async () => {
+        const { data, error } = await sb.from(viewName).select("*").eq("id", id).maybeSingle();
+        if (error) {
+          handleSupabaseError(error);
+        }
+        return data;
+      },
+      { bypassCache }
+    );
+    return row ? mapDbUserToUserRecord(row) : null;
   },
 
   async updateUser(userId: string, data: Partial<UserRecord>): Promise<void> {

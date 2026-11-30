@@ -105,12 +105,11 @@
     error = null;
 
     try {
-      const [userData, accountData, allOfficers, entries, allRes] = await Promise.all([
+      const [userData, accountData, allOfficers, entries] = await Promise.all([
         fetchUserById(userId, bypassCache),
         fetchReservationsByUserId(userId, bypassCache),
-        fetchOfficers(bypassCache),
-        fetchJournalEntries(undefined, undefined),
-        fetchResidents(bypassCache)
+        fetchOfficers(bypassCache, userId),
+        fetchJournalEntries({ residentId: userId }, undefined, bypassCache)
       ]);
 
       if (!userData) {
@@ -120,7 +119,6 @@
       user = userData;
       pageState.title = user.displayName;
       accounts = accountData;
-      allResidents = allRes;
 
       userOfficers = allOfficers.filter((o) => o.residentId === userId);
 

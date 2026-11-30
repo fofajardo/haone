@@ -28,7 +28,7 @@ function mapRow(row: any, user?: any): OfficerRecord {
 }
 
 export const officerService = {
-  async fetchOfficers(bypassCache = false): Promise<OfficerRecord[]> {
+  async fetchOfficers(bypassCache = false, residentId?: string | null): Promise<OfficerRecord[]> {
     if (!supabase) {
       return [];
     }
@@ -61,16 +61,19 @@ export const officerService = {
     }
 
     const sb = supabase;
+    const resScope = residentId && isUuid(residentId) ? residentId : null;
     const data = await cachedQuery(
-      "table:officers:all",
+      `table:officers:${resScope || "all"}`,
       () =>
-        fetchAllSupabaseRows(() =>
-          sb
+        fetchAllSupabaseRows(() => {
+          let query = sb
             .from("officers")
-            .select("*, resident:users!resident_id(display_name, email, metadata)")
-            .order("created_at", { ascending: true })
-            .order("id", { ascending: true })
-        ),
+            .select("*, resident:users!resident_id(display_name, email, metadata)");
+          if (resScope) {
+            query = query.eq("resident_id", resScope);
+          }
+          return query.order("created_at", { ascending: true }).order("id", { ascending: true });
+        }),
       { bypassCache }
     );
 
