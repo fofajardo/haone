@@ -1,42 +1,6 @@
 import { base64url } from "jose";
 
 /**
- * Gmail API utility functions using Google Identity Services (GIS).
- */
-
-export function loadGisScript() {
-  return new Promise<void>((resolve, reject) => {
-    if (typeof window === "undefined") return;
-    if ((window as any).google?.accounts?.oauth2) {
-      resolve();
-      return;
-    }
-    const script = document.createElement("script");
-    script.src = "https://accounts.google.com/gsi/client";
-    script.async = true;
-    script.defer = true;
-    script.onload = () => resolve();
-    script.onerror = () => reject(new Error("Failed to load Google Identity Services script"));
-    document.head.appendChild(script);
-  });
-}
-
-export function loadGapiScript() {
-  return new Promise<void>((resolve, reject) => {
-    if (typeof window === "undefined") return;
-    if ((window as any).gapi) {
-      resolve();
-      return;
-    }
-    const script = document.createElement("script");
-    script.src = "https://apis.google.com/js/api.js";
-    script.onload = () => resolve();
-    script.onerror = () => reject(new Error("Failed to load Google API Client (gapi)"));
-    document.head.appendChild(script);
-  });
-}
-
-/**
  * Creates an RFC 2822 compliant email message.
  */
 export function createEmail(to: string, subject: string, body: string, replyTo?: string) {

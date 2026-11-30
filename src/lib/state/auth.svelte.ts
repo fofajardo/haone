@@ -6,6 +6,7 @@ import { globalDialog } from "$state/dialog.svelte";
 
 class AuthState {
   accessToken = $state<string | null>(null);
+  hasGmailScope = $state(false);
   user = $state<UserRecord | null>(null);
   isRemembered = $state(false);
   redirectTo = $state<string | null>(null);
@@ -94,9 +95,11 @@ class AuthState {
     remember: boolean,
     user: UserRecord,
     type: "admin" | "resident",
-    isInstanceAdmin: boolean = false
+    isInstanceAdmin: boolean = false,
+    scope?: string
   ) {
     this.accessToken = token;
+    this.hasGmailScope = Boolean(scope?.includes("gmail.send"));
     this.user = user;
 
     if (browser) {
@@ -120,6 +123,7 @@ class AuthState {
 
   signOut() {
     this.accessToken = null;
+    this.hasGmailScope = false;
     this.user = null;
     this.isRemembered = false;
 
@@ -145,8 +149,14 @@ class AuthState {
     globalDialog.show(title, description);
   }
 
-  async signIn(type: "admin" | "resident"): Promise<void> {
-    return clientAuthService.signIn(type, this.redirectTo);
+  async signIn(): Promise<void> {
+    return clientAuthService.signIn(this.redirectTo);
+  }
+
+  async authorizeGmail(): Promise<void> {
+    const { accessToken, scope } = await clientAuthService.authorizeGmail(this.user?.email);
+    this.accessToken = accessToken;
+    this.hasGmailScope = scope.includes("gmail.send");
   }
 
   async handleCallback(rememberMe = true): Promise<boolean> {
@@ -155,8 +165,8 @@ class AuthState {
       authType: this.authType,
       redirectTo: this.redirectTo,
       rememberMe,
-      onSession: (token, remember, user, type, isInstanceAdmin) => {
-        this.setSession(token, remember, user, type, isInstanceAdmin);
+      onSession: (token, remember, user, type, isInstanceAdmin, scope) => {
+        this.setSession(token, remember, user, type, isInstanceAdmin, scope);
       },
       onSignOut: () => {
         this.signOut();

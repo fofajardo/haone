@@ -10,22 +10,18 @@ import { generatePKCEChallenge, generatePKCEVerifier } from "$utils/crypto";
  * Initiates Google OAuth sign-in flow.
  */
 export async function signIn(
-  type: "admin" | "resident",
-  redirectTo?: string | null
+  redirectTo?: string | null,
+  extraScopes: string[] = [],
+  loginHint?: string
 ): Promise<void> {
   if (!browser) {
     return;
   }
 
-  const residentScopes = ["openid", "profile", "email"];
-
-  const adminScopes = [...residentScopes, "https://www.googleapis.com/auth/gmail.send"];
-
-  const scopes = (type === "admin" ? adminScopes : residentScopes).join(" ");
+  const scopes = ["openid", "profile", "email", ...extraScopes].join(" ");
 
   const verifier = generatePKCEVerifier();
   sessionStorage.setItem("pkce_verifier", verifier);
-  sessionStorage.setItem("pkce_auth_type", type);
   const challenge = await generatePKCEChallenge(verifier);
 
   const params = new URLSearchParams({
@@ -33,11 +29,14 @@ export async function signIn(
     redirect_uri: window.location.origin + "/sign-in",
     response_type: "code",
     scope: scopes,
-    state: redirectTo || (type === "admin" ? "/admin" : "/resident"),
+    state: redirectTo || "",
     include_granted_scopes: "true",
     code_challenge: challenge,
     code_challenge_method: "S256"
   });
+  if (loginHint) {
+    params.set("login_hint", loginHint);
+  }
 
   window.location.href = `https://accounts.google.com/o/oauth2/v2/auth?${params.toString()}`;
 }
@@ -53,8 +52,6 @@ async function exchangeAuthCode(): Promise<AuthExchangeResult | null> {
   const urlParams = new URLSearchParams(window.location.search);
   const code = urlParams.get("code");
   const state = urlParams.get("state");
-  const savedType =
-    (sessionStorage.getItem("pkce_auth_type") as "admin" | "resident") || "resident";
 
   if (!code) {
     return null;
@@ -80,13 +77,16 @@ async function exchangeAuthCode(): Promise<AuthExchangeResult | null> {
     throw new Error(err.error_description || "Token exchange failed");
   }
 
-  const { tokenData, user, isInstanceAdmin } = (await tokenResp.json()) as TokenExchangeResponse;
+  const { tokenData, user, isInstanceAdmin, isOfficer } =
+    (await tokenResp.json()) as TokenExchangeResponse;
 
   sessionStorage.removeItem("pkce_verifier");
   sessionStorage.removeItem("pkce_auth_type");
 
-  let target = state || (savedType === "admin" ? "/admin" : "/resident");
-  if (savedType === "resident" && target.startsWith("/admin")) {
+  const hasAdminAccess = isOfficer || isInstanceAdmin;
+  const resolvedType: "admin" | "resident" = hasAdminAccess ? "admin" : "resident";
+  let target = state || (hasAdminAccess ? "/admin" : "/resident");
+  if (!hasAdminAccess && target.startsWith("/admin")) {
     target = "/resident";
   }
 
@@ -94,7 +94,7 @@ async function exchangeAuthCode(): Promise<AuthExchangeResult | null> {
     tokenData,
     user,
     isInstanceAdmin,
-    savedType,
+    savedType: resolvedType,
     target
   };
 }
@@ -109,7 +109,8 @@ export interface CallbackOptions {
     remember: boolean,
     user: UserRecord,
     type: "admin" | "resident",
-    isInstanceAdmin: boolean
+    isInstanceAdmin: boolean,
+    scope?: string
   ) => void;
   onSignOut: () => void;
 }
@@ -151,9 +152,9 @@ export async function handleCallback(options: CallbackOptions): Promise<boolean>
   }
 
   const { tokenData, user, isInstanceAdmin, savedType, target: exchangeTarget } = exchangeResult;
-  const { access_token: newAccessToken, id_token: idToken } = tokenData;
+  const { access_token: newAccessToken, id_token: idToken, scope } = tokenData;
 
-  onSession(newAccessToken, rememberMe, user, savedType, isInstanceAdmin);
+  onSession(newAccessToken, rememberMe, user, savedType, isInstanceAdmin, scope);
 
   if (PUBLIC_DB_PROVIDER === "supabase") {
     if (!supabase || !idToken) {
@@ -181,7 +182,73 @@ export async function handleCallback(options: CallbackOptions): Promise<boolean>
   return true;
 }
 
+export function loadGisScript(): Promise<void> {
+  if (!browser) {
+    return Promise.reject(new Error("Browser required"));
+  }
+  if ((window as any).google?.accounts?.oauth2) {
+    return Promise.resolve();
+  }
+  return new Promise((resolve, reject) => {
+    const existing = document.querySelector<HTMLScriptElement>(
+      'script[src="https://accounts.google.com/gsi/client"]'
+    );
+    if (existing) {
+      existing.addEventListener("load", () => resolve(), { once: true });
+      existing.addEventListener("error", () => reject(new Error("Failed to load Google GIS")), {
+        once: true
+      });
+      return;
+    }
+    const script = document.createElement("script");
+    script.src = "https://accounts.google.com/gsi/client";
+    script.async = true;
+    script.defer = true;
+    script.onload = () => resolve();
+    script.onerror = () => reject(new Error("Failed to load Google GIS"));
+    document.head.appendChild(script);
+  });
+}
+
+async function authorizeGmailPopup(
+  loginHint?: string
+): Promise<{ accessToken: string; scope: string }> {
+  await loadGisScript();
+  const oauth2 = (window as any).google?.accounts?.oauth2;
+  if (!oauth2) {
+    throw new Error("Google Identity Services unavailable");
+  }
+  return new Promise((resolve, reject) => {
+    const client = oauth2.initTokenClient({
+      client_id: PUBLIC_GI_CLIENT_ID,
+      scope: "https://www.googleapis.com/auth/gmail.send",
+      hint: loginHint,
+      include_granted_scopes: true,
+      callback: (resp: any) => {
+        if (resp?.error) {
+          reject(new Error(resp.error_description || resp.error));
+          return;
+        }
+        if (!resp?.access_token) {
+          reject(new Error("No access token returned"));
+          return;
+        }
+        resolve({ accessToken: resp.access_token, scope: resp.scope || "" });
+      },
+      error_callback: (err: any) => {
+        reject(new Error(err?.message || "Gmail authorization cancelled"));
+      }
+    });
+    client.requestAccessToken();
+  });
+}
+
 export const clientAuthService = {
-  signIn,
+  signIn(redirectTo?: string | null) {
+    return signIn(redirectTo);
+  },
+  authorizeGmail(loginHint?: string) {
+    return authorizeGmailPopup(loginHint);
+  },
   handleCallback
 };

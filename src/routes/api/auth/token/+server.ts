@@ -1,4 +1,5 @@
 import { createCredentialJwt, lookupUser } from "$api/services/auth-service";
+import { getSupabaseAdmin } from "$api/services/server-service";
 import { GI_CLIENT_SECRET, INSTANCE_ADMIN } from "$env/static/private";
 import { PUBLIC_GI_CLIENT_ID } from "$env/static/public";
 import type {
@@ -81,6 +82,19 @@ export const POST: RequestHandler = async ({ request, cookies, url }) => {
       );
     }
 
+    let isOfficer = isInstanceAdmin;
+    if (!isOfficer && user?.id) {
+      const sbAdmin = getSupabaseAdmin();
+      const { data: officerRow } = await sbAdmin
+        .from("officers")
+        .select("id")
+        .eq("resident_id", user.id)
+        .eq("status", "ACTIVE")
+        .limit(1)
+        .maybeSingle();
+      isOfficer = Boolean(officerRow);
+    }
+
     // Build a dummy user record since the signed-in user does not yet exist
     // in the database. This allows the user to proceed to the app and create
     // their account. The user will be prompted to fill in the missing details
@@ -136,7 +150,8 @@ export const POST: RequestHandler = async ({ request, cookies, url }) => {
     return json({
       tokenData,
       user,
-      isInstanceAdmin
+      isInstanceAdmin,
+      isOfficer
     } satisfies TokenExchangeResponse);
   } catch (e: any) {
     console.error(e);

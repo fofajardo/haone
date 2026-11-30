@@ -29,6 +29,7 @@ export interface TokenExchangeResponse {
   tokenData: GoogleAuthToken;
   user: UserRecord;
   isInstanceAdmin: boolean;
+  isOfficer: boolean;
 }
 
 export interface CredentialPayload {
@@ -42,6 +43,7 @@ export interface AuthExchangeResult {
   tokenData: {
     access_token: string;
     id_token: string;
+    scope?: string;
   };
   user: UserRecord;
   isInstanceAdmin: boolean;

@@ -8,6 +8,7 @@
   import { Button } from "$ui/button";
   import { Progress } from "$ui/progress";
   import ContentHeader from "$components/content/ContentHeader.svelte";
+  import Banner from "$components/content/Banner.svelte";
   import EmptyView from "$components/content/EmptyView.svelte";
   import ErrorView from "$components/content/ErrorView.svelte";
   import RichTextEditor from "$components/editor/RichTextEditor.svelte";
@@ -19,8 +20,9 @@
     ChevronLeft,
     ChevronRight,
     Eye,
+    KeyRound,
     Mail,
-    Trash2,
+    Trash,
     Info,
     Settings2,
     Calculator,
@@ -80,9 +82,11 @@
     };
   });
 
+  const isGmailAuthorized = $derived(auth.hasGmailScope && Boolean(auth.accessToken));
+
   async function runBatch() {
-    if (!auth.accessToken) {
-      error = "Authentication required. Please refresh or sign in again.";
+    if (!auth.accessToken || !auth.hasGmailScope) {
+      error = "Gmail send authorization is required before dispatching emails.";
       return;
     }
 
@@ -150,25 +154,46 @@
   <ContentHeader
     title="Email Dispatcher"
     isTopLevel={true}
-    actions={[
-      {
-        label: "Clear Queue",
-        variant: "destructive",
-        onclick: () => emailDispatcher.clear(),
-        disabled: isSending || isSuccess || emailDispatcher.queue.length === 0,
-        icon: Trash2
-      },
-      {
-        label: isSuccess ? "Done" : isSending ? "Sending…" : "Run Batch",
-        onclick: runBatch,
-        isLoading: isSending,
-        disabled: isSuccess || emailDispatcher.queue.length === 0,
-        icon: isSuccess ? CircleCheckBig : Play
-      }
-    ]}
+    actions={isGmailAuthorized
+      ? [
+          {
+            label: "Clear Queue",
+            variant: "destructive",
+            onclick: () => emailDispatcher.clear(),
+            disabled: isSending || isSuccess || emailDispatcher.queue.length === 0,
+            icon: Trash
+          },
+          {
+            label: isSuccess ? "Done" : isSending ? "Sending…" : "Run Batch",
+            onclick: runBatch,
+            isLoading: isSending,
+            disabled: isSuccess || emailDispatcher.queue.length === 0,
+            icon: isSuccess ? CircleCheckBig : Play
+          }
+        ]
+      : []}
   />
 
-  {#if emailDispatcher.queue.length === 0 && !isSuccess}
+  {#if !isGmailAuthorized}
+    <Banner variant="warning">
+      <p class="font-semibold">Grant HAOne permission to send emails on your behalf to continue.</p>
+      {#snippet action()}
+        <Button
+          onclick={async () => {
+            error = null;
+            try {
+              await auth.authorizeGmail();
+            } catch (e: any) {
+              error = e.message || "Failed to authorize Gmail.";
+            }
+          }}
+          icon={KeyRound}
+        >
+          Authorize
+        </Button>
+      {/snippet}
+    </Banner>
+  {:else if emailDispatcher.queue.length === 0 && !isSuccess}
     <EmptyView
       title="Queue is empty."
       description="Select records from Resident Directory or Pending Receipts to begin."
