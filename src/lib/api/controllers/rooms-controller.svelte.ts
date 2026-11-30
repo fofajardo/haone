@@ -206,11 +206,17 @@ export async function getSyncPreview(currentTermId: number): Promise<SyncPreview
               tags: accountTypeTag,
               suffix: curr.suffix || "",
               metadata:
-                curr.nickname || curr.livedFirstName || curr.livedLastName
+                curr.nickname ||
+                curr.livedFirstName ||
+                curr.livedLastName ||
+                curr.sex ||
+                curr.gender
                   ? {
                       ...(curr.nickname ? { nickname: curr.nickname } : {}),
                       ...(curr.livedFirstName ? { lived_first_name: curr.livedFirstName } : {}),
-                      ...(curr.livedLastName ? { lived_last_name: curr.livedLastName } : {})
+                      ...(curr.livedLastName ? { lived_last_name: curr.livedLastName } : {}),
+                      ...(curr.sex ? { sex: curr.sex } : {}),
+                      ...(curr.gender ? { gender: curr.gender } : {})
                     }
                   : null
             }
@@ -281,7 +287,9 @@ export async function getSyncPreview(currentTermId: number): Promise<SyncPreview
         (Boolean(curr.livedFirstName) &&
           curr.livedFirstName !== (user.metadata?.lived_first_name || "")) ||
         (Boolean(curr.livedLastName) &&
-          curr.livedLastName !== (user.metadata?.lived_last_name || ""));
+          curr.livedLastName !== (user.metadata?.lived_last_name || "")) ||
+        (Boolean(curr.sex) && curr.sex !== (user.metadata?.sex || "")) ||
+        (Boolean(curr.gender) && curr.gender !== (user.metadata?.gender || ""));
       if (needsUpdate) {
         const newColleges =
           curr.college && curr.college !== lastCollege ? [...colleges, curr.college] : colleges;
@@ -293,13 +301,15 @@ export async function getSyncPreview(currentTermId: number): Promise<SyncPreview
           college: newColleges.join(","),
           program: newPrograms.join(":"),
           suffix: curr.suffix || "",
-          ...(curr.nickname || curr.livedFirstName || curr.livedLastName
+          ...(curr.nickname || curr.livedFirstName || curr.livedLastName || curr.sex || curr.gender
             ? {
                 metadata: {
                   ...(user.metadata || {}),
                   ...(curr.nickname ? { nickname: curr.nickname } : {}),
                   ...(curr.livedFirstName ? { lived_first_name: curr.livedFirstName } : {}),
-                  ...(curr.livedLastName ? { lived_last_name: curr.livedLastName } : {})
+                  ...(curr.livedLastName ? { lived_last_name: curr.livedLastName } : {}),
+                  ...(curr.sex ? { sex: curr.sex } : {}),
+                  ...(curr.gender ? { gender: curr.gender } : {})
                 }
               }
             : {})
@@ -317,12 +327,35 @@ export async function getSyncPreview(currentTermId: number): Promise<SyncPreview
           updatePayload.tags = getAccountTypeTag(curr.accountType, residentName);
         }
 
+        const metaChanges: string[] = [];
+        if (curr.nickname && curr.nickname !== (user.metadata?.nickname || "")) {
+          metaChanges.push(`Nickname: ${curr.nickname}`);
+        }
+        if (
+          (curr.livedFirstName &&
+            curr.livedFirstName !== (user.metadata?.lived_first_name || "")) ||
+          (curr.livedLastName && curr.livedLastName !== (user.metadata?.lived_last_name || ""))
+        ) {
+          metaChanges.push(
+            `Lived Name: ${[curr.livedFirstName, curr.livedLastName].filter(Boolean).join(" ")}`
+          );
+        }
+        if (curr.sex && curr.sex !== (user.metadata?.sex || "")) {
+          metaChanges.push(`Sex: ${curr.sex}`);
+        }
+        if (curr.gender && curr.gender !== (user.metadata?.gender || "")) {
+          metaChanges.push(`Gender: ${curr.gender}`);
+        }
+
         actions.push(
           createSyncAction(curr, residentName, {
             type: "UPDATE_USER",
             email: user.email,
             studentNo: user.studentNo || currStudentNo,
-            details: `Update profile`,
+            details:
+              metaChanges.length > 0
+                ? `Update profile (${metaChanges.join(", ")})`
+                : `Update profile`,
             payload: updatePayload
           })
         );

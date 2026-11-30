@@ -23,7 +23,7 @@
   import { toast } from "svelte-sonner";
   import { goto } from "$app/navigation";
   import { auth } from "$state/auth.svelte";
-  import { ACCOUNT_TYPE_LABELS, AccountType } from "$lib/types";
+  import { ACCOUNT_TYPE_LABELS, AccountType, SEX_OPTIONS } from "$lib/types";
   import {
     determineAllowedAccountOptions,
     registerResident
@@ -207,6 +207,8 @@
     nickname: "",
     livedFirstName: "",
     livedLastName: "",
+    sex: "",
+    gender: "",
     checkInDate: "",
     likedFBPage: false,
     joinedFBGroup: false,
@@ -265,6 +267,7 @@
       (isRoomRequired && (!formData.room || !formData.bed || !formData.checkInDate)) ||
       (!formData.studentNo && isStudentNoRequired) ||
       !formData.college ||
+      !formData.sex ||
       !formData.program ||
       (requireSocialMedia &&
         (!formData.likedFBPage || !formData.joinedFBGroup || !formData.joinedFBChat))
@@ -547,6 +550,29 @@
                   </div>
                 </div>
               {/if}
+            </div>
+
+            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div class="space-y-2">
+                <Label>Sex Assigned at Birth</Label>
+                <Combobox
+                  bind:value={formData.sex}
+                  options={[...SEX_OPTIONS]}
+                  placeholder="Select sex…"
+                  class="w-full"
+                />
+              </div>
+              <div class="space-y-2">
+                <Label for="gender">
+                  Gender Identity
+                  <span class="text-xs font-normal text-muted-foreground">(Optional)</span>
+                </Label>
+                <Input
+                  id="gender"
+                  bind:value={formData.gender}
+                  placeholder="e.g., Man, Woman, Non-binary…"
+                />
+              </div>
             </div>
 
             <div class="space-y-2">

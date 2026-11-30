@@ -219,8 +219,17 @@ export interface UserMetadata {
   lived_last_name?: string;
   fb_link?: string;
   birthday?: string;
+  sex?: string;
+  gender?: string;
   [key: string]: string | undefined;
 }
+
+export const SEX_OPTIONS = [
+  { value: "Male", label: "Male" },
+  { value: "Female", label: "Female" },
+  { value: "Intersex", label: "Intersex" },
+  { value: "Prefer not to say", label: "Prefer not to say" }
+] as const;
 
 export interface UserRecord {
   email: string;

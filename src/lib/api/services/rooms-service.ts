@@ -25,6 +25,8 @@ export interface CurrRecord {
   nickname?: string;
   livedFirstName?: string;
   livedLastName?: string;
+  sex?: string;
+  gender?: string;
   declineReason?: string;
   rowIndex: number;
 }
@@ -106,6 +108,8 @@ export const roomsService = {
       nickname: (row.nickname || "").trim(),
       livedFirstName: (row.lived_first_name || "").trim().toUpperCase(),
       livedLastName: (row.lived_last_name || "").trim().toUpperCase(),
+      sex: (row.sex || "").trim(),
+      gender: (row.gender || "").trim(),
       declineReason: (row.decline_reason || row.declination_reason || "").trim(),
       rowIndex: idx + 2
     }));

@@ -50,6 +50,8 @@ export interface OnboardingAccountEntry {
   nickname?: string;
   livedFirstName?: string;
   livedLastName?: string;
+  sex?: string;
+  gender?: string;
   declineReason?: string;
 }
 

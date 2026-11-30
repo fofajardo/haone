@@ -15,7 +15,7 @@
     Trash2,
     AwardIcon
   } from "@lucide/svelte";
-  import { type UserRecord, UserTag, USER_TAG_LABELS } from "$lib/types";
+  import { type UserRecord, UserTag, USER_TAG_LABELS, SEX_OPTIONS } from "$lib/types";
   import { translateCollege, translateProgram } from "$utils/translators";
   import collegesJson from "$assets/colleges.json";
   import programsJson from "$assets/programs.json";
@@ -321,6 +321,29 @@
                 type="date"
                 value={getMeta("birthday")}
                 oninput={(e) => setMeta("birthday", (e.currentTarget as HTMLInputElement).value)}
+              />
+            </div>
+          </div>
+
+          <div class="grid gap-4 sm:grid-cols-2">
+            <div class="space-y-2">
+              <Label class="flex items-center gap-1.5">Sex Assigned at Birth</Label>
+              <Combobox
+                value={getMeta("sex")}
+                onSelect={(v) => setMeta("sex", v || "")}
+                options={[...SEX_OPTIONS]}
+                placeholder="Select sex…"
+                class="w-full"
+              />
+            </div>
+
+            <div class="space-y-2">
+              <Label for="metaGender" class="flex items-center gap-1.5">Gender Identity</Label>
+              <Input
+                id="metaGender"
+                value={getMeta("gender")}
+                oninput={(e) => setMeta("gender", (e.currentTarget as HTMLInputElement).value)}
+                placeholder="e.g., Man, Woman, Non-binary…"
               />
             </div>
           </div>

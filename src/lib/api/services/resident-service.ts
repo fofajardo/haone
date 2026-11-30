@@ -585,6 +585,8 @@ export const residentService = {
             nickname: currEntryData.nickname || "",
             livedFirstName: currEntryData.lived_first_name || "",
             livedLastName: currEntryData.lived_last_name || "",
+            sex: currEntryData.sex || "",
+            gender: currEntryData.gender || "",
             declineReason: (
               currEntryData.decline_reason ||
               currEntryData.declination_reason ||
@@ -773,7 +775,9 @@ export const residentService = {
       suffix: (data.suffix || "").trim().toUpperCase(),
       nickname: (data.nickname || "").trim() || null,
       lived_first_name: (data.livedFirstName || "").trim().toUpperCase() || null,
-      lived_last_name: (data.livedLastName || "").trim().toUpperCase() || null
+      lived_last_name: (data.livedLastName || "").trim().toUpperCase() || null,
+      sex: (data.sex || "").trim() || null,
+      gender: (data.gender || "").trim() || null
     });
 
     if (currErr) {
