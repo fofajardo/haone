@@ -208,6 +208,18 @@ export interface JournalRecord {
   outgoing?: number;
 }
 
+export interface UserMetadata {
+  phone?: string;
+  alt_email?: string;
+  secondary_contact?: string;
+  address?: string;
+  notes?: string;
+  nickname?: string;
+  fb_link?: string;
+  birthday?: string;
+  [key: string]: string | undefined;
+}
+
 export interface UserRecord {
   email: string;
   lastName: string;
@@ -218,13 +230,11 @@ export interface UserRecord {
   displayName: string;
   displayNameFormal: string;
   studentNo: string;
-  secondaryContact: string;
   avatarUrl?: string;
-  address?: string;
   college: string;
   program: string;
   tags?: string;
-  notes?: string;
+  metadata?: UserMetadata | null;
   id: string;
 }
 
@@ -284,12 +294,11 @@ export interface OfficerRecord {
   residentId: string;
   position: string;
   name: string;
-  nickname: string;
+  nickname?: string;
   email: string;
-  fbLink: string;
+  fbLink?: string;
   termId: number | null;
   committee: string;
-  birthday: string;
   status: OfficerStatus | string;
 }
 

@@ -30,12 +30,10 @@ function mapDbUserToUserRecord(u: any): UserRecord {
     displayName: u.display_name || "",
     displayNameFormal: u.display_name_fl || "",
     studentNo: u.student_no || "",
-    secondaryContact: u.secondary_contact || "",
-    address: u.address || "",
     college: u.college || "",
     program: u.degree_program || "",
     tags: Array.isArray(u.tags) ? u.tags.join(":") : u.tags || "",
-    notes: u.notes || ""
+    metadata: u.metadata ?? null
   };
 }
 
@@ -62,12 +60,6 @@ function mapUserRecordToDb(data: Partial<UserRecord>): Record<string, any> {
   if (data.studentNo !== undefined) {
     payload.student_no = data.studentNo;
   }
-  if (data.secondaryContact !== undefined) {
-    payload.secondary_contact = data.secondaryContact;
-  }
-  if (data.address !== undefined) {
-    payload.address = data.address;
-  }
   if (data.college !== undefined) {
     payload.college = data.college;
   }
@@ -82,8 +74,17 @@ function mapUserRecordToDb(data: Partial<UserRecord>): Record<string, any> {
           .filter(Boolean)
       : [];
   }
-  if (data.notes !== undefined) {
-    payload.notes = data.notes;
+  if (data.metadata !== undefined) {
+    const nextMeta: Record<string, string> = {};
+    if (data.metadata) {
+      for (const [k, v] of Object.entries(data.metadata)) {
+        const trimmed = String(v ?? "").trim();
+        if (trimmed && trimmed.toUpperCase() !== "N/A") {
+          nextMeta[k] = trimmed;
+        }
+      }
+    }
+    payload.metadata = Object.keys(nextMeta).length > 0 ? nextMeta : null;
   }
   return payload;
 }

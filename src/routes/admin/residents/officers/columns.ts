@@ -31,16 +31,8 @@ export const createColumns = (onSuccess: () => void): ColumnDef<OfficerRecord>[]
     }
   },
   {
-    accessorKey: "nickname",
-    header: "Nickname"
-  },
-  {
     accessorKey: "committee",
     header: ({ column }) => renderComponent(DataTableColumnHeader, { column, title: "Committee" })
-  },
-  {
-    accessorKey: "birthday",
-    header: "Birthday"
   },
   {
     accessorKey: "status",

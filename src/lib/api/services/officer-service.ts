@@ -1,7 +1,7 @@
 import type { OfficerRecord } from "$lib/types";
 import { OfficerStatus } from "$lib/types";
 import { auth } from "$state/auth.svelte";
-import { isUuid, parseDbDate } from "$utils/parsers";
+import { isUuid } from "$utils/parsers";
 import {
   assertSupabaseFound,
   cachedQuery,
@@ -12,17 +12,17 @@ import {
 import { termService } from "./term-service";
 
 function mapRow(row: any, user?: any): OfficerRecord {
+  const meta = user?.metadata || {};
   return {
     id: row.id,
     residentId: row.resident_id || "",
     position: row.position || "",
-    name: row.name || user?.display_name || "",
-    nickname: row.nickname || "",
+    name: user?.display_name || row.name || "",
+    nickname: meta.nickname || row.nickname || "",
     email: user?.email || "",
-    fbLink: row.fb_link || "",
+    fbLink: meta.fb_link || row.fb_link || "",
     termId: row.term_id ?? null,
     committee: row.committee || "",
-    birthday: row.birthday || "",
     status: row.status || OfficerStatus.ACTIVE
   };
 }
@@ -39,17 +39,13 @@ export const officerService = {
         "table:officers:resident",
         async () => {
           const active = await termService.getActiveTerm();
-          const activeTerm = active ? String(active.termId) : "";
+          if (!active) {
+            return [];
+          }
 
-          const { data, error } = await sb
-            .from("officers")
-            .select(
-              "id, resident_id, position, name, nickname, term_id, committee, status, created_at"
-            )
-            .eq("status", OfficerStatus.ACTIVE)
-            .eq("term_id", activeTerm)
-            .order("created_at", { ascending: true })
-            .order("id", { ascending: true });
+          const { data, error } = await sb.rpc("get_public_officers", {
+            p_term_id: active.termId
+          });
           if (error) {
             handleSupabaseError(error);
           }
@@ -57,9 +53,7 @@ export const officerService = {
             .filter((row: any) => row.position)
             .map((row: any) => ({
               ...mapRow(row),
-              email: "",
-              fbLink: "",
-              birthday: ""
+              email: ""
             }));
         },
         { bypassCache }
@@ -73,7 +67,7 @@ export const officerService = {
         fetchAllSupabaseRows(() =>
           sb
             .from("officers")
-            .select("*, resident:users!resident_id(email)")
+            .select("*, resident:users!resident_id(display_name, email, metadata)")
             .order("created_at", { ascending: true })
             .order("id", { ascending: true })
         ),
@@ -97,12 +91,8 @@ export const officerService = {
       id: data.id || crypto.randomUUID(),
       resident_id: data.residentId,
       position: data.position,
-      name: data.name,
-      nickname: data.nickname,
-      fb_link: data.fbLink,
       term_id: data.termId ?? null,
       committee: data.committee,
-      birthday: parseDbDate(data.birthday),
       status: data.status || OfficerStatus.ACTIVE
     });
     if (error) {
@@ -121,23 +111,11 @@ export const officerService = {
     if (data.position !== undefined) {
       payload.position = data.position;
     }
-    if (data.name !== undefined) {
-      payload.name = data.name;
-    }
-    if (data.nickname !== undefined) {
-      payload.nickname = data.nickname;
-    }
-    if (data.fbLink !== undefined) {
-      payload.fb_link = data.fbLink;
-    }
     if (data.termId !== undefined) {
       payload.term_id = data.termId ?? null;
     }
     if (data.committee !== undefined) {
       payload.committee = data.committee;
-    }
-    if (data.birthday !== undefined) {
-      payload.birthday = parseDbDate(data.birthday);
     }
     if (data.status !== undefined) {
       payload.status = data.status;

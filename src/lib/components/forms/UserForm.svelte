@@ -42,6 +42,17 @@
 
   const allUserTags = Object.values(UserTag);
 
+  function getMeta(key: string): string {
+    return formData.metadata?.[key] || "";
+  }
+
+  function setMeta(key: string, value: string) {
+    formData.metadata = {
+      ...(formData.metadata || {}),
+      [key]: value
+    };
+  }
+
   const collegeOptions = $derived.by(() => {
     const options = Object.entries(collegesJson).map(([k, v]) => ({ value: k, label: v }));
     academicItems.forEach((item) => {
@@ -253,14 +264,59 @@
             <Input id="email" type="email" bind:value={formData.email} />
           </div>
 
+          <div class="grid gap-4 sm:grid-cols-2">
+            <div class="space-y-2">
+              <Label for="metaPhone" class="flex items-center gap-1.5">Phone Number</Label>
+              <Input
+                id="metaPhone"
+                value={getMeta("phone")}
+                oninput={(e) => setMeta("phone", (e.currentTarget as HTMLInputElement).value)}
+                placeholder="e.g., 0917 123 4567"
+              />
+            </div>
+
+            <div class="space-y-2">
+              <Label for="metaAltEmail" class="flex items-center gap-1.5">Alternative Email</Label>
+              <Input
+                id="metaAltEmail"
+                type="email"
+                value={getMeta("alt_email")}
+                oninput={(e) => setMeta("alt_email", (e.currentTarget as HTMLInputElement).value)}
+                placeholder="Non-UP email address"
+              />
+            </div>
+          </div>
+
+          <div class="grid gap-4 sm:grid-cols-2">
+            <div class="space-y-2">
+              <Label for="metaNickname" class="flex items-center gap-1.5">Nickname</Label>
+              <Input
+                id="metaNickname"
+                value={getMeta("nickname")}
+                oninput={(e) => setMeta("nickname", (e.currentTarget as HTMLInputElement).value)}
+                placeholder="Preferred nickname"
+              />
+            </div>
+
+            <div class="space-y-2">
+              <Label for="metaBirthday" class="flex items-center gap-1.5">Birthday</Label>
+              <Input
+                id="metaBirthday"
+                type="date"
+                value={getMeta("birthday")}
+                oninput={(e) => setMeta("birthday", (e.currentTarget as HTMLInputElement).value)}
+              />
+            </div>
+          </div>
+
           <div class="space-y-2">
-            <Label for="secondaryContact" class="flex items-center gap-1.5">
-              Secondary Contact
-            </Label>
+            <Label for="metaFbLink" class="flex items-center gap-1.5">Facebook Link</Label>
             <Input
-              id="secondaryContact"
-              bind:value={formData.secondaryContact}
-              placeholder="Phone or alternative email"
+              id="metaFbLink"
+              type="url"
+              value={getMeta("fb_link")}
+              oninput={(e) => setMeta("fb_link", (e.currentTarget as HTMLInputElement).value)}
+              placeholder="https://facebook.com/…"
             />
           </div>
 
@@ -268,7 +324,8 @@
             <Label for="address" class="flex items-center gap-1.5">Permanent Address</Label>
             <Textarea
               id="address"
-              bind:value={formData.address}
+              value={getMeta("address")}
+              oninput={(e) => setMeta("address", (e.currentTarget as HTMLTextAreaElement).value)}
               placeholder="Complete home address"
               rows={2}
             />
@@ -303,7 +360,8 @@
             <Label for="notes" class="flex items-center gap-1.5">Notes</Label>
             <Textarea
               id="notes"
-              bind:value={formData.notes}
+              value={getMeta("notes")}
+              oninput={(e) => setMeta("notes", (e.currentTarget as HTMLTextAreaElement).value)}
               rows={3}
               placeholder="Internal notes about this user…"
             />

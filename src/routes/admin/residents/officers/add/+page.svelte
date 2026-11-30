@@ -29,10 +29,7 @@
   let newOfficerData = $state({
     residentId: page.url.searchParams.get("residentId") || "",
     position: page.url.searchParams.get("position") || "",
-    nickname: "",
-    committee: "",
-    fbLink: "",
-    birthday: ""
+    committee: ""
   });
 
   async function loadData() {
@@ -89,23 +86,8 @@
     }
 
     const resident = residents.find((r) => r.residentId === newOfficerData.residentId);
-    if (!resident) return;
-
-    if (newOfficerData.fbLink) {
-      try {
-        const url = new URL(newOfficerData.fbLink);
-        if (
-          !url.hostname.includes("facebook.com") &&
-          !url.hostname.includes("fb.com") &&
-          !url.hostname.includes("fb.me")
-        ) {
-          toast.error("Please provide a valid Facebook profile link");
-          return;
-        }
-      } catch (e) {
-        toast.error("Invalid Facebook link URL");
-        return;
-      }
+    if (!resident) {
+      return;
     }
 
     isSaving = true;
@@ -114,11 +96,8 @@
         residentId: resident.residentId,
         position: newOfficerData.position,
         name: resident.name,
-        nickname: newOfficerData.nickname,
-        fbLink: newOfficerData.fbLink,
         termId: settings.currentTermId,
         committee: newOfficerData.committee,
-        birthday: newOfficerData.birthday,
         id: "",
         status: OfficerStatus.ACTIVE
       });
@@ -166,26 +145,9 @@
           />
         </div>
 
-        <div class="grid grid-cols-2 gap-4">
-          <div class="space-y-2">
-            <Label>Nickname (Optional)</Label>
-            <Input bind:value={newOfficerData.nickname} placeholder="e.g., Joey" />
-          </div>
-
-          <div class="space-y-2">
-            <Label>Committee (Optional)</Label>
-            <Input bind:value={newOfficerData.committee} placeholder="e.g., Informataion" />
-          </div>
-        </div>
-
         <div class="space-y-2">
-          <Label>FB Link (Optional)</Label>
-          <Input bind:value={newOfficerData.fbLink} placeholder="https://facebook.com/..." />
-        </div>
-
-        <div class="space-y-2">
-          <Label>Birthday (Optional)</Label>
-          <Input bind:value={newOfficerData.birthday} type="date" />
+          <Label>Committee (Optional)</Label>
+          <Input bind:value={newOfficerData.committee} placeholder="e.g., Information" />
         </div>
       </Card.Content>
       <Card.Footer class="justify-end gap-2 border-t pt-6">

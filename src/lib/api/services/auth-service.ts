@@ -230,7 +230,7 @@ export async function lookupUser(
       displayName: dbUser.display_name || "",
       displayNameFormal: dbUser.display_name_fl || "",
       studentNo: dbUser.student_no || "",
-      secondaryContact: dbUser.secondary_contact || "",
+      metadata: dbUser.metadata ?? null,
       college: dbUser.college || "",
       program: dbUser.degree_program || ""
     };

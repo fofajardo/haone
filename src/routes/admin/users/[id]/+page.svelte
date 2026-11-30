@@ -366,14 +366,87 @@
             </div>
           </div>
 
-          {#if user.secondaryContact}
+          {#if user.metadata?.phone}
+            <div class="space-y-1">
+              <Label
+                class="flex items-center gap-1.5 text-xs font-bold tracking-widest text-muted-foreground uppercase"
+              >
+                <Contact class="h-3 w-3" /> Phone
+              </Label>
+              <p class="text-sm font-semibold">{user.metadata.phone}</p>
+            </div>
+          {/if}
+
+          {#if user.metadata?.alt_email}
+            <div class="space-y-1">
+              <Label
+                class="flex items-center gap-1.5 text-xs font-bold tracking-widest text-muted-foreground uppercase"
+              >
+                <Contact class="h-3 w-3" /> Alternative Email
+              </Label>
+              <p class="text-sm font-semibold">{user.metadata.alt_email}</p>
+            </div>
+          {/if}
+
+          {#if user.metadata?.secondary_contact}
             <div class="space-y-1">
               <Label
                 class="flex items-center gap-1.5 text-xs font-bold tracking-widest text-muted-foreground uppercase"
               >
                 <Contact class="h-3 w-3" /> Secondary Contact
               </Label>
-              <p class="text-sm font-semibold">{user.secondaryContact}</p>
+              <p class="text-sm font-semibold">{user.metadata.secondary_contact}</p>
+            </div>
+          {/if}
+
+          {#if user.metadata?.nickname}
+            <div class="space-y-1">
+              <Label
+                class="flex items-center gap-1.5 text-xs font-bold tracking-widest text-muted-foreground uppercase"
+              >
+                Nickname
+              </Label>
+              <p class="text-sm font-semibold">{user.metadata.nickname}</p>
+            </div>
+          {/if}
+
+          {#if user.metadata?.birthday}
+            <div class="space-y-1">
+              <Label
+                class="flex items-center gap-1.5 text-xs font-bold tracking-widest text-muted-foreground uppercase"
+              >
+                Birthday
+              </Label>
+              <p class="text-sm font-semibold">{user.metadata.birthday}</p>
+            </div>
+          {/if}
+
+          {#if user.metadata?.fb_link}
+            <div class="space-y-1">
+              <Label
+                class="flex items-center gap-1.5 text-xs font-bold tracking-widest text-muted-foreground uppercase"
+              >
+                Facebook
+              </Label>
+              <a
+                href={user.metadata.fb_link}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="text-sm font-semibold text-primary hover:underline"
+              >
+                {user.metadata.fb_link}
+              </a>
+            </div>
+          {/if}
+
+          {#if user.metadata?.address}
+            <div class="space-y-1">
+              <Label
+                class="flex items-center gap-1.5 text-xs font-bold tracking-widest text-muted-foreground uppercase"
+              >
+                Address
+              </Label>
+              <p class="text-sm font-semibold">{user.metadata.address}</p>
             </div>
           {/if}
 
@@ -475,9 +548,9 @@
           </Card.Title>
         </Card.Header>
         <Card.Content class="flex-1">
-          {#if user.notes}
+          {#if user.metadata?.notes}
             <p class="text-sm leading-relaxed whitespace-pre-wrap">
-              {user.notes}
+              {user.metadata.notes}
             </p>
           {:else}
             <EmptyView

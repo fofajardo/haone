@@ -36,10 +36,7 @@
   let editData = $state({
     status: OfficerStatus.ACTIVE,
     position: "",
-    nickname: "",
-    committee: "",
-    fbLink: "",
-    birthday: ""
+    committee: ""
   });
 
   async function loadData() {
@@ -56,10 +53,7 @@
       editData = {
         status: found.status as OfficerStatus,
         position: found.position,
-        nickname: found.nickname,
-        committee: found.committee,
-        fbLink: found.fbLink,
-        birthday: found.birthday
+        committee: found.committee
       };
     } catch (e: any) {
       toast.error(e.message);
@@ -78,33 +72,15 @@
   );
 
   async function handleUpdate() {
-    if (!officer) return;
-
-    if (editData.fbLink) {
-      try {
-        const url = new URL(editData.fbLink);
-        if (
-          !url.hostname.includes("facebook.com") &&
-          !url.hostname.includes("fb.com") &&
-          !url.hostname.includes("fb.me")
-        ) {
-          toast.error("Please provide a valid Facebook profile link");
-          return;
-        }
-      } catch (e) {
-        toast.error("Invalid Facebook link URL");
-        return;
-      }
+    if (!officer) {
+      return;
     }
 
     isSaving = true;
     try {
       await updateOfficer(officer.id, {
         status: editData.status,
-        nickname: editData.nickname,
-        committee: editData.committee,
-        fbLink: editData.fbLink,
-        birthday: editData.birthday
+        committee: editData.committee
       });
       toast.success("Officer record updated");
       goto("/admin/residents/officers");
@@ -222,34 +198,13 @@
           </div>
         </div>
 
-        <div class="grid grid-cols-2 gap-4">
-          <div class="space-y-2">
-            <Label>Nickname (Optional)</Label>
-            <Input bind:value={editData.nickname} placeholder="e.g., Joey" readonly={isImmutable} />
-          </div>
-
-          <div class="space-y-2">
-            <Label>Committee (Optional)</Label>
-            <Input
-              bind:value={editData.committee}
-              placeholder="e.g., Informaation"
-              readonly={isImmutable}
-            />
-          </div>
-        </div>
-
         <div class="space-y-2">
-          <Label>FB Link (Optional)</Label>
+          <Label>Committee (Optional)</Label>
           <Input
-            bind:value={editData.fbLink}
-            placeholder="https://facebook.com/..."
+            bind:value={editData.committee}
+            placeholder="e.g., Information"
             readonly={isImmutable}
           />
-        </div>
-
-        <div class="space-y-2">
-          <Label>Birthday (Optional)</Label>
-          <Input bind:value={editData.birthday} type="date" readonly={isImmutable} />
         </div>
 
         <div class="rounded-lg border border-destructive/20 bg-destructive/5 p-4">

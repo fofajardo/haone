@@ -44,11 +44,8 @@ export async function transitionOfficerPosition(id: string, newPosition: string)
     residentId: current.residentId,
     position: newPosition,
     name: current.name,
-    nickname: current.nickname,
-    fbLink: current.fbLink,
     termId: current.termId,
     committee: current.committee,
-    birthday: current.birthday,
     status: OfficerStatus.ACTIVE
   });
 }

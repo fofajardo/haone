@@ -99,7 +99,6 @@ export const POST: RequestHandler = async ({ request, cookies, url }) => {
             : (userInfoData.name || "").trim(),
         displayNameFormal: (userInfoData.name || "").trim(),
         studentNo: "",
-        secondaryContact: "",
         college: "",
         program: "",
         id: crypto.randomUUID()

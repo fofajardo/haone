@@ -739,11 +739,40 @@ class MigrationBuilder:
                 self.stno_to_user_id[student_no.strip()] = uid
             self.known_user_ids.add(uid)
 
+            meta: dict[str, str] = {}
+            if secondary_contact:
+                for raw_tok in re.split(r"[,;]", secondary_contact):
+                    sc = raw_tok.strip()
+                    if not sc or sc.upper() == "N/A":
+                        continue
+                    if "@" in sc:
+                        base_key = "alt_email"
+                    elif re.match(r"^[+\d\s\-().]{7,}$", sc):
+                        base_key = "phone"
+                    else:
+                        base_key = "secondary_contact"
+                    if base_key not in meta:
+                        meta[base_key] = sc
+                    else:
+                        idx = 2
+                        while f"{base_key}_{idx}" in meta:
+                            idx += 1
+                        meta[f"{base_key}_{idx}"] = sc
+            if address:
+                addr = address.strip()
+                if addr and addr.upper() != "N/A":
+                    meta["address"] = addr
+            if notes:
+                nt = notes.strip()
+                if nt and nt.upper() != "N/A":
+                    meta["notes"] = nt
+            meta_sql = f"{sql_str(json.dumps(meta))}::jsonb" if meta else "NULL"
+
             val = (
                 f"({sql_uuid(uid)}, {sql_str(email)}, {sql_str(last_name)}, {sql_str(first_name)}, "
                 f"{sql_str(middle_name)}, {sql_str(suffix)}, {sql_str(override_name)}, {sql_str(student_no)}, "
-                f"{sql_str(secondary_contact)}, {sql_str(address)}, {sql_str(college)}, {sql_str(degree_program)}, "
-                f"{sql_array(tags)}, {sql_str(notes)})"
+                f"{sql_str(college)}, {sql_str(degree_program)}, "
+                f"{sql_array(tags)}, {meta_sql})"
             )
             user_inserts.append(val)
 
@@ -753,7 +782,7 @@ class MigrationBuilder:
             )
             self.sql_lines.append(
                 "INSERT INTO users (id, email, last_name, first_name, middle_name, suffix, override_name, "
-                "student_no, secondary_contact, address, college, degree_program, tags, notes)\n"
+                "student_no, college, degree_program, tags, metadata)\n"
                 "VALUES\n  " + ",\n  ".join(user_inserts) + "\n"
                 "ON CONFLICT (id) DO UPDATE SET\n"
                 "  email = EXCLUDED.email,\n"
@@ -763,12 +792,10 @@ class MigrationBuilder:
                 "  suffix = EXCLUDED.suffix,\n"
                 "  override_name = EXCLUDED.override_name,\n"
                 "  student_no = EXCLUDED.student_no,\n"
-                "  secondary_contact = EXCLUDED.secondary_contact,\n"
-                "  address = EXCLUDED.address,\n"
                 "  college = EXCLUDED.college,\n"
                 "  degree_program = EXCLUDED.degree_program,\n"
                 "  tags = EXCLUDED.tags,\n"
-                "  notes = EXCLUDED.notes;\n"
+                "  metadata = COALESCE(users.metadata, '{}'::jsonb) || COALESCE(EXCLUDED.metadata, '{}'::jsonb);\n"
             )
 
     def process_constants_and_metadata(self) -> None:
@@ -877,6 +904,7 @@ class MigrationBuilder:
             rows = rows[1:]
 
         inserts = []
+        officer_meta_by_user: dict[str, tuple[int, dict[str, str]]] = {}
         for r in rows:
             if not r:
                 continue
@@ -909,19 +937,42 @@ class MigrationBuilder:
                 uid = str(uuid.uuid4())
 
             inserts.append(
-                f"({sql_uuid(uid)}, {sql_uuid(resident_id)}, {sql_str(position)}, {sql_str(name)}, {sql_str(nickname)}, "
-                f"{sql_str(fb_link)}, {sql_str(term)}, {sql_str(committee)}, {sql_str(birthday)}, {sql_str(status)})"
+                f"({sql_uuid(uid)}, {sql_uuid(resident_id)}, {sql_str(position)}, "
+                f"{sql_str(term)}, {sql_str(committee)}, {sql_str(status)})"
             )
+
+            off_meta: dict[str, str] = {}
+            if nickname and nickname.strip().upper() != "N/A":
+                off_meta["nickname"] = nickname.strip()
+            if fb_link and fb_link.strip().upper() != "N/A":
+                off_meta["fb_link"] = fb_link.strip()
+            if birthday:
+                off_meta["birthday"] = birthday
+            if resident_id and off_meta:
+                term_num = parse_int(term, 0) or 0
+                prev_term, prev_meta = officer_meta_by_user.get(resident_id, (-1, {}))
+                if term_num >= prev_term:
+                    merged = {**prev_meta, **off_meta}
+                    officer_meta_by_user[resident_id] = (term_num, merged)
+                else:
+                    merged = {**off_meta, **prev_meta}
+                    officer_meta_by_user[resident_id] = (prev_term, merged)
 
         if inserts:
             self.sql_lines.append(
                 "-- ── officers ───────────────────────────────────────────────"
             )
             self.sql_lines.append(
-                "INSERT INTO officers (id, resident_id, position, name, nickname, fb_link, term_id, committee, birthday, status)\n"
+                "INSERT INTO officers (id, resident_id, position, term_id, committee, status)\n"
                 "VALUES\n  " + ",\n  ".join(inserts) + "\n"
                 "ON CONFLICT (id) DO NOTHING;\n"
             )
+            for rid, (_, ometa) in officer_meta_by_user.items():
+                if ometa:
+                    self.sql_lines.append(
+                        f"UPDATE users SET metadata = COALESCE(metadata, '{{}}'::jsonb) || "
+                        f"{sql_str(json.dumps(ometa))}::jsonb WHERE id = {sql_uuid(rid)};"
+                    )
 
     def process_accounts(self) -> None:
         path = find_csv(self.csv_dir, ["accounts", "account"])
