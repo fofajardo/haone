@@ -132,6 +132,22 @@ export function computeFinancialReportData(
     mopSummary[key].outgoing += j.outgoing;
   });
 
+  const sortByFundAccountOrder = <T>(record: Record<string, T>): Record<string, T> => {
+    const sortedEntries = Object.entries(record).sort(([a], [b]) => {
+      const faA = fundAccountsState.byId[a] || fundAccountsState.byCode[a.toUpperCase()];
+      const faB = fundAccountsState.byId[b] || fundAccountsState.byCode[b.toUpperCase()];
+      const orderA = faA?.sortOrder ?? Number.MAX_SAFE_INTEGER;
+      const orderB = faB?.sortOrder ?? Number.MAX_SAFE_INTEGER;
+      if (orderA !== orderB) {
+        return orderA - orderB;
+      }
+      return (faA?.label || a).localeCompare(faB?.label || b);
+    });
+    return Object.fromEntries(sortedEntries);
+  };
+
+  const orderedMopSummary = sortByFundAccountOrder(mopSummary);
+
   // Summary by Fee Type
   const feeSummary = Object.fromEntries(
     feeCodesState.codes.map((code) => [code, { incoming: 0, outgoing: 0 }])
@@ -172,6 +188,10 @@ export function computeFinancialReportData(
       }
     }
   });
+
+  for (const code of feeCodesState.codes) {
+    feeTypeMopSummary[code] = sortByFundAccountOrder(feeTypeMopSummary[code]);
+  }
 
   // Collection Summary (one block per mandatory fee code)
   const getJournalTotal = (j: JournalRecord) =>
@@ -225,7 +245,7 @@ export function computeFinancialReportData(
   return {
     processedJournal,
     runningBalance,
-    mopSummary,
+    mopSummary: orderedMopSummary,
     feeSummary,
     feeTypeMopSummary,
     collectionSummary
