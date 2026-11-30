@@ -210,6 +210,10 @@ export interface JournalRecord {
   outgoing?: number;
 }
 
+export type JournalEntryInput = Partial<
+  Omit<JournalRecord, "creator" | "account" | "creatorName" | "name" | "stno">
+>;
+
 export interface UserMetadata {
   phone?: string;
   alt_email?: string;

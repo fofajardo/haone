@@ -1,5 +1,6 @@
 import {
   FeeCode,
+  type JournalEntryInput,
   type JournalItemRecord,
   type JournalRecord,
   type PaginatedResponse,
@@ -40,7 +41,7 @@ function applyFilters(query: any, filters?: JournalFilters) {
 }
 
 export function buildJournalInsertPayload(
-  data: Partial<JournalRecord>,
+  data: JournalEntryInput,
   creatorId: string | null,
   accountId: string | null
 ): { groupRow: Record<string, any>; itemRows: Record<string, any>[] } {
@@ -213,47 +214,15 @@ export const journalService = {
     return allItems;
   },
 
-  async addJournalEntry(data: Partial<JournalRecord>): Promise<void> {
+  async addJournalEntry(data: JournalEntryInput): Promise<void> {
     if (!supabase) {
       return;
     }
 
-    let creatorId = data.creatorId;
-    if (!creatorId && data.creator) {
-      if (isUuid(data.creator)) {
-        creatorId = data.creator;
-      } else {
-        const { data: u } = await supabase
-          .from("users_view")
-          .select("id")
-          .ilike("email", data.creator.trim())
-          .maybeSingle();
-        if (u?.id) {
-          creatorId = u.id;
-        }
-      }
-    }
-
-    let accountId = data.accountId;
-    if (!accountId && data.account) {
-      if (isUuid(data.account)) {
-        accountId = data.account;
-      } else {
-        const { data: u } = await supabase
-          .from("users_view")
-          .select("id")
-          .or(`email.ilike.${data.account.trim()},student_no.ilike.${data.account.trim()}`)
-          .maybeSingle();
-        if (u?.id) {
-          accountId = u.id;
-        }
-      }
-    }
-
     const { groupRow, itemRows } = buildJournalInsertPayload(
       data,
-      creatorId || null,
-      accountId || null
+      data.creatorId || null,
+      data.accountId || null
     );
     const { p_receipt, p_clear_receipt } = buildReceiptRpcPayload(data.receipt);
 
@@ -268,7 +237,7 @@ export const journalService = {
     }
   },
 
-  async updateJournalEntry(id: string, data: Partial<JournalRecord>): Promise<void> {
+  async updateJournalEntry(id: string, data: JournalEntryInput): Promise<void> {
     if (!supabase) {
       return;
     }
@@ -296,46 +265,15 @@ export const journalService = {
       targetGroupId = itemCheck!.group_id;
     }
 
-
     const payload: Record<string, any> = {};
     if (data.date !== undefined) {
       payload.date = parseDbDate(data.date);
     }
-    if (data.creatorId !== undefined || data.creator !== undefined) {
-      let cId = data.creatorId;
-      if (!cId && data.creator) {
-        if (isUuid(data.creator)) {
-          cId = data.creator;
-        } else {
-          const { data: u } = await supabase
-            .from("users_view")
-            .select("id")
-            .ilike("email", data.creator.trim())
-            .maybeSingle();
-          if (u?.id) {
-            cId = u.id;
-          }
-        }
-      }
-      payload.creator_id = cId && isUuid(cId) ? cId : null;
+    if (data.creatorId !== undefined) {
+      payload.creator_id = data.creatorId && isUuid(data.creatorId) ? data.creatorId : null;
     }
-    if (data.accountId !== undefined || data.account !== undefined) {
-      let aId = data.accountId;
-      if (!aId && data.account) {
-        if (isUuid(data.account)) {
-          aId = data.account;
-        } else {
-          const { data: u } = await supabase
-            .from("users_view")
-            .select("id")
-            .or(`email.ilike.${data.account.trim()},student_no.ilike.${data.account.trim()}`)
-            .maybeSingle();
-          if (u?.id) {
-            aId = u.id;
-          }
-        }
-      }
-      payload.resident_id = aId && isUuid(aId) ? aId : null;
+    if (data.accountId !== undefined) {
+      payload.resident_id = data.accountId && isUuid(data.accountId) ? data.accountId : null;
     }
     if (data.mop !== undefined) {
       payload.fund_account_id = data.mop && isUuid(data.mop) ? data.mop : null;

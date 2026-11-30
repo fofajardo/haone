@@ -1,5 +1,10 @@
 import { journalService, type JournalFilters } from "$api/services/journal-service";
-import type { JournalRecord, PaginatedResponse, PaginationOptions } from "$lib/types";
+import type {
+  JournalEntryInput,
+  JournalRecord,
+  PaginatedResponse,
+  PaginationOptions
+} from "$lib/types";
 
 export async function fetchJournalEntries(
   filters?: JournalFilters,
@@ -9,17 +14,17 @@ export async function fetchJournalEntries(
   return journalService.fetchJournalEntries(filters, options, bypassCache);
 }
 
-export async function addJournalEntry(data: Partial<JournalRecord>): Promise<void> {
+export async function addJournalEntry(data: JournalEntryInput): Promise<void> {
   return journalService.addJournalEntry(data);
 }
 
-export async function addJournalEntries(entries: Partial<JournalRecord>[]): Promise<void> {
+export async function addJournalEntries(entries: JournalEntryInput[]): Promise<void> {
   for (const entry of entries) {
     await journalService.addJournalEntry(entry);
   }
 }
 
-export async function updateJournalEntry(id: string, data: Partial<JournalRecord>): Promise<void> {
+export async function updateJournalEntry(id: string, data: JournalEntryInput): Promise<void> {
   return journalService.updateJournalEntry(id, data);
 }
 

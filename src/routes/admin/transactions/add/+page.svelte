@@ -3,12 +3,12 @@
   import { pageState } from "$state/page-info.svelte";
   import { goto } from "$app/navigation";
   import { addJournalEntries } from "$api/controllers/journal-controller";
-  import type { JournalRecord } from "$lib/types";
+  import type { JournalEntryInput } from "$lib/types";
   import TransactionForm from "$components/forms/TransactionForm.svelte";
 
   let isSubmitting = $state(false);
 
-  async function handleSave(entry: Partial<JournalRecord> | Partial<JournalRecord>[]) {
+  async function handleSave(entry: JournalEntryInput | JournalEntryInput[]) {
     isSubmitting = true;
     try {
       const entries = Array.isArray(entry) ? entry : [entry];

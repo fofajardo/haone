@@ -628,8 +628,6 @@ export async function manualDelistResident(
           {
             id: groupId,
             date: getLocalDateString(),
-            creator: auth.user?.email || "",
-            account: resRecord.email,
             creatorId: auth.userId,
             accountId: resRecord.residentId,
             items: waiveItems,
@@ -646,9 +644,6 @@ export async function manualDelistResident(
               dateIssued: null,
               receiptUrl: null
             },
-            creatorName: auth.displayNameLastFirst,
-            name: resRecord.name,
-            stno: resRecord.stno,
             wasAudited: false
           }
         ]);

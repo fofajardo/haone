@@ -146,7 +146,6 @@
         const search = tableSync.filters!.search.toLowerCase();
         return (
           r.name?.toLowerCase().includes(search) ||
-          r.account?.toLowerCase().includes(search) ||
           r.notes?.toLowerCase().includes(search) ||
           paymentReferencesMatchSearch(r.paymentReferences, search)
         );

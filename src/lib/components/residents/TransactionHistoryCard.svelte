@@ -28,10 +28,12 @@
           return {
             render: () => `
               <div class="flex flex-col">
-                <span class="text-sm font-medium text-foreground"
+                <span class="text-sm font-medium text-foreground">
+                  ${r.creatorName}
+                </span>
+                <span class="text-sm font-medium text-muted-foreground"
                   >${formatDate(r.date)}</span
                 >
-                <span class="text-sm text-muted-foreground">${r.creator}</span>
               </div>
             `
           };

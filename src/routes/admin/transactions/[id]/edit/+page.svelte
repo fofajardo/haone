@@ -4,7 +4,7 @@
   import { page } from "$app/state";
   import { goto } from "$app/navigation";
   import { fetchJournalEntries, updateJournalEntry } from "$api/controllers/journal-controller";
-  import { type JournalRecord } from "$lib/types";
+  import { type JournalEntryInput, type JournalRecord } from "$lib/types";
   import TransactionForm from "$components/forms/TransactionForm.svelte";
   import LoadingView from "$components/content/LoadingView.svelte";
   import ErrorView from "$components/content/ErrorView.svelte";
@@ -47,7 +47,7 @@
     loadTransaction();
   });
 
-  async function handleSave(entry: Partial<JournalRecord> | Partial<JournalRecord>[]) {
+  async function handleSave(entry: JournalEntryInput | JournalEntryInput[]) {
     if (!initialData || !id) {
       return;
     }

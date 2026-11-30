@@ -52,6 +52,7 @@
     getJournalFeeValue,
     type ResidentRecord,
     type JournalRecord,
+    type JournalEntryInput,
     TRANSACTION_TYPE_WITH_RECEIPT,
     TRANSACTION_TYPE_MAYBE_WITH_RECEIPT
   } from "$lib/types";
@@ -62,7 +63,7 @@
     mode: "add" | "edit";
     initialData?: JournalRecord | null;
     isSubmitting: boolean;
-    onSave: (entry: Partial<JournalRecord> | Partial<JournalRecord>[]) => Promise<void>;
+    onSave: (entry: JournalEntryInput | JournalEntryInput[]) => Promise<void>;
     hideHeader?: boolean;
     onStateChange?: (data: any) => void;
   }
@@ -354,16 +355,13 @@
           prDateIssued: initialData.receipt?.dateIssued || "",
           prRefNo: initialData.receipt?.id || ""
         };
-        creatorSearch = initialData.creatorName || initialData.creator;
-        accountSearch = initialData.name || initialData.account;
-        selectedResident =
-          accounts.find(
-            (a) =>
-              (initialData!.accountId &&
-                (a.residentId === initialData!.accountId || a.id === initialData!.accountId)) ||
-              a.email.toLowerCase() === initialData!.account.toLowerCase() ||
-              a.residentId === initialData!.account
-          ) || null;
+        creatorSearch = initialData.creatorName;
+        accountSearch = initialData.name;
+        selectedResident = initialData.accountId
+          ? accounts.find(
+              (a) => a.residentId === initialData!.accountId || a.id === initialData!.accountId
+            ) || null
+          : null;
 
         if (selectedResident) {
           for (const code of feeCodesState.codes) {
