@@ -48,10 +48,10 @@
         fetchResidents(bypassCache),
         fetchUsers(bypassCache)
       ]);
-      if (!settings.currentTerm) {
+      if (!settings.currentTermId) {
         throw new Error("Active academic term (TERM_CURR) not found in constants.");
       }
-      residents = resData.filter((r) => r.period === settings.currentTerm);
+      residents = resData.filter((r) => r.termId === settings.currentTermId);
       users = userData;
     } catch (e: any) {
       error = e.message;
@@ -61,7 +61,7 @@
   }
 
   $effect(() => {
-    settings.currentTerm;
+    settings.currentTermId;
     loadData();
   });
 
@@ -367,7 +367,7 @@
   bind:bed={assignmentDialog.bed}
   bind:userId={assignmentDialog.userId}
   isOccupied={assignmentDialog.isOccupied}
-  activeTerm={settings.currentTerm}
+  activeTerm={settings.currentTermId}
   {userOptions}
   {availableBedOptions}
   onSuccess={() => loadData(true)}

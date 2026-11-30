@@ -20,7 +20,7 @@
     isLoading = true;
     error = null;
     try {
-      status = await fetchResidentStatus(settings.currentTerm, bypassCache);
+      status = await fetchResidentStatus(settings.currentTermId, bypassCache);
     } catch (e: any) {
       error = e.message;
     } finally {
@@ -33,7 +33,7 @@
   });
 
   $effect(() => {
-    settings.currentTerm;
+    settings.currentTermId;
     loadData();
   });
 </script>

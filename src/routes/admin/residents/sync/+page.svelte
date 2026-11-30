@@ -80,11 +80,11 @@
     isLoading = true;
     error = null;
     try {
-      if (!settings.activeTerm) {
+      if (!settings.activeTermId) {
         error = "Active academic term (TERM_CURR) not found.";
         return;
       }
-      previewActions = await getSyncPreview(settings.activeTerm);
+      previewActions = await getSyncPreview(settings.activeTermId);
       selectedGroups = new Set(previewActions.map((a) => a.currIndex ?? -1));
     } catch (e: any) {
       error = e.message || "Failed to load sync preview.";
@@ -100,7 +100,7 @@
     }
     isSyncing = true;
     try {
-      const result = await applySync(selectedActions, settings.activeTerm);
+      const result = await applySync(selectedActions, settings.activeTermId);
       globalDialog.show(
         "Sync Complete",
         `${pluralize(result.usersCreated, "user profile", "user profiles")} and ${pluralize(result.accountsCreated, "assignment", "assignments")} created. ${pluralize(result.usersUpdated, "user profile", "user profiles")} and ${pluralize(result.accountsUpdated, "assignment", "assignments")} updated. Evaluated ${pluralize(result.evaluated || 0, "registration", "registrations")}.`
@@ -116,7 +116,7 @@
   async function handleApproveSingle(group: { currIndex: number; actions: SyncPreviewAction[] }) {
     processingIndex = group.currIndex;
     try {
-      await applySync(group.actions, settings.activeTerm);
+      await applySync(group.actions, settings.activeTermId);
       toast.success(`Approved registration for ${group.actions[0]?.residentName || "resident"}`);
       await loadPreview();
     } catch (e: any) {
@@ -145,7 +145,7 @@
     try {
       await declineRegistration(
         declineDialog.email,
-        settings.activeTerm,
+        settings.activeTermId,
         declineDialog.reason.trim(),
         declineDialog.currIndex
       );
@@ -172,7 +172,7 @@
   });
 
   $effect(() => {
-    if (settings.activeTerm) {
+    if (settings.activeTermId) {
       loadPreview();
     }
   });
@@ -190,17 +190,17 @@
     {/snippet}
   </ContentHeader>
 
-  {#if settings.currentTerm !== settings.activeTerm}
+  {#if settings.currentTermId !== settings.activeTermId}
     <Banner variant="warning">
       <p>
         The selected term is <strong>
           {settings.currentTermRecord
             ? formatTermLabel(settings.currentTermRecord)
-            : settings.currentTerm}
+            : settings.currentTermId}
         </strong>, but changes only apply to the active term (<strong>
           {settings.activeTermRecord
             ? formatTermLabel(settings.activeTermRecord)
-            : settings.activeTerm}
+            : settings.activeTermId}
         </strong>). Switch to the active term in settings to proceed.
       </p>
     </Banner>

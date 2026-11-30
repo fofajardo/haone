@@ -85,7 +85,7 @@
         <OccupancyHistoryCard
           accounts={occupancyData}
           onRowClick={(r) => {
-            settings.currentTerm = r.period;
+            settings.currentTermId = r.termId;
             goto(`/resident/finance`);
           }}
         />

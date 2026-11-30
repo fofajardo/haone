@@ -16,7 +16,7 @@ function getOrdinalNum(n: number) {
 export interface ClearancePDFOptions {
   name: string;
   ceFullName?: string;
-  period: string;
+  termId: number | null;
   refNo: string;
   brandingKey: string;
   signatory: string;
@@ -28,7 +28,7 @@ export interface ClearancePDFOptions {
  * Generates a Certificate of Full Payment / Clearance PDF.
  */
 export async function exportClearancePDF(options: ClearancePDFOptions) {
-  const { name, ceFullName, period, refNo, brandingKey, signatory, signatoryTitle, qrDataUrl } =
+  const { name, ceFullName, termId, refNo, brandingKey, signatory, signatoryTitle, qrDataUrl } =
     options;
 
   const pdfMake = await getPdfMake();
@@ -41,7 +41,7 @@ export async function exportClearancePDF(options: ClearancePDFOptions) {
   const day = getOrdinalNum(now.getDate());
   const month = now.toLocaleString("en-US", { month: "long" });
   const year = now.getFullYear();
-  const semester = termsState.getLabel(period);
+  const semester = termsState.getLabel(termId);
 
   const docDefinition: TDocumentDefinitions = {
     pageSize: "A4",

@@ -97,7 +97,7 @@
     try {
       const allResidents = await fetchResidents(bypassCache, undefined, false);
       const accounts = allResidents.filter(
-        (r) => !settings.currentTerm || r.period === settings.currentTerm
+        (r) => !settings.currentTermId || r.termId === settings.currentTermId
       );
 
       const totalResidents = accounts.length;
@@ -160,7 +160,7 @@
       // ── Historical Processing across all terms ──
       const termResidentCounts: Record<string, number> = {};
       allResidents.forEach((r) => {
-        const p = r.period?.trim();
+        const p = r.termId != null ? String(r.termId) : "";
         if (p) {
           termResidentCounts[p] = (termResidentCounts[p] || 0) + 1;
         }
@@ -185,15 +185,15 @@
       });
 
       allResidents.forEach((res) => {
-        const period = res.period?.trim();
-        if (!period || !termCollegeCounts[period]) {
+        const termId = res.termId != null ? String(res.termId) : "";
+        if (!termId || !termCollegeCounts[termId]) {
           return;
         }
 
         const collegesArr = translateCollege(res.college);
         const college = collegesArr[collegesArr.length - 1];
         if (college && college !== "—") {
-          termCollegeCounts[period][college] = (termCollegeCounts[period][college] || 0) + 1;
+          termCollegeCounts[termId][college] = (termCollegeCounts[termId][college] || 0) + 1;
           allCollegesSet.add(college);
         }
 
@@ -201,7 +201,7 @@
         if (stno.length >= 4) {
           const batch = stno.substring(0, 4);
           if (/^\d{4}$/.test(batch)) {
-            termBatchCounts[period][batch] = (termBatchCounts[period][batch] || 0) + 1;
+            termBatchCounts[termId][batch] = (termBatchCounts[termId][batch] || 0) + 1;
             allBatchesSet.add(batch);
           }
         }
@@ -260,7 +260,7 @@
   });
 
   $effect(() => {
-    settings.currentTerm;
+    settings.currentTermId;
     loadData();
   });
 </script>

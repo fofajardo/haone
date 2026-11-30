@@ -20,16 +20,17 @@ class Settings {
   #calendarView = $state<"month" | "week" | "day" | "history">("week");
   #showAllTimeAchievements = $state(true);
 
-  #currentTerm = $state<string>("");
+  #currentTermId = $state<number | null>(null);
   currentTermRecord = $state<TermRecord | null>(null);
-  activeTerm = $state<string>("");
+  activeTermId = $state<number | null>(null);
   activeTermRecord = $state<TermRecord | null>(null);
 
   constructor() {
     if (browser) {
       this.#fontFamily = (localStorage.getItem(LS_KEYS.UI_FONT) as UIFont) || "default";
       this.#reducedMotion = localStorage.getItem(LS_KEYS.ACC_REDUCED_MOTION) === "true";
-      this.#currentTerm = localStorage.getItem(LS_KEYS.UI_CURRENT_TERM) || "";
+      const storedTerm = Number(localStorage.getItem(LS_KEYS.UI_CURRENT_TERM));
+      this.#currentTermId = Number.isFinite(storedTerm) && storedTerm > 0 ? storedTerm : null;
       const sga = localStorage.getItem(LS_KEYS.UI_SHOW_ALL_TIME_ACHIEVEMENTS);
       this.#showAllTimeAchievements = sga === null ? true : sga === "true";
       this.#displayDensity =
@@ -163,13 +164,17 @@ class Settings {
     }
   }
 
-  get currentTerm() {
-    return this.#currentTerm;
+  get currentTermId(): number | null {
+    return this.#currentTermId;
   }
-  set currentTerm(v: string) {
-    this.#currentTerm = v;
+  set currentTermId(v: number | null) {
+    this.#currentTermId = v;
     if (browser) {
-      localStorage.setItem(LS_KEYS.UI_CURRENT_TERM, v);
+      if (v != null) {
+        localStorage.setItem(LS_KEYS.UI_CURRENT_TERM, String(v));
+      } else {
+        localStorage.removeItem(LS_KEYS.UI_CURRENT_TERM);
+      }
     }
   }
 

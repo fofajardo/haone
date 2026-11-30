@@ -75,10 +75,10 @@
   let reportData = $derived(
     computeFinancialReportData(
       allJournal.filter((j) => {
-        return j.period === settings.currentTerm.trim() && j.type !== "EOS";
+        return j.termId === settings.currentTermId && j.type !== "EOS";
       }),
       allAccounts.filter((r) => {
-        return r.period === settings.currentTerm.trim();
+        return r.termId === settings.currentTermId;
       }),
       availableMops
     )
@@ -204,7 +204,7 @@
   // Settlement status of residents for the term
   let settlementStatusData = $derived.by(() => {
     const currentAccounts = allAccounts.filter((r) => {
-      return r.period === settings.currentTerm.trim();
+      return r.termId === settings.currentTermId;
     });
     const totalResidents = currentAccounts.length;
     if (totalResidents === 0) {
@@ -287,7 +287,7 @@
   });
 
   $effect(() => {
-    settings.currentTerm;
+    settings.currentTermId;
     loadData();
   });
 </script>

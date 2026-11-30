@@ -74,7 +74,7 @@
           creator: "", // deprecated
           account: "", // deprecated
           mop: p.mop,
-          period: settings.activeTerm,
+          termId: settings.activeTermId,
           type:
             p.type !== TransactionType.COLLECTION && p.type !== TransactionType.COLLECTION_OTHERS
               ? TransactionType.COLLECTION
@@ -190,7 +190,7 @@
       items,
       amount: items.reduce((sum, item) => sum + item.value, 0),
       mop: formData.mop,
-      period: formData.period,
+      termId: formData.termId,
       type: formData.type,
       notes: formData.notes,
       notesPrivate: formData.notesPrivate,

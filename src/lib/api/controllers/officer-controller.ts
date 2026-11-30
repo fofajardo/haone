@@ -46,7 +46,7 @@ export async function transitionOfficerPosition(id: string, newPosition: string)
     name: current.name,
     nickname: current.nickname,
     fbLink: current.fbLink,
-    term: current.term,
+    termId: current.termId,
     committee: current.committee,
     birthday: current.birthday,
     status: OfficerStatus.ACTIVE

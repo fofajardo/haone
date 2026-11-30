@@ -17,7 +17,7 @@ import {
 } from "./common";
 
 export interface JournalFilters {
-  term?: string;
+  term?: number | string | null;
   type?: string;
   mop?: string;
   accountId?: string;
@@ -25,7 +25,7 @@ export interface JournalFilters {
 
 function applyFilters(query: any, filters?: JournalFilters) {
   if (filters?.term) {
-    query = query.eq("period", filters.term);
+    query = query.eq("term_id", filters.term);
   }
   if (filters?.type) {
     query = query.eq("type", filters.type);
@@ -51,7 +51,7 @@ export function buildJournalInsertPayload(
     creator_id: creatorId && isUuid(creatorId) ? creatorId : null,
     resident_id: accountId && isUuid(accountId) ? accountId : null,
     fund_account_id: data.mop && isUuid(data.mop) ? data.mop : null,
-    period: data.period,
+    term_id: data.termId ?? null,
     type: data.type,
     notes: data.notes,
     notes_private: data.notesPrivate,
@@ -262,7 +262,7 @@ export const journalService = {
         account: accountUser?.email || "",
         amount,
         mop: group.fund_account_id || "",
-        period: group.period || "",
+        termId: group.term_id ?? null,
         type: group.type || "",
         notes: group.notes || "",
         notesPrivate: group.notes_private || "",
@@ -432,8 +432,8 @@ export const journalService = {
     if (data.mop !== undefined) {
       payload.fund_account_id = data.mop && isUuid(data.mop) ? data.mop : null;
     }
-    if (data.period !== undefined) {
-      payload.period = data.period;
+    if (data.termId !== undefined) {
+      payload.term_id = data.termId ?? null;
     }
     if (data.type !== undefined) {
       payload.type = data.type;

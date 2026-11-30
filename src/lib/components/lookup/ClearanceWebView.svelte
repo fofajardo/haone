@@ -11,7 +11,7 @@
     clearanceData: {
       name: string;
       stno: string;
-      period: string;
+      termId: number | null;
       dateIssued: string;
       refNo: string;
       branding: string;
@@ -102,7 +102,7 @@
       <p class="text-justify leading-relaxed">
         This certifies that <span class="font-bold">{clearanceData.name}</span>
         has been cleared of any liability regarding association and water fees for the
-        <span class="font-bold">{termsState.getLabel(clearanceData.period)}</span>.
+        <span class="font-bold">{termsState.getLabel(clearanceData.termId)}</span>.
       </p>
 
       <div class="flex flex-col items-center pt-2 text-center text-sm">

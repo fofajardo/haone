@@ -42,7 +42,7 @@
     icon: "🏆",
     extraUrl: "",
     points: 10,
-    term: settings.currentTerm,
+    term: settings.currentTermId != null ? String(settings.currentTermId) : "",
     isIndefinite: false
   });
 
@@ -51,11 +51,11 @@
       if (isGlobal) {
         return true;
       }
-      const isIndefinite = !a.term;
+      const isIndefinite = !a.termId;
       if (isIndefinite) {
         return settings.showAllTimeAchievements;
       }
-      return a.term === settings.currentTerm;
+      return a.termId === settings.currentTermId;
     })
   );
 
@@ -69,16 +69,15 @@
         fetchResidents(bypassCache),
         fetchUsers(bypassCache)
       ]);
-      const accountsCountMap = new Map<string, number>();
+      const accountsCountMap = new Map<number, number>();
       r.forEach((res) => {
-        const term = (res.period || "").trim();
-        if (term) {
-          accountsCountMap.set(term, (accountsCountMap.get(term) || 0) + 1);
+        if (res.termId) {
+          accountsCountMap.set(res.termId, (accountsCountMap.get(res.termId) || 0) + 1);
         }
       });
 
       achievements = a.map((ach) => {
-        const eligible = ach.term ? accountsCountMap.get(ach.term) || 0 : allU.length;
+        const eligible = ach.termId ? accountsCountMap.get(ach.termId) || 0 : allU.length;
         return {
           ...ach,
           totalEligibleCount: eligible
@@ -104,7 +103,8 @@
         icon: newAchievement.icon,
         extraUrl: newAchievement.extraUrl,
         points: Number(newAchievement.points) || 0,
-        term: newAchievement.isIndefinite ? "" : newAchievement.term
+        termId:
+          newAchievement.isIndefinite || !newAchievement.term ? null : Number(newAchievement.term)
       });
       toast.success("Achievement created");
       isCreatorOpen = false;
@@ -114,7 +114,7 @@
         icon: "🏆",
         extraUrl: "",
         points: 10,
-        term: settings.currentTerm,
+        term: settings.currentTermId != null ? String(settings.currentTermId) : "",
         isIndefinite: false
       };
       loadData();
@@ -124,7 +124,7 @@
   }
 
   $effect(() => {
-    settings.currentTerm;
+    settings.currentTermId;
     loadData();
   });
 </script>

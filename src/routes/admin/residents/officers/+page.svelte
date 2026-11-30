@@ -45,7 +45,7 @@
   });
 
   $effect(() => {
-    settings.currentTerm;
+    settings.currentTermId;
     loadData();
   });
 
@@ -59,7 +59,7 @@
         o.name.toLowerCase().includes(search) ||
         o.email.toLowerCase().includes(search) ||
         o.position.toLowerCase().includes(search);
-      const matchesTerm = o.term === settings.currentTerm;
+      const matchesTerm = o.termId === settings.currentTermId;
 
       return matchesSearch && matchesTerm;
     });

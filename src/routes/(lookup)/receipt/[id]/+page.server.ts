@@ -148,7 +148,7 @@ export const actions: Actions = {
           paymentDate: groupRow.date,
           processor: processorLabel,
           paymentReferences: groupRow.payment_references ?? null,
-          period: groupRow.period || "",
+          termId: groupRow.term_id ?? null,
           seriesNumber: prRefNo,
           receivedFrom,
           receivedBy,

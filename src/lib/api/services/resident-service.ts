@@ -91,7 +91,7 @@ function mapUserRecordToDb(data: Partial<UserRecord>): Record<string, any> {
 export const residentService = {
   async fetchResidents(
     bypassCache = false,
-    term?: string,
+    term?: number | null,
     includeFinancials = true
   ): Promise<ResidentRecord[]> {
     if (!supabase) {
@@ -107,7 +107,7 @@ export const residentService = {
           fetchAllSupabaseRows(() => {
             let query = sb.from("accounts").select("*");
             if (term && !auth.isResident) {
-              query = query.eq("period", term);
+              query = query.eq("term_id", term);
             }
             return query.order("created_at", { ascending: true }).order("id", { ascending: true });
           }),
@@ -215,11 +215,11 @@ export const residentService = {
     const result = targetAccounts
       .map((row: any) => {
         const u = userMap.get(row.resident_id) || {};
-        const period = row.period || "";
+        const termId: number = row.term_id;
         const resId = (row.resident_id || "").toLowerCase();
 
         const filtered = journalList.filter((j: any) => {
-          if (j.period !== period) {
+          if (j.term_id !== termId) {
             return false;
           }
           const accId = (j.resident_id || "").toLowerCase().trim();
@@ -243,7 +243,7 @@ export const residentService = {
             const feeWaived = filtered
               .filter((j: any) => String(j.fee_code) === cfg.id && isWaivedEntry(j.type || ""))
               .reduce((sum: number, j: any) => sum + parseCSVAmount(j.value), 0);
-            const sched = feeSchedMap.get(`${period}_${cfg.id}`);
+            const sched = feeSchedMap.get(`${termId}_${cfg.id}`);
             const feeBase = sched?.amount ?? 0;
 
             feeBalances[cfg.id] = {
@@ -264,7 +264,7 @@ export const residentService = {
         return {
           id: row.id,
           residentId: row.resident_id || "",
-          period: period,
+          termId,
           room: row.room || "",
           bed: row.bed || "",
           ceRefNo: row.ce_ref_no || "",
@@ -295,13 +295,13 @@ export const residentService = {
       .filter((r: any) => r.residentId && r.residentId !== "") as ResidentRecord[];
 
     if (auth.isResident) {
-      result.sort((a, b) => b.period.localeCompare(a.period));
+      result.sort((a, b) => b.termId - a.termId);
     }
 
     return result;
   },
 
-  async fetchResidentStatus(term?: string, bypassCache = false): Promise<any> {
+  async fetchResidentStatus(term?: number | null, bypassCache = false): Promise<any> {
     if (!supabase) {
       return null;
     }
@@ -318,7 +318,7 @@ export const residentService = {
     );
   },
 
-  async _fetchResidentStatusUncached(email: string, term?: string): Promise<any> {
+  async _fetchResidentStatusUncached(email: string, term?: number | null): Promise<any> {
     if (!supabase) {
       return null;
     }
@@ -339,8 +339,7 @@ export const residentService = {
       fundAccountService.getFundAccounts()
     ]);
     const activeTerm = activeTermObj ? String(activeTermObj.termId) : "";
-    const targetTerm = term || activeTerm;
-    const targetTermId = Number(targetTerm);
+    const targetTermId = Number(term || activeTerm);
     const feeSchedule = Number.isFinite(targetTermId)
       ? await feeScheduleService.getScheduleForTerm(targetTermId)
       : [];
@@ -373,11 +372,14 @@ export const residentService = {
           .from("registrations")
           .select("*")
           .ilike("email", email)
-          .eq("term", activeTerm)
+          .eq("term_id", activeTerm)
           .order("timestamp", { ascending: false })
           .limit(1)
           .maybeSingle(),
-        supabase.from("accounts").select("resident_id, room, bed, period").eq("period", targetTerm),
+        supabase
+          .from("accounts")
+          .select("resident_id, room, bed, term_id")
+          .eq("term_id", targetTermId),
         userRow?.id
           ? fetchAllSupabaseRows(() => sb.from("acknowledgment_receipts").select("*"))
           : Promise.resolve([])
@@ -425,7 +427,7 @@ export const residentService = {
 
     const groupedTransactions = new Map<string, any>();
     for (const j of journalList) {
-      if (term && j.period !== term) {
+      if (term != null && j.term_id !== term) {
         continue;
       }
       const groupKey = j.group_id || j.id;
@@ -454,7 +456,7 @@ export const residentService = {
         date: j.date,
         type: j.type || "",
         amount: val,
-        period: j.period || "",
+        termId: j.term_id ?? null,
         mop: j.fund_account_id || "",
         notes: j.notes || "",
         creator: j.creator_id || j.creator_email || "",
@@ -476,7 +478,7 @@ export const residentService = {
     }
 
     const pmtWaived = TRANSACTION_TYPE_CONFIG[TransactionType.WAIVED].val;
-    const termJournals = journalList.filter((j: any) => j.period === targetTerm);
+    const termJournals = journalList.filter((j: any) => j.term_id === targetTermId);
 
     const financials: Record<string, number> = {};
     let totalBase = 0;
@@ -514,11 +516,13 @@ export const residentService = {
     }
     const bal = totalBase - paid - waived;
 
-    const targetAccount = userAccounts.find((a: any) => a.period === targetTerm) || null;
+    const targetAccount = userAccounts.find((a: any) => a.term_id === targetTermId) || null;
 
-    const allTerms = [...new Set(journalList.map((j: any) => j.period).filter(Boolean))];
-    if (activeTerm && !allTerms.includes(activeTerm)) {
-      allTerms.push(activeTerm);
+    const allTerms = [
+      ...new Set(journalList.map((j: any) => j.term_id).filter((t: any): t is number => t != null))
+    ];
+    if (activeTermObj && !allTerms.includes(activeTermObj.termId)) {
+      allTerms.push(activeTermObj.termId);
     }
 
     const mopTypes = fundAccounts
@@ -533,7 +537,7 @@ export const residentService = {
       : "";
 
     const targetTermObj =
-      academicTerms.find((t) => String(t.termId) === targetTerm) || activeTermObj || null;
+      academicTerms.find((t) => t.termId === targetTermId) || activeTermObj || null;
 
     return {
       isRegistered: !!(currentUser?.first_name && currentUser?.last_name),
@@ -567,7 +571,7 @@ export const residentService = {
             residentId: currentUser?.id || targetAccount.resident_id || "",
             ledgerId: targetAccount.id || "",
             email: currentUser?.email || "",
-            period: targetAccount.period || "",
+            termId: targetAccount.term_id,
             room: targetAccount.room || "",
             bed: targetAccount.bed || "",
             checkInDate: targetAccount.check_in_date || "",
@@ -619,7 +623,7 @@ export const residentService = {
     };
   },
 
-  async changeAccountType(residentId: string, period: string, newType: string): Promise<void> {
+  async changeAccountType(residentId: string, termId: number, newType: string): Promise<void> {
     if (!supabase) {
       return;
     }
@@ -627,7 +631,7 @@ export const residentService = {
       .from("accounts")
       .update({ type: newType })
       .eq("resident_id", residentId)
-      .eq("period", period)
+      .eq("term_id", termId)
       .select("id");
     if (error) {
       handleSupabaseError(error);
@@ -691,7 +695,7 @@ export const residentService = {
 
   async updateClearance(
     residentId: string,
-    period: string,
+    termId: number,
     data: { refNo: string; dateString: string; publicLink: string; issuerId: string }
   ): Promise<void> {
     if (!supabase) {
@@ -710,7 +714,7 @@ export const residentService = {
         issuer_id: parseDbUuid(data.issuerId)
       })
       .eq("resident_id", residentId)
-      .eq("period", period)
+      .eq("term_id", termId)
       .select("id");
     if (error) {
       handleSupabaseError(error);
@@ -760,7 +764,7 @@ export const residentService = {
         .from("accounts")
         .select("id")
         .eq("resident_id", targetUserId)
-        .neq("period", activeTerm)
+        .neq("term_id", activeTerm)
         .limit(1);
       if (accErr) {
         handleSupabaseError(accErr);

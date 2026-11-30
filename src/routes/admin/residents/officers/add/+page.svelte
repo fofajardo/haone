@@ -51,7 +51,7 @@
   });
 
   $effect(() => {
-    settings.currentTerm;
+    settings.currentTermId;
     loadData();
   });
 
@@ -62,7 +62,7 @@
   const availablePositions = $derived.by(() => {
     return positions.map((p) => {
       const currentCount = officers.filter(
-        (o) => o.position === p.title && o.term === settings.currentTerm
+        (o) => o.position === p.title && o.termId === settings.currentTermId
       ).length;
       const isFull = p.limit > 0 && currentCount >= p.limit;
       return {
@@ -75,7 +75,7 @@
 
   const residentOptions = $derived(
     residents
-      .filter((r) => r.period === settings.currentTerm)
+      .filter((r) => r.termId === settings.currentTermId)
       .map((r) => ({
         label: `${r.name} (${r.room}${r.bed})`,
         value: r.residentId
@@ -116,7 +116,7 @@
         name: resident.name,
         nickname: newOfficerData.nickname,
         fbLink: newOfficerData.fbLink,
-        term: settings.currentTerm,
+        termId: settings.currentTermId,
         committee: newOfficerData.committee,
         birthday: newOfficerData.birthday,
         id: "",
@@ -144,7 +144,7 @@
         <Card.Description>
           Assign a resident to an officer position for {settings.currentTermRecord
             ? formatTermLabel(settings.currentTermRecord)
-            : settings.currentTerm}.
+            : settings.currentTermId}.
         </Card.Description>
       </Card.Header>
       <Card.Content class="space-y-6">

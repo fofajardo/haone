@@ -65,7 +65,7 @@ export async function exportReceiptPDF(receiptData: ReceiptData, qrDataUrl: stri
             ...(refInfo.entries.length > 0
               ? refInfo.entries.map((e) => [{ text: e.label, bold: true }, { text: e.value }])
               : [[{ text: "Reference Number", bold: true }, { text: "N/A" }]]),
-            [{ text: "Period", bold: true }, { text: termsState.getLabel(receiptData.period) }],
+            [{ text: "Term", bold: true }, { text: termsState.getLabel(receiptData.termId) }],
             [{ text: "Series Number", bold: true }, { text: receiptData.seriesNumber }],
             [
               { text: "Received From", bold: true },

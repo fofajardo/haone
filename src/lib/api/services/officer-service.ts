@@ -20,7 +20,7 @@ function mapRow(row: any, user?: any): OfficerRecord {
     nickname: row.nickname || "",
     email: user?.email || "",
     fbLink: row.fb_link || "",
-    term: row.term || "",
+    termId: row.term_id ?? null,
     committee: row.committee || "",
     birthday: row.birthday || "",
     status: row.status || OfficerStatus.ACTIVE
@@ -44,10 +44,10 @@ export const officerService = {
           const { data, error } = await sb
             .from("officers")
             .select(
-              "id, resident_id, position, name, nickname, term, committee, status, created_at"
+              "id, resident_id, position, name, nickname, term_id, committee, status, created_at"
             )
             .eq("status", OfficerStatus.ACTIVE)
-            .eq("term", activeTerm)
+            .eq("term_id", activeTerm)
             .order("created_at", { ascending: true })
             .order("id", { ascending: true });
           if (error) {
@@ -114,7 +114,7 @@ export const officerService = {
       name: data.name,
       nickname: data.nickname,
       fb_link: data.fbLink,
-      term: data.term,
+      term_id: data.termId ?? null,
       committee: data.committee,
       birthday: parseDbDate(data.birthday),
       status: data.status || OfficerStatus.ACTIVE
@@ -144,8 +144,8 @@ export const officerService = {
     if (data.fbLink !== undefined) {
       payload.fb_link = data.fbLink;
     }
-    if (data.term !== undefined) {
-      payload.term = data.term;
+    if (data.termId !== undefined) {
+      payload.term_id = data.termId ?? null;
     }
     if (data.committee !== undefined) {
       payload.committee = data.committee;

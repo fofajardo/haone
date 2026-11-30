@@ -49,7 +49,7 @@
   });
 
   $effect(() => {
-    settings.currentTerm;
+    settings.currentTermId;
     loadData();
   });
 
@@ -71,11 +71,11 @@
       if (isGlobal) {
         return true;
       }
-      const isIndefinite = !a.term;
+      const isIndefinite = !a.termId;
       if (isIndefinite) {
         return settings.showAllTimeAchievements;
       }
-      return a.term === settings.currentTerm;
+      return a.termId === settings.currentTermId;
     })
   );
 

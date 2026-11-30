@@ -28,7 +28,7 @@ export async function getSignedInUserId(): Promise<string> {
 /**
  * Fetches resident status (dashboard context).
  */
-export async function fetchResidentStatus(term?: string, bypassCache = false): Promise<any> {
+export async function fetchResidentStatus(term?: number | null, bypassCache = false): Promise<any> {
   return residentService.fetchResidentStatus(term, bypassCache);
 }
 
@@ -37,7 +37,7 @@ export async function fetchResidentStatus(term?: string, bypassCache = false): P
  */
 export async function fetchResidents(
   bypassCache = false,
-  term?: string,
+  term?: number | null,
   includeFinancials = true
 ): Promise<ResidentRecord[]> {
   return residentService.fetchResidents(bypassCache, term, includeFinancials);
@@ -320,7 +320,7 @@ function mapResidentToStagedClearance(resident: ResidentRecord, branding: Brandi
     data: {
       accountName: resident.name,
       ceFullName: resident.ceFullName,
-      period: resident.period,
+      termId: resident.termId,
       ceLink,
       ceRefNo: resident.ceRefNo
     },
@@ -343,7 +343,7 @@ export async function clearResident(resident: ResidentRecord, issuerId: string) 
 
   const publicLink = `/clearance/${refNo}`;
 
-  await residentService.updateClearance(resident.residentId, resident.period, {
+  await residentService.updateClearance(resident.residentId, resident.termId, {
     refNo,
     dateString,
     publicLink,
@@ -484,8 +484,8 @@ export function isResidentRouteAllowed(
 
 export async function changeAccountType(
   residentId: string,
-  period: string,
+  termId: number,
   newType: string
 ): Promise<void> {
-  return residentService.changeAccountType(residentId, period, newType);
+  return residentService.changeAccountType(residentId, termId, newType);
 }

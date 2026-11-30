@@ -12,7 +12,7 @@
   }: {
     achievements: AchievementRecord[];
     logs: AchievementLogRecord[];
-    term: string;
+    term: number | null;
     isGlobal?: boolean;
   } = $props();
 
@@ -34,7 +34,7 @@
             return true;
           }
 
-          return Boolean(achievement.term) && achievement.term === term;
+          return Boolean(achievement.termId) && achievement.termId === term;
         })
         .map((achievement) => {
           return achievement.id;

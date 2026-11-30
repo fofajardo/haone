@@ -60,7 +60,7 @@
 
   const receiptDetails = $derived([
     { label: "Date Issued", value: formatDate(receiptData.dateIssued) },
-    { label: "Period", value: termsState.getLabel(receiptData.period) },
+    { label: "Term", value: termsState.getLabel(receiptData.termId) },
     { label: "Series Number", value: receiptData.seriesNumber, mono: true },
     { label: "Received From", value: receiptData.receivedFrom },
     { label: "Received By", value: receiptData.receivedBy },

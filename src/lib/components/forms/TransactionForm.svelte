@@ -83,7 +83,7 @@
       email: "No Resident",
       name: orgName,
       stno: "",
-      period: formData.period || "",
+      termId: formData.termId ?? 0,
       room: "",
       bed: "",
       waterBase: 0,
@@ -137,7 +137,7 @@
     fees: Object.fromEntries(feeCodesState.codes.map((k) => [k, "0"])) as Record<FeeCode, string>,
     mop: "",
     mopTo: "",
-    period: settings.currentTerm || "",
+    termId: settings.currentTermId as number | null,
     type: TransactionType.COLLECTION,
     notes: "",
     notesPrivate: "",
@@ -173,7 +173,7 @@
   );
 
   const carryoverAcademicTerms = $derived.by(() => {
-    if (!formData.period) {
+    if (!formData.termId) {
       return [];
     }
     const getWeight = (p: string) => {
@@ -186,7 +186,7 @@
       const termWeight = term === "MY" ? 3 : term === "2S" ? 2 : term === "1S" ? 1 : 0;
       return year * 10 + termWeight;
     };
-    const currentWeight = getWeight(formData.period);
+    const currentWeight = getWeight(String(formData.termId ?? ""));
     return academicTerms.filter((t) => {
       return getWeight(t.value) > currentWeight;
     });
@@ -195,11 +195,11 @@
   $effect(() => {
     if (isEos && formData.mop) {
       fetchJournalEntries().then((entries) => {
-        const currentTerm = formData.period || settings.currentTerm;
+        const currentTerm = formData.termId || settings.currentTermId;
         const journal = Array.isArray(entries) ? entries : entries.items;
 
         const termJournal = journal.filter((j) => {
-          return j.period === currentTerm && j.type !== "EOS" && j.type !== "EOS_UNSETTLED";
+          return j.termId === currentTerm && j.type !== "EOS" && j.type !== "EOS_UNSETTLED";
         });
 
         const targetMop = formData.mop.trim().toUpperCase();
@@ -280,7 +280,7 @@
   });
 
   $effect(() => {
-    formData.period;
+    formData.termId;
     hasConfirmedTerm = false;
   });
 
@@ -351,7 +351,7 @@
           fees: initialFees,
           mop: resolveFundId(initialData.mop),
           mopTo: resolveFundId((initialData as any).mopTo) || defaultFundId,
-          period: initialData.period,
+          termId: initialData.termId,
           type:
             (TRANSACTION_TYPE_OPTIONS.find((t) => t.value === initialData!.type)
               ?.value as TransactionType) || initialData.type,
@@ -465,7 +465,7 @@
   function confirmSubmitForInactiveTerm() {
     globalDialog.confirm(
       "Record transaction for inactive term?",
-      `This transaction will be recorded under ${termsState.getLabel(formData.period)} instead of the active term (${settings.activeTermRecord ? formatTermLabel(settings.activeTermRecord) : settings.activeTerm}).`,
+      `This transaction will be recorded under ${termsState.getLabel(formData.termId)} instead of the active term (${settings.activeTermRecord ? formatTermLabel(settings.activeTermRecord) : settings.activeTermId}).`,
       undefined,
       async () => {
         try {
@@ -538,7 +538,7 @@
       }
     }
 
-    if (formData.period !== settings.currentTerm && !hasConfirmedTerm) {
+    if (formData.termId !== settings.currentTermId && !hasConfirmedTerm) {
       confirmSubmitForInactiveTerm();
       return;
     }
@@ -568,7 +568,7 @@
           id: fromId,
           date: formData.date,
           mop: formData.mop,
-          period: formData.period,
+          termId: formData.termId,
           type: TransactionType.TRANSFER_FROM,
           notes: formData.notes,
           notesPrivate: formData.notesPrivate,
@@ -585,7 +585,7 @@
           id: toId,
           date: formData.date,
           mop: formData.mopTo,
-          period: formData.period,
+          termId: formData.termId,
           type: TransactionType.TRANSFER_TO,
           notes: formData.notes,
           notesPrivate: formData.notesPrivate,
@@ -656,7 +656,7 @@
         id: entryId,
         date: formData.date,
         mop: entryMop,
-        period: formData.period,
+        termId: formData.termId,
         type: mappedType,
         notes: formData.notes,
         notesPrivate: formData.notesPrivate,
@@ -690,7 +690,7 @@
           id: carryoverId,
           date: formData.date,
           mop: formData.mop,
-          period: carryoverTerm,
+          termId: carryoverTerm ? Number(carryoverTerm) : null,
           type: mappedCarryoverType,
           notes: "",
           notesPrivate: "",
@@ -751,8 +751,15 @@
               </div>
               <div class="space-y-2">
                 <Label>Academic Term</Label>
-                <Combobox bind:value={formData.period} options={academicTerms} class="w-full" />
-                {#if formData.period !== settings.currentTerm}
+                <Combobox
+                  value={formData.termId != null ? String(formData.termId) : ""}
+                  onSelect={(v) => {
+                    formData.termId = v ? Number(v) : null;
+                  }}
+                  options={academicTerms}
+                  class="w-full"
+                />
+                {#if formData.termId !== settings.currentTermId}
                   <div
                     class="mt-2 flex items-center gap-2 rounded-md bg-amber-500/10 p-2 text-xs font-bold text-amber-600 uppercase dark:bg-amber-500/20 dark:text-amber-500"
                   >
@@ -802,7 +809,7 @@
                   label="Recorder"
                   placeholder="Search resident email or name…"
                   {accounts}
-                  filter={(a) => !formData.period || a.period === formData.period}
+                  filter={(a) => !formData.termId || a.termId === formData.termId}
                   onSelect={selectCreator}
                   bind:value={creatorSearch}
                 />
@@ -834,7 +841,7 @@
                     placeholder="Search resident email or name…"
                     accounts={residentAccountsWithOrg}
                     filter={(a) =>
-                      !a.residentId || !formData.period || a.period === formData.period}
+                      !a.residentId || !formData.termId || a.termId === formData.termId}
                     onSelect={selectAccount}
                     bind:value={accountSearch}
                   />

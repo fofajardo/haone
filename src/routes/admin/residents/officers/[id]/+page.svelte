@@ -181,7 +181,7 @@
       <Card.Header>
         <Card.Title>{officer.name}</Card.Title>
         <Card.Description>
-          Update officer details for {termsState.getLabel(officer.term)}.
+          Update officer details for {termsState.getLabel(officer.termId)}.
         </Card.Description>
       </Card.Header>
       <Card.Content class="space-y-6">

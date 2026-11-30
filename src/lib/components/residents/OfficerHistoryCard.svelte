@@ -22,13 +22,13 @@
 
   const columns: ColumnDef<OfficerRecord>[] = [
     {
-      accessorKey: "term",
+      accessorKey: "termId",
       header: ({ column }) => renderComponent(DataTableColumnHeader, { column, title: "Term" }),
       cell: ({ row }) => {
-        const periodSnippet = createRawSnippet<[{ term: string }]>((p) => ({
-          render: () => `<span class="font-medium">${termsState.getLabel(p().term)}</span>`
+        const termSnippet = createRawSnippet<[{ termId: number | null }]>((p) => ({
+          render: () => `<span class="font-medium">${termsState.getLabel(p().termId)}</span>`
         }));
-        return renderSnippet(periodSnippet, { term: row.original.term });
+        return renderSnippet(termSnippet, { termId: row.original.termId });
       }
     },
     {
@@ -89,7 +89,7 @@
         {columns}
         {onRowClick}
         rowId="id"
-        sorting={[{ id: "term", desc: true }]}
+        sorting={[{ id: "termId", desc: true }]}
       />
     {:else}
       <EmptyView

@@ -104,7 +104,7 @@
     try {
       await exportClearancePDF({
         name: clearanceData.name,
-        period: clearanceData.period,
+        termId: clearanceData.termId,
         refNo: clearanceData.refNo,
         brandingKey: clearanceData.branding,
         signatory: clearanceData.signatory,

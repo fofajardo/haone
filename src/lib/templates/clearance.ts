@@ -4,7 +4,7 @@ import { wrapEmailHtml } from "./base";
 export interface ClearanceEmailData {
   accountName: string;
   ceFullName: string;
-  period: string;
+  termId: number | null;
   ceLink: string;
   ceRefNo: string;
 }

@@ -19,7 +19,7 @@ export interface CurrRecord {
   studentNo: string;
   checkInDate: string;
   isEvaluated: boolean;
-  term: string;
+  termId: number | null;
   accountType: string;
   suffix?: string;
   overrideName?: string;
@@ -30,7 +30,7 @@ export interface CurrRecord {
 export interface AccountRow {
   id: string;
   residentId: string;
-  period: string;
+  termId: number | null;
   room: string;
   bed: string;
   ceRefNo: string;
@@ -53,7 +53,7 @@ function mapAccountRow(row: any): AccountRow {
   return {
     id: row.id || "",
     residentId: row.resident_id || "",
-    period: row.period || "",
+    termId: row.term_id ?? null,
     room: row.room || "",
     bed: row.bed || "",
     ceRefNo: row.ce_ref_no || "",
@@ -98,7 +98,7 @@ export const roomsService = {
       firstName: (row.first_name || "").trim().toUpperCase(),
       college: (row.college || "").trim(),
       isEvaluated: row.evaluated ?? false,
-      term: (row.term || "").trim(),
+      termId: row.term_id ?? null,
       accountType: (row.account_type || "").trim().toUpperCase(),
       suffix: (row.suffix || "").trim().toUpperCase(),
       overrideName: (row.override_name || "").trim(),
@@ -164,7 +164,7 @@ export const roomsService = {
     const formatted = accounts.map((a) => ({
       id: a.id || crypto.randomUUID(),
       resident_id: parseDbUuid(a.residentId),
-      period: a.period,
+      term_id: a.termId ?? null,
       room: a.room,
       bed: a.bed,
       ce_ref_no: a.ceRefNo,
@@ -182,7 +182,7 @@ export const roomsService = {
   },
 
   async markCurrEvaluated(
-    entries: { email: string; term: string; rowId?: string | number }[]
+    entries: { email: string; term: number | null; rowId?: string | number }[]
   ): Promise<void> {
     if (!supabase) {
       return;
@@ -194,7 +194,7 @@ export const roomsService = {
       } else {
         query = query
           .ilike("email", entry.email.trim())
-          .eq("term", entry.term)
+          .eq("term_id", entry.term)
           .eq("evaluated", false);
       }
       const { error } = await query;
@@ -206,7 +206,7 @@ export const roomsService = {
 
   async declineCurrRecord(
     email: string,
-    term: string,
+    term: number | null,
     reason: string,
     rowId?: string | number
   ): Promise<void> {
@@ -217,7 +217,7 @@ export const roomsService = {
     if (rowId !== undefined && typeof rowId === "string") {
       query = query.eq("id", rowId);
     } else {
-      query = query.ilike("email", email.trim()).eq("term", term).eq("evaluated", false);
+      query = query.ilike("email", email.trim()).eq("term_id", term).eq("evaluated", false);
     }
     const { error } = await query;
     if (error) {
@@ -227,7 +227,7 @@ export const roomsService = {
 
   async updateAccountRoomBed(
     residentId: string,
-    period: string,
+    termId: number,
     room: string,
     bed: string
   ): Promise<void> {
@@ -238,7 +238,7 @@ export const roomsService = {
       .from("accounts")
       .update({ room, bed })
       .eq("resident_id", residentId)
-      .eq("period", period)
+      .eq("term_id", termId)
       .select("id");
     if (error) {
       handleSupabaseError(error);
@@ -253,7 +253,7 @@ export const roomsService = {
     const { error } = await supabase.from("accounts").insert({
       id: account.id || crypto.randomUUID(),
       resident_id: parseDbUuid(account.residentId),
-      period: account.period,
+      term_id: account.termId ?? null,
       room: account.room,
       bed: account.bed,
       ce_ref_no: account.ceRefNo,
@@ -269,7 +269,7 @@ export const roomsService = {
     }
   },
 
-  async deleteAccountRow(residentId: string, period: string): Promise<void> {
+  async deleteAccountRow(residentId: string, termId: number): Promise<void> {
     if (!supabase) {
       return;
     }
@@ -277,7 +277,7 @@ export const roomsService = {
       .from("accounts")
       .delete()
       .eq("resident_id", residentId)
-      .eq("period", period)
+      .eq("term_id", termId)
       .select("id");
     if (error) {
       handleSupabaseError(error);
@@ -285,7 +285,7 @@ export const roomsService = {
     assertSupabaseFound(data, "Account record not found.");
   },
 
-  async updateAccountBed(residentId: string, period: string, bed: string): Promise<void> {
+  async updateAccountBed(residentId: string, termId: number, bed: string): Promise<void> {
     if (!supabase) {
       return;
     }
@@ -293,7 +293,7 @@ export const roomsService = {
       .from("accounts")
       .update({ bed })
       .eq("resident_id", residentId)
-      .eq("period", period)
+      .eq("term_id", termId)
       .select("id");
     if (error) {
       handleSupabaseError(error);

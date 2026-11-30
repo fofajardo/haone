@@ -127,7 +127,7 @@ export const laundryService = {
         .from("accounts")
         .select("type")
         .eq("resident_id", residentUuid)
-        .eq("period", activeTerm)
+        .eq("term_id", activeTerm)
         .maybeSingle();
       const accountType = (account?.type || "").trim().toUpperCase();
 

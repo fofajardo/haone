@@ -21,13 +21,13 @@
 
   const columns: ColumnDef<Account>[] = [
     {
-      accessorKey: "period",
-      header: ({ column }) => renderComponent(DataTableColumnHeader, { column, title: "Period" }),
+      accessorKey: "termId",
+      header: ({ column }) => renderComponent(DataTableColumnHeader, { column, title: "Term" }),
       cell: ({ row }) => {
-        const periodSnippet = createRawSnippet<[{ period: string }]>((p) => ({
-          render: () => `<span class="font-medium">${termsState.getLabel(p().period)}</span>`
+        const termSnippet = createRawSnippet<[{ termId: number }]>((p) => ({
+          render: () => `<span class="font-medium">${termsState.getLabel(p().termId)}</span>`
         }));
-        return renderSnippet(periodSnippet, { period: row.original.period });
+        return renderSnippet(termSnippet, { termId: row.original.termId });
       }
     },
     {
@@ -71,7 +71,7 @@
         {columns}
         {onRowClick}
         rowId="ledgerId"
-        sorting={[{ id: "period", desc: true }]}
+        sorting={[{ id: "termId", desc: true }]}
       />
     {:else}
       <div class="flex flex-col items-center justify-center py-16 opacity-30">

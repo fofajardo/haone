@@ -81,7 +81,9 @@
   let residentsToClear = $state<ResidentRecord[]>([]);
   let isChangingType = $state(false);
 
-  const currentAccount = $derived(accounts.find((a) => a.period === settings.currentTerm) || null);
+  const currentAccount = $derived(
+    accounts.find((a) => a.termId === settings.currentTermId) || null
+  );
 
   const qualifications = $derived(
     user
@@ -125,7 +127,7 @@
       const journalList = Array.isArray(entries) ? entries : entries.items;
       history = journalList
         .filter((r) => r.accountId === userId)
-        .filter((r) => !settings.currentTerm || r.period === settings.currentTerm)
+        .filter((r) => !settings.currentTermId || r.termId === settings.currentTermId)
         .map((journal) => ({
           ...journal,
           dateWeight: parseDateWeight(journal.date)
@@ -170,7 +172,7 @@
     }
     isChangingType = true;
     try {
-      await changeAccountTypeController(currentAccount.residentId, currentAccount.period, newType);
+      await changeAccountTypeController(currentAccount.residentId, currentAccount.termId, newType);
       globalDialog.show("Account Type Updated", `Account type changed to ${newType}.`);
       await loadUserProfile(true);
     } catch (e: any) {
@@ -212,7 +214,7 @@
   }
 
   $effect(() => {
-    settings.currentTerm;
+    settings.currentTermId;
     loadUserProfile();
   });
 </script>
@@ -577,7 +579,7 @@
 
       <!-- (2) Occupancy Tab -->
       <Tabs.Content value="occupancy" class="space-y-4">
-        <OccupancyHistoryCard {accounts} onRowClick={(r) => (settings.currentTerm = r.period)} />
+        <OccupancyHistoryCard {accounts} onRowClick={(r) => (settings.currentTermId = r.termId)} />
       </Tabs.Content>
 
       <!-- (3) Officership Tab -->
@@ -599,7 +601,7 @@
     bed={currentAccount.bed}
     userId={currentAccount.residentId}
     isOccupied={true}
-    activeTerm={settings.currentTerm}
+    activeTerm={settings.currentTermId}
     userOptions={[]}
     availableBedOptions={[]}
     onSuccess={async () => {

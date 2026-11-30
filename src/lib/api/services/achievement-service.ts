@@ -76,7 +76,7 @@ export const achievementService = {
       description: row.description || "",
       icon: row.icon || "",
       extraUrl: row.extra_url || "",
-      term: row.term || "",
+      termId: row.term_id ?? null,
       points: row.points || 0
     }));
 
@@ -145,7 +145,7 @@ export const achievementService = {
       accountId: row.account_id,
       date: row.date,
       achievementId: row.achievement_id,
-      term: row.term
+      termId: row.term_id ?? null
     }));
 
     if (isPaginated) {
@@ -172,7 +172,7 @@ export const achievementService = {
       description: data.description,
       icon: data.icon,
       extra_url: data.extraUrl,
-      term: data.term,
+      term_id: data.termId ?? null,
       points: data.points ?? 0
     });
     if (error) {
@@ -200,8 +200,8 @@ export const achievementService = {
     if (data.extraUrl !== undefined) {
       payload.extra_url = data.extraUrl;
     }
-    if (data.term !== undefined) {
-      payload.term = data.term;
+    if (data.termId !== undefined) {
+      payload.term_id = data.termId ?? null;
     }
     if (data.points !== undefined) {
       payload.points = data.points;
@@ -239,7 +239,7 @@ export const achievementService = {
       account_id: data.accountId,
       date: data.date,
       achievement_id: data.achievementId,
-      term: data.term
+      term_id: data.termId ?? null
     });
     if (error) {
       handleSupabaseError(error);
@@ -271,7 +271,7 @@ export const achievementService = {
       account_id: r.accountId,
       date: r.date,
       achievement_id: r.achievementId,
-      term: r.term
+      term_id: r.termId ?? null
     }));
 
     const { error } = await supabase.from("achievement_records").insert(toInsert);

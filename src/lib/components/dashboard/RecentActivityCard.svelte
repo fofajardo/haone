@@ -34,10 +34,10 @@
   } = $props();
 
   const transactions = $derived(status?.transactions || []);
-  const period = $derived(status?.activeTerm ? String(status.activeTerm.termId) : "");
+  const activeTermId = $derived(status?.activeTerm ? String(status.activeTerm.termId) : "");
 
   const filteredTransactions = $derived(
-    transactions.filter((t: any) => t.period === period).slice(0, 5)
+    transactions.filter((t: any) => t.termId === activeTermId).slice(0, 5)
   );
 
   let reservations = $state<LaundryRecord[]>([]);

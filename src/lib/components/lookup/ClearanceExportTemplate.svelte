@@ -6,7 +6,7 @@
     clearanceData: {
       name: string;
       stno: string;
-      period: string;
+      termId: number | null;
       dateIssued: string;
       refNo: string;
       branding: string;
@@ -55,7 +55,7 @@
         This is to certify that <strong>{clearanceData.name.toUpperCase()},</strong> a resident of
         the {activeBranding.hallName}, {activeBranding.campus}, has been cleared of any liability
         regarding association and water fees for the
-        <strong>{termsState.getLabel(clearanceData.period)}.</strong>
+        <strong>{termsState.getLabel(clearanceData.termId)}.</strong>
       </p>
 
       <p>

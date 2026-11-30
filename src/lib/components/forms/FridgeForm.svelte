@@ -86,7 +86,7 @@
     try {
       await checkFeatureEnabled();
       if (isAdmin) {
-        accounts = await fetchResidents(false, settings.currentTerm);
+        accounts = await fetchResidents(false, settings.currentTermId);
       }
 
       if (itemId) {
@@ -218,7 +218,7 @@
                   label="Owner"
                   placeholder="Search resident email or name…"
                   {accounts}
-                  filter={(a) => !settings.currentTerm || a.period === settings.currentTerm}
+                  filter={(a) => !settings.currentTermId || a.termId === settings.currentTermId}
                   bind:value={residentSearch}
                   onSelect={selectAccount}
                   disabled={isSubmitting}

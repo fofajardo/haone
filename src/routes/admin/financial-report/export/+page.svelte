@@ -28,12 +28,12 @@
   let allAccounts = $state<ResidentRecord[]>([]);
   let journal = $derived(
     allJournal.filter((j) => {
-      return j.period === settings.currentTerm.trim() && j.type !== "EOS";
+      return j.termId === settings.currentTermId && j.type !== "EOS";
     })
   );
   let accounts = $derived(
     allAccounts.filter((r) => {
-      return r.period === settings.currentTerm.trim();
+      return r.termId === settings.currentTermId;
     })
   );
   let allAccountsForAutocomplete = $state<ResidentRecord[]>([]);
@@ -89,7 +89,7 @@
   });
 
   $effect(() => {
-    settings.currentTerm;
+    settings.currentTermId;
     loadData();
   });
 
@@ -112,7 +112,7 @@
         accounts,
         semester: settings.currentTermRecord
           ? formatTermLabel(settings.currentTermRecord)
-          : settings.currentTerm,
+          : String(settings.currentTermId ?? ""),
         brandingKey: brandingState.selectedKey,
         issuedBy: issuedBy ? `${issuedBy} <${issuedByEmail}>` : "—",
         assessedBy: assessedBy ? `${assessedBy} <${assessedByEmail}>` : "—",
@@ -165,7 +165,7 @@
               <Input
                 value={settings.currentTermRecord
                   ? formatTermLabel(settings.currentTermRecord)
-                  : settings.currentTerm}
+                  : settings.currentTermId}
                 readonly
               />
             </div>
@@ -204,7 +204,7 @@
               accounts={allAccountsForAutocomplete}
               bind:value={issuedBy}
               filter={(a) => {
-                return a.period === settings.currentTerm;
+                return a.termId === settings.currentTermId;
               }}
               onSelect={(a) => {
                 issuedBy = a.name;
@@ -220,7 +220,7 @@
               accounts={allAccountsForAutocomplete}
               bind:value={assessedBy}
               filter={(a) => {
-                return a.period === settings.currentTerm;
+                return a.termId === settings.currentTermId;
               }}
               onSelect={(a) => {
                 assessedBy = a.name;
@@ -236,7 +236,7 @@
               accounts={allAccountsForAutocomplete}
               bind:value={certifiedBy}
               filter={(a) => {
-                return a.period === settings.currentTerm;
+                return a.termId === settings.currentTermId;
               }}
               onSelect={(a) => {
                 certifiedBy = a.name;

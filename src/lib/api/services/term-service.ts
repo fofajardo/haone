@@ -80,12 +80,12 @@ export const termService = {
     return data ? mapRow(data) : null;
   },
 
-  async resolveTerm(term?: string): Promise<string> {
-    if (term) {
-      return term;
+  async resolveTerm(termId?: number | null): Promise<number | null> {
+    if (termId != null) {
+      return termId;
     }
     const active = await this.getActiveTerm();
-    return active ? String(active.termId) : "";
+    return active ? active.termId : null;
   },
 
   async upsertTerm(record: TermRecord): Promise<TermRecord> {

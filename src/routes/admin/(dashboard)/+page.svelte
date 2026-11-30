@@ -169,7 +169,7 @@
       // Stats from Accounts
       const accounts = allResidents.filter((r) => {
         return (
-          r.period === settings.currentTerm &&
+          r.termId === settings.currentTermId &&
           r.email &&
           r.email !== "_vacant" &&
           !(r.bed || "").includes("(")
@@ -184,7 +184,7 @@
 
       // Stats from Journal
       const journalData = journals;
-      const pending = journalData.filter((r) => isPendingReceipt(r, settings.currentTerm));
+      const pending = journalData.filter((r) => isPendingReceipt(r, settings.currentTermId));
 
       stats.pendingSettlements = pending.length;
 
@@ -203,7 +203,7 @@
   });
 
   $effect(() => {
-    settings.currentTerm;
+    settings.currentTermId;
     loadData();
   });
 </script>
@@ -220,7 +220,7 @@
       >
         {settings.currentTermRecord
           ? formatTermLabel(settings.currentTermRecord)
-          : settings.currentTerm || "Active Term"}
+          : settings.currentTermId || "Active Term"}
       </span>.
     </div>
   </div>

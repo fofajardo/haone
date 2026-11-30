@@ -59,7 +59,7 @@ export const actions: Actions = {
       const correctStNo = (user.student_no || "").toString().trim();
       if (stno === correctStNo) {
         const issuerId = row.issuer_id;
-        const period = row.period || "";
+        const termId: number | null = row.term_id ?? null;
 
         let signatory = "HOUSE COUNCIL OFFICER";
         let signatoryTitle = "Officer";
@@ -79,7 +79,7 @@ export const actions: Actions = {
               .from("officers")
               .select("*")
               .eq("resident_id", issuerUser.id)
-              .eq("term", period)
+              .eq("term_id", termId)
               .eq("status", OfficerStatus.ACTIVE)
               .limit(1)
               .maybeSingle();
@@ -93,7 +93,7 @@ export const actions: Actions = {
         const clearanceData = {
           name: user.display_name_fl || user.display_name,
           stno: correctStNo,
-          period: period,
+          termId,
           dateIssued: row.ce_issued || "",
           refNo: row.ce_ref_no || "",
           branding: "default",

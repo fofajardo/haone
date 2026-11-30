@@ -191,7 +191,7 @@
           const key = `${r.room_number.toUpperCase()}-${bed.toUpperCase()}`;
           slotMap.set(key, {
             email: "",
-            period: settings.currentTerm,
+            termId: settings.currentTermId ?? 0,
             room: r.room_number.toUpperCase(),
             bed: bed.toUpperCase(),
             name: "",
@@ -271,9 +271,9 @@
     }
 
     if (selectedCategories.includes("officers")) {
-      const currentTerm = settings.currentTerm.trim();
+      const currentTerm = settings.currentTermId;
       const activeOfficers = officers.filter(
-        (o) => o.status === OfficerStatus.ACTIVE && o.term === currentTerm
+        (o) => o.status === OfficerStatus.ACTIVE && o.termId === currentTerm
       );
 
       const officerEntries = activeOfficers
@@ -286,7 +286,7 @@
           const nameToUse = getNameToUse(o.residentId, o.name);
           return {
             email: o.email,
-            period: o.term,
+            termId: o.termId ?? 0,
             room: res?.room || "N/A",
             bed: res?.bed || "N/A",
             name: nameToUse,
@@ -336,13 +336,13 @@
       ]);
 
       allAccounts = mapped;
-      residents = mapped.filter((r) => r.period === settings.currentTerm);
+      residents = mapped.filter((r) => r.termId === settings.currentTermId);
       officers = officerList;
       rawUsers = usersList;
 
       // Auto-Period
       const entries = await fetchJournalEntries(
-        { term: settings.currentTerm },
+        { term: settings.currentTermId },
         undefined,
         bypassCache
       );
@@ -377,7 +377,7 @@
   });
 
   $effect(() => {
-    settings.currentTerm;
+    settings.currentTermId;
     loadData();
   });
 
@@ -412,7 +412,7 @@
     const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
     const link = document.createElement("a");
     link.href = URL.createObjectURL(blob);
-    link.download = `report_${selectedCategories.join("_")}_${settings.currentTerm}.csv`;
+    link.download = `report_${selectedCategories.join("_")}_${settings.currentTermId}.csv`;
     link.click();
   }
 
@@ -438,7 +438,7 @@
           categoryLabel: combinedCategoryLabel,
           semester: settings.currentTermRecord
             ? formatTermLabel(settings.currentTermRecord)
-            : settings.currentTerm,
+            : String(settings.currentTermId ?? ""),
           brandingKey: brandingState.selectedKey,
           isPublic: isPublic,
           isOfficerReport,
@@ -599,7 +599,7 @@
               <Input
                 value={settings.currentTermRecord
                   ? formatTermLabel(settings.currentTermRecord)
-                  : settings.currentTerm}
+                  : settings.currentTermId}
                 readonly
               />
             </div>
@@ -700,7 +700,7 @@
               label="Issued By"
               accounts={allAccounts}
               bind:value={issuedBy}
-              filter={(a) => a.period === settings.currentTerm}
+              filter={(a) => a.termId === settings.currentTermId}
               onSelect={(a) => {
                 issuedBy = a.name;
                 issuedByEmail = a.email;
@@ -714,7 +714,7 @@
               label="Assessed By"
               accounts={allAccounts}
               bind:value={assessedBy}
-              filter={(a) => a.period === settings.currentTerm}
+              filter={(a) => a.termId === settings.currentTermId}
               onSelect={(a) => {
                 assessedBy = a.name;
                 assessedByEmail = a.email;
@@ -728,7 +728,7 @@
               label="Certified By"
               accounts={allAccounts}
               bind:value={certifiedBy}
-              filter={(a) => a.period === settings.currentTerm}
+              filter={(a) => a.termId === settings.currentTermId}
               onSelect={(a) => {
                 certifiedBy = a.name;
                 certifiedByEmail = a.email;

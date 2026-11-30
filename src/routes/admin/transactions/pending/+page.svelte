@@ -70,7 +70,7 @@
           ...journal,
           dateWeight: parseDateWeight(journal.date)
         }))
-        .filter((r) => isPendingReceipt(r, settings.currentTerm));
+        .filter((r) => isPendingReceipt(r, settings.currentTermId));
     } catch (e: any) {
       error = e.message;
     } finally {
@@ -83,7 +83,7 @@
   });
 
   $effect(() => {
-    settings.currentTerm;
+    settings.currentTermId;
     loadData();
   });
 
@@ -108,7 +108,7 @@
         paymentDate: record.date,
         processor: record.mop,
         paymentReferences: record.paymentReferences ?? null,
-        period: record.period,
+        termId: record.termId,
         seriesNumber: prRefNo,
         receivedFrom: record.name || "N/A",
         receivedBy: record.creatorName || "N/A",

@@ -26,7 +26,7 @@
   let error = $state<string | null>(null);
 
   $effect(() => {
-    settings.currentTerm;
+    settings.currentTermId;
     loadData();
   });
 
@@ -38,10 +38,12 @@
         fetchResidents(bypassCache),
         fetchUsers(bypassCache)
       ]);
-      if (!settings.currentTerm) {
+      if (!settings.currentTermId) {
         throw new Error("Active academic term (TERM_CURR) not found in constants.");
       }
-      residents = resData.filter((r) => r.period === settings.currentTerm && r.room === roomNumber);
+      residents = resData.filter(
+        (r) => r.termId === settings.currentTermId && r.room === roomNumber
+      );
       users = userData;
     } catch (e: any) {
       error = e.message;
@@ -238,7 +240,7 @@
   bind:bed={assignmentDialog.bed}
   bind:userId={assignmentDialog.userId}
   isOccupied={assignmentDialog.isOccupied}
-  activeTerm={settings.currentTerm}
+  activeTerm={settings.currentTermId}
   {userOptions}
   {availableBedOptions}
   onSuccess={() => loadData(true)}

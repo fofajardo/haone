@@ -54,7 +54,7 @@
       allResidents.forEach((res) => {
         if (
           res.residentId &&
-          res.period === settings.activeTerm &&
+          res.termId === settings.activeTermId &&
           canAccessLaundry(res.type || "")
         ) {
           newActiveResIds.add(res.residentId);

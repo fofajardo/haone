@@ -64,7 +64,7 @@
     icon: "🏆",
     extraUrl: "",
     points: 10,
-    term: settings.currentTerm,
+    term: settings.currentTermId != null ? String(settings.currentTermId) : "",
     creatorId: "",
     isIndefinite: false
   });
@@ -80,9 +80,9 @@
       icon: achievement.icon,
       extraUrl: achievement.extraUrl,
       points: achievement.points || 0,
-      term: achievement.term || "",
+      term: achievement.termId != null ? String(achievement.termId) : "",
       creatorId: achievement.creatorId,
-      isIndefinite: !achievement.term
+      isIndefinite: !achievement.termId
     };
     isEditorOpen = true;
   }
@@ -97,7 +97,7 @@
         icon: editData.icon,
         extraUrl: editData.extraUrl,
         points: Number(editData.points) || 0,
-        term: editData.isIndefinite ? "" : editData.term
+        termId: editData.isIndefinite || !editData.term ? null : Number(editData.term)
       });
       toast.success("Achievement updated");
       isEditorOpen = false;
@@ -128,9 +128,9 @@
         throw new Error("Achievement not found");
       }
 
-      const eligibleCount = foundA.term
+      const eligibleCount = foundA.termId
         ? allR.filter((r) => {
-            return r.period === foundA.term;
+            return r.termId === foundA.termId;
           }).length
         : allU.length;
 

@@ -65,7 +65,7 @@
     error = null;
     selectedIndices = new Set();
     try {
-      residents = await fetchResidents(bypassCache, settings.currentTerm);
+      residents = await fetchResidents(bypassCache, settings.currentTermId);
     } catch (e: any) {
       error = e.message;
     } finally {
@@ -78,7 +78,7 @@
   });
 
   $effect(() => {
-    settings.currentTerm;
+    settings.currentTermId;
     loadData();
   });
 
@@ -275,7 +275,7 @@
           columns={tableColumns}
           pagination={tableSync.pagination}
           onPaginationChange={(p) => (tableSync.pagination = p)}
-          onRowClick={(r) => goto(`/admin/users/${r.residentId}?term=${r.period}`)}
+          onRowClick={(r) => goto(`/admin/users/${r.residentId}?term=${r.termId}`)}
           onSelectionChange={(ids) => (selectedIndices = ids)}
           rowId="id"
           enableSelection

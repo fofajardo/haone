@@ -34,7 +34,7 @@
     </header>
 
     <div class="mb-8 w-full">
-      {#each [["Issuer", activeBranding.issuerName], ["Date Issued", formatDate(receiptData.dateIssued)], ["Payment Date", formatDate(receiptData.paymentDate)], ["Fund Account", fundAccountsState.getLabel(receiptData.processor)], ...(refInfo.entries.length > 0 ? refInfo.entries.map( (e) => [e.label, e.value] ) : [["Reference Number", "N/A"]]), ["Period", termsState.getLabel(receiptData.period)], ["Series Number", receiptData.seriesNumber], ["Received From", receiptData.receivedFrom.toUpperCase()], ["Received By", receiptData.receivedBy.toUpperCase()], ["Notes", receiptData.notes || ""]] as [label, val]}
+      {#each [["Issuer", activeBranding.issuerName], ["Date Issued", formatDate(receiptData.dateIssued)], ["Payment Date", formatDate(receiptData.paymentDate)], ["Fund Account", fundAccountsState.getLabel(receiptData.processor)], ...(refInfo.entries.length > 0 ? refInfo.entries.map( (e) => [e.label, e.value] ) : [["Reference Number", "N/A"]]), ["Term", termsState.getLabel(receiptData.termId)], ["Series Number", receiptData.seriesNumber], ["Received From", receiptData.receivedFrom.toUpperCase()], ["Received By", receiptData.receivedBy.toUpperCase()], ["Notes", receiptData.notes || ""]] as [label, val]}
         <div class="grid grid-cols-[200px_1fr] items-center">
           <div class="font-bold">
             {label}

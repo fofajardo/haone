@@ -103,7 +103,7 @@ export async function fetchCurrSheet(bypassCache = false): Promise<CurrRecord[]>
   return roomsService.fetchCurrRecords(bypassCache);
 }
 
-export async function getSyncPreview(currentTerm: string): Promise<SyncPreviewAction[]> {
+export async function getSyncPreview(currentTermId: number): Promise<SyncPreviewAction[]> {
   const [currRecords, users, accounts] = await Promise.all([
     fetchCurrSheet(true),
     fetchUsers(true),
@@ -123,7 +123,7 @@ export async function getSyncPreview(currentTerm: string): Promise<SyncPreviewAc
   const currentOccupancyMap = new Map<string, string>();
 
   accounts.forEach((acc) => {
-    if (acc.period === currentTerm) {
+    if (acc.termId === currentTermId) {
       existingAccountMap.set(acc.residentId, acc);
 
       if (acc.room && acc.bed) {
@@ -142,7 +142,7 @@ export async function getSyncPreview(currentTerm: string): Promise<SyncPreviewAc
 
   for (const curr of currRecords) {
     if (curr.isEvaluated) continue;
-    if (curr.term !== currentTerm) continue;
+    if (curr.termId !== currentTermId) continue;
     if (!curr.studentNo && !curr.email) continue;
 
     let user = userMapByStNo.get(curr.studentNo) || userMapByEmail.get(curr.email);
@@ -171,7 +171,7 @@ export async function getSyncPreview(currentTerm: string): Promise<SyncPreviewAc
         const loc = `${curr.room}-${curr.bed}`;
         const occupant = currentOccupancyMap.get(loc);
         if (occupant && occupant !== residentName) {
-          warning = `Bed ${loc} is currently occupied by ${occupant} in ${currentTerm}.`;
+          warning = `Bed ${loc} is currently occupied by ${occupant} in ${currentTermId}.`;
         } else if (plannedOccupancyMap.has(loc)) {
           warning = `Bed ${loc} is already assigned to ${plannedOccupancyMap.get(loc)} in this sync.`;
         } else {
@@ -230,7 +230,7 @@ export async function getSyncPreview(currentTerm: string): Promise<SyncPreviewAc
             warning,
             payload: {
               residentId: userId,
-              period: currentTerm,
+              termId: currentTermId,
               room: curr.room,
               bed: curr.bed,
               checkInDate: curr.checkInDate,
@@ -361,7 +361,7 @@ export async function getSyncPreview(currentTerm: string): Promise<SyncPreviewAc
               warning,
               payload: {
                 residentId: user.id,
-                period: currentTerm,
+                termId: currentTermId,
                 room: curr.room,
                 bed: curr.bed,
                 checkInDate: curr.checkInDate,
@@ -377,7 +377,7 @@ export async function getSyncPreview(currentTerm: string): Promise<SyncPreviewAc
   return actions;
 }
 
-export async function applySync(actions: SyncPreviewAction[], term: string) {
+export async function applySync(actions: SyncPreviewAction[], term: number | null) {
   const userCreations = actions.filter((a) => a.type === "CREATE_USER");
   const userUpdates = actions.filter((a) => a.type === "UPDATE_USER");
   const accountUpdates = actions.filter((a) => a.type === "UPDATE_ACCOUNT");
@@ -411,7 +411,7 @@ export async function applySync(actions: SyncPreviewAction[], term: string) {
     const rows: AccountRow[] = accountCreations.map((a) => ({
       id: crypto.randomUUID(),
       residentId: a.payload.residentId,
-      period: a.payload.period,
+      termId: a.payload.termId,
       room: a.payload.room,
       bed: a.payload.bed,
       ceRefNo: "",
@@ -450,24 +450,29 @@ export async function applySync(actions: SyncPreviewAction[], term: string) {
 
 export async function declineRegistration(
   email: string,
-  term: string,
+  term: number | null,
   reason: string,
   rowId?: string | number
 ) {
   await roomsService.declineCurrRecord(email, term, reason, rowId);
 }
 
-export async function manualAssignBed(residentId: string, room: string, bed: string, term: string) {
+export async function manualAssignBed(
+  residentId: string,
+  room: string,
+  bed: string,
+  termId: number
+) {
   const accounts = await roomsService.fetchAccounts();
-  const existing = accounts.find((a) => a.residentId === residentId && a.period === term);
+  const existing = accounts.find((a) => a.residentId === residentId && a.termId === termId);
 
   if (existing) {
-    await roomsService.updateAccountRoomBed(residentId, term, room, bed);
+    await roomsService.updateAccountRoomBed(residentId, termId, room, bed);
   } else {
     await roomsService.addAccount({
       id: crypto.randomUUID(),
       residentId,
-      period: term,
+      termId: termId,
       room,
       bed,
       ceRefNo: "",
@@ -483,19 +488,19 @@ export async function manualAssignBed(residentId: string, room: string, bed: str
 
 export async function manualDelistResident(
   residentId: string,
-  term: string,
+  termId: number,
   reason: "remove" | "early_checkout" | "transferred" | "deceased" | "loa",
   waiveBalance = false
 ) {
   const accounts = await roomsService.fetchAccounts();
-  const account = accounts.find((a) => a.residentId === residentId && a.period === term);
+  const account = accounts.find((a) => a.residentId === residentId && a.termId === termId);
 
   if (!account) {
     throw new Error("Active account entry for resident not found in this term.");
   }
 
   if (reason === "remove") {
-    await roomsService.deleteAccountRow(residentId, term);
+    await roomsService.deleteAccountRow(residentId, termId);
   } else {
     const currentBed = (account.bed || "").trim();
 
@@ -512,7 +517,7 @@ export async function manualDelistResident(
     }
 
     const updatedBed = `${currentBed} (${reasonText})`;
-    await roomsService.updateAccountBed(residentId, term, updatedBed);
+    await roomsService.updateAccountBed(residentId, termId, updatedBed);
 
     if (
       (reason === "early_checkout" ||
@@ -523,7 +528,7 @@ export async function manualDelistResident(
     ) {
       const residents = await fetchResidents(true);
       const resRecord = residents.find((r) => {
-        return r.residentId === residentId && r.period === term;
+        return r.residentId === residentId && r.termId === termId;
       });
       if (resRecord && resRecord.bal > 0) {
         const pmtWaived = TRANSACTION_TYPE_CONFIG[TransactionType.WAIVED].val;
@@ -577,7 +582,7 @@ export async function manualDelistResident(
             items: waiveItems,
             amount: waiveItems.reduce((sum, item) => sum + item.value, 0),
             mop: "",
-            period: term,
+            termId: termId,
             type: pmtWaived,
             notes: noteLabel,
             notesPrivate: "",

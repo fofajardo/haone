@@ -39,10 +39,9 @@
     isSaving = true;
     try {
       await termService.setActiveTerm(term.termId);
-      const id = String(term.termId);
-      settings.currentTerm = id;
+      settings.currentTermId = term.termId;
       settings.currentTermRecord = term;
-      settings.activeTerm = id;
+      settings.activeTermId = term.termId;
       settings.activeTermRecord = term;
       await loadTerms();
     } finally {

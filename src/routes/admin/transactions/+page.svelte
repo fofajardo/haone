@@ -59,7 +59,7 @@
           ...res,
           dateWeight: parseDateWeight(res.date)
         }))
-        .filter((r) => !settings.currentTerm || r.period === settings.currentTerm)
+        .filter((r) => !settings.currentTermId || r.termId === settings.currentTermId)
         .sort(
           (a, b) =>
             (b.dateWeight ?? 0) - (a.dateWeight ?? 0) || (b.ledgerIndex ?? 0) - (a.ledgerIndex ?? 0)
@@ -126,7 +126,7 @@
   });
 
   $effect(() => {
-    settings.currentTerm;
+    settings.currentTermId;
     loadData();
   });
 

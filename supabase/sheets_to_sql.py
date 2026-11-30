@@ -918,7 +918,7 @@ class MigrationBuilder:
                 "-- ── officers ───────────────────────────────────────────────"
             )
             self.sql_lines.append(
-                "INSERT INTO officers (id, resident_id, position, name, nickname, fb_link, term, committee, birthday, status)\n"
+                "INSERT INTO officers (id, resident_id, position, name, nickname, fb_link, term_id, committee, birthday, status)\n"
                 "VALUES\n  " + ",\n  ".join(inserts) + "\n"
                 "ON CONFLICT (id) DO NOTHING;\n"
             )
@@ -995,9 +995,9 @@ class MigrationBuilder:
                 "-- ── accounts ───────────────────────────────────────────────"
             )
             self.sql_lines.append(
-                "INSERT INTO accounts (id, resident_id, period, room, bed, ce_ref_no, ce_issued, ce_link, account_notes, issuer_id, check_in_date, type)\n"
+                "INSERT INTO accounts (id, resident_id, term_id, room, bed, ce_ref_no, ce_issued, ce_link, account_notes, issuer_id, check_in_date, type)\n"
                 "VALUES\n  " + ",\n  ".join(inserts) + "\n"
-                "ON CONFLICT (resident_id, period) DO UPDATE SET\n"
+                "ON CONFLICT (resident_id, term_id) DO UPDATE SET\n"
                 "  room = EXCLUDED.room,\n"
                 "  bed = EXCLUDED.bed,\n"
                 "  ce_ref_no = EXCLUDED.ce_ref_no,\n"
@@ -1151,7 +1151,7 @@ class MigrationBuilder:
                 "-- ── achievements ───────────────────────────────────────────"
             )
             self.sql_lines.append(
-                "INSERT INTO achievements (id, creator_id, name, description, icon, extra_url, term, points)\n"
+                "INSERT INTO achievements (id, creator_id, name, description, icon, extra_url, term_id, points)\n"
                 "VALUES\n  " + ",\n  ".join(inserts) + "\n"
                 "ON CONFLICT (id) DO NOTHING;\n"
             )
@@ -1197,7 +1197,7 @@ class MigrationBuilder:
                 "-- ── achievement_records ────────────────────────────────────"
             )
             self.sql_lines.append(
-                "INSERT INTO achievement_records (id, recorder_id, account_id, date, achievement_id, term)\n"
+                "INSERT INTO achievement_records (id, recorder_id, account_id, date, achievement_id, term_id)\n"
                 "VALUES\n  " + ",\n  ".join(inserts) + "\n"
                 "ON CONFLICT (id) DO NOTHING;\n"
             )
@@ -1312,7 +1312,7 @@ class MigrationBuilder:
                 "-- ── journal_groups ─────────────────────────────────────────"
             )
             self.sql_lines.append(
-                "INSERT INTO journal_groups (id, date, creator_id, resident_id, fund_account_id, period, type, notes, notes_private, payment_references, was_audited)\n"
+                "INSERT INTO journal_groups (id, date, creator_id, resident_id, fund_account_id, term_id, type, notes, notes_private, payment_references, was_audited)\n"
                 "VALUES\n  " + ",\n  ".join(group_inserts) + "\n"
                 "ON CONFLICT (id) DO NOTHING;\n"
             )
@@ -1538,9 +1538,9 @@ class MigrationBuilder:
                 "-- ── static_ip ──────────────────────────────────────────────"
             )
             self.sql_lines.append(
-                "INSERT INTO static_ip (id, recorder_id, resident_id, period, type, ip, notes)\n"
+                "INSERT INTO static_ip (id, recorder_id, resident_id, term_id, type, ip, notes)\n"
                 "VALUES\n  " + ",\n  ".join(inserts) + "\n"
-                "ON CONFLICT (ip, period) DO NOTHING;\n"
+                "ON CONFLICT (ip, term_id) DO NOTHING;\n"
             )
 
     def process_registrations(self) -> None:
@@ -1606,7 +1606,7 @@ class MigrationBuilder:
             )
             self.sql_lines.append(
                 "INSERT INTO registrations (id, timestamp, email, room, bed, program, student_no, check_in_date, "
-                "last_name, first_name, college, evaluated, term, account_type, suffix, override_name, decline_reason)\n"
+                "last_name, first_name, college, evaluated, term_id, account_type, suffix, override_name, decline_reason)\n"
                 "VALUES\n  " + ",\n  ".join(inserts) + "\n"
                 "ON CONFLICT (id) DO NOTHING;\n"
             )

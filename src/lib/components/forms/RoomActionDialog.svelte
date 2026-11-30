@@ -24,7 +24,7 @@
     bed: string;
     userId: string;
     isOccupied: boolean;
-    activeTerm: string;
+    activeTerm: number | null;
     userOptions: { value: string; label: string }[];
     availableBedOptions: { value: string; label: string }[];
     onSuccess: () => Promise<void>;
@@ -56,6 +56,9 @@
     if (!userId || !bed) return;
     isLoading = true;
     try {
+      if (!activeTerm) {
+        return;
+      }
       if (delist) {
         await manualDelistResident(userId, activeTerm, delistReason as any, waiveBalance);
         toast.success("Resident delisted.");

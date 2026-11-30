@@ -27,7 +27,7 @@ export type Transaction = Pick<
   | "date"
   | "type"
   | "amount"
-  | "period"
+  | "termId"
   | "mop"
   | "notes"
   | "creator"

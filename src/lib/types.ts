@@ -74,7 +74,7 @@ export interface ReceiptData {
   paymentDate: string;
   processor: string;
   paymentReferences: PaymentReferences | null;
-  period: string;
+  termId: number | null;
   seriesNumber: string;
   receivedFrom: string;
   receivedBy: string;
@@ -88,7 +88,7 @@ export interface ReceiptData {
 export interface ClearanceData {
   name: string;
   stno: string;
-  period: string;
+  termId: number | null;
   dateIssued: string;
   refNo: string;
   branding: string;
@@ -139,7 +139,7 @@ export interface EmailTemplate<T> {
 
 export interface ResidentRecord {
   email: string;
-  period: string;
+  termId: number;
   room: string;
   bed: string;
   name: string;
@@ -195,7 +195,7 @@ export interface JournalRecord {
   creatorId?: string;
   accountId?: string;
   mop: string;
-  period: string;
+  termId: number | null;
   type: string;
   notes: string;
   notesPrivate: string;
@@ -295,7 +295,7 @@ export interface OfficerRecord {
   nickname: string;
   email: string;
   fbLink: string;
-  term: string;
+  termId: number | null;
   committee: string;
   birthday: string;
   status: OfficerStatus | string;
@@ -308,7 +308,7 @@ export interface AchievementRecord {
   description: string;
   icon: string;
   extraUrl: string;
-  term?: string;
+  termId?: number | null;
   points: number;
   totalEligibleCount?: number;
 }
@@ -319,7 +319,7 @@ export interface AchievementLogRecord {
   accountId: string;
   date: string;
   achievementId: string;
-  term?: string;
+  termId?: number | null;
   displayName?: string;
   isPublic?: boolean;
 }
@@ -624,10 +624,10 @@ export function getJournalActiveItems(
 }
 
 export function isPendingReceipt(
-  record: Pick<JournalRecord, "period" | "accountId" | "receipt" | "type">,
-  term: string
+  record: Pick<JournalRecord, "termId" | "accountId" | "receipt" | "type">,
+  termId: number | null
 ): boolean {
-  if (record.period !== term || !record.accountId) {
+  if (record.termId !== termId || !record.accountId) {
     return false;
   }
   if (record.receipt?.dateIssued) {

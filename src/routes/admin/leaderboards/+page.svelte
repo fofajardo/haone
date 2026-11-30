@@ -69,7 +69,7 @@
   });
 
   $effect(() => {
-    settings.currentTerm;
+    settings.currentTermId;
     loadData();
   });
 </script>
@@ -102,6 +102,6 @@
       </Button>
     </ErrorView>
   {:else}
-    <AchievementLeaderboard {achievements} {logs} term={settings.currentTerm} {isGlobal} />
+    <AchievementLeaderboard {achievements} {logs} term={settings.currentTermId} {isGlobal} />
   {/if}
 </div>

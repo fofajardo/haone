@@ -279,7 +279,7 @@
             <div class="flex flex-col items-end gap-1">
               <Label class="text-xs font-bold text-muted-foreground uppercase">Term</Label>
               <p class="text-sm font-bold text-foreground">
-                {termsState.getLabel(transaction.period)}
+                {termsState.getLabel(transaction.termId)}
               </p>
             </div>
           </div>
