@@ -648,7 +648,7 @@ export async function manualDelistResident(
               dateIssued: null,
               receiptUrl: null
             },
-            wasAudited: false
+            auditorId: null
           }
         ]);
       }

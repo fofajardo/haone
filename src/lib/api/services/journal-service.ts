@@ -57,7 +57,7 @@ export function buildJournalInsertPayload(
     notes: data.notes,
     notes_private: data.notesPrivate,
     payment_references: cleanPaymentReferences(data.paymentReferences),
-    was_audited: data.wasAudited ?? false
+    auditor_id: data.auditorId && isUuid(data.auditorId) ? data.auditorId : null
   };
 
   const active = (data.items || []).filter((item) => item.value !== 0);
@@ -182,7 +182,7 @@ export const journalService = {
         creatorName: creatorUser?.display_name || "",
         residentName: accountUser?.display_name || "",
         residentStudentNo: accountUser?.student_no || "",
-        wasAudited: group.was_audited || false,
+        auditorId: group.auditor_id ?? null,
         creatorId: group.creator_id || undefined,
         residentId: group.resident_id || undefined
       });
@@ -294,8 +294,8 @@ export const journalService = {
     if (data.paymentReferences !== undefined) {
       payload.payment_references = cleanPaymentReferences(data.paymentReferences);
     }
-    if (data.wasAudited !== undefined) {
-      payload.was_audited = data.wasAudited;
+    if (data.auditorId !== undefined) {
+      payload.auditor_id = data.auditorId && isUuid(data.auditorId) ? data.auditorId : null;
     }
 
     const { p_receipt, p_clear_receipt } = buildReceiptRpcPayload(data.receipt);
@@ -345,9 +345,13 @@ export const journalService = {
     if (validIds.length === 0) {
       return;
     }
+    const auditorId = auth.userId && isUuid(auth.userId) ? auth.userId : null;
+    if (!auditorId) {
+      throw new Error("Unable to determine signed-in auditor ID.");
+    }
     const { error } = await supabase
       .from("journal_groups")
-      .update({ was_audited: true })
+      .update({ auditor_id: auditorId })
       .in("id", validIds);
     if (error) {
       handleSupabaseError(error);

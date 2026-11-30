@@ -50,6 +50,7 @@
   let creatorId = $state<string | null>(null);
   let residentId = $state<string | null>(null);
   let creatorStNo = $state<string | null>(null);
+  let auditorName = $state<string | null>(null);
   let isLoading = $state(true);
   let isDeleting = $state(false);
   let error = $state<string | null>(null);
@@ -115,6 +116,14 @@
           );
           if (residentMatch) {
             residentId = residentMatch.residentId;
+          }
+          if (match.auditorId === "00000000-0000-0000-0000-000000000000") {
+            auditorName = "Migrated";
+          } else if (match.auditorId) {
+            const auditor = allResidents.find((r) => r.residentId === match.auditorId);
+            auditorName = auditor?.name || null;
+          } else {
+            auditorName = null;
           }
         } catch (e) {
           console.warn("Could not resolve resident info:", e);
@@ -206,7 +215,7 @@
     title="View Transaction"
     isRefreshing={isLoading}
     actions={[
-      ...(transaction && !transaction.wasAudited
+      ...(transaction && !transaction.auditorId
         ? [
             {
               label: "Edit",
@@ -244,7 +253,7 @@
     ] as HeaderAction[]}
   >
     {#snippet titleExtra()}
-      {#if transaction && transaction.wasAudited === true}
+      {#if transaction && transaction.auditorId}
         <Badge>AUDITED</Badge>
       {/if}
     {/snippet}
@@ -286,6 +295,12 @@
                 {termsState.getLabel(transaction.termId)}
               </p>
             </div>
+            {#if transaction.auditorId && auditorName}
+              <div class="flex flex-col items-end gap-1">
+                <Label class="text-xs font-bold text-muted-foreground uppercase">Audited By</Label>
+                <p class="text-sm font-bold text-foreground">{auditorName}</p>
+              </div>
+            {/if}
           </div>
         </div>
       </Card.Header>

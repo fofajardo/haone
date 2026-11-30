@@ -29,7 +29,7 @@
         return;
       }
 
-      if (txn.wasAudited) {
+      if (txn.auditorId) {
         error = "This transaction has been audited and cannot be edited.";
         return;
       }

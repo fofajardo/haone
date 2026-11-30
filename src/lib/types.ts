@@ -204,8 +204,8 @@ export interface JournalRecord {
   notesPrivate: string;
   /** Structured external payment reference numbers (e.g. GCash, bank transfer). */
   paymentReferences: PaymentReferences | null;
-  /** Whether an auditor has verified this transaction. */
-  wasAudited: boolean;
+  /** UUID of the auditor who verified this transaction (`00000000-0000-0000-0000-000000000000` for migrated audits), or `null` if unaudited. */
+  auditorId: string | null;
   /** Line items from `journal` belonging to this group. */
   items: JournalItemRecord[];
   /** Linked acknowledgment receipt, if issued (only applicable when `residentId` is set). */

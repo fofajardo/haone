@@ -1297,7 +1297,11 @@ class MigrationBuilder:
             pr_date_issued = parse_date(r[12]) if len(r) > 12 else None
             pr_ref_no = r[13] if len(r) > 13 and r[13] else None
             # col 14: creator_name, col 15: name, col 16: stno
-            was_audited = parse_bool(r[17], default=False) if len(r) > 17 else False
+            auditor_id = (
+                "00000000-0000-0000-0000-000000000000"
+                if (parse_bool(r[17], default=False) if len(r) > 17 else False)
+                else None
+            )
             receipt_url = r[18] if len(r) > 18 and r[18] else None
 
             raw_id = r[19] if len(r) > 19 and r[19] else None
@@ -1324,7 +1328,7 @@ class MigrationBuilder:
                 f"({sql_uuid(group_id)}, {sql_str(date_val) if date_val else 'CURRENT_DATE'}, "
                 f"{sql_uuid(creator_id)}, {sql_uuid(resident_id)}, {sql_fund_account_subquery(mop_code)}, "
                 f"{sql_str(period)}, {sql_str(entry_type)}, {sql_str(notes)}, {sql_str(notes_priv)}, "
-                f"{mop_ref_no_sql}, {sql_bool(was_audited)})"
+                f"{mop_ref_no_sql}, {sql_uuid(auditor_id)})"
             )
 
             fee_components: list[tuple[str, float]] = []
@@ -1366,7 +1370,7 @@ class MigrationBuilder:
                 "-- ── journal_groups ─────────────────────────────────────────"
             )
             self.sql_lines.append(
-                "INSERT INTO journal_groups (id, date, creator_id, resident_id, fund_account_id, term_id, type, notes, notes_private, payment_references, was_audited)\n"
+                "INSERT INTO journal_groups (id, date, creator_id, resident_id, fund_account_id, term_id, type, notes, notes_private, payment_references, auditor_id)\n"
                 "VALUES\n  " + ",\n  ".join(group_inserts) + "\n"
                 "ON CONFLICT (id) DO NOTHING;\n"
             )

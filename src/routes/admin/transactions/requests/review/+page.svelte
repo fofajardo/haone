@@ -86,7 +86,7 @@
           creatorName: auth.displayNameLastFirst || "",
           residentName: resident?.name || user?.displayName || "",
           residentStudentNo: resident?.stno || user?.studentNo || "",
-          wasAudited: false,
+          auditorId: null,
           id: "",
           items,
           creatorId: auth.userId,
