@@ -22,7 +22,7 @@ class FeeCodesState {
     }
     this.loading = true;
     try {
-      this.list = await feeCodeService.getFeeCodes();
+      this.list = await feeCodeService.getFeeCodes(force);
       this.loaded = true;
     } finally {
       this.loading = false;

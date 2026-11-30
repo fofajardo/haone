@@ -1,4 +1,4 @@
-import { handleSupabaseError, supabase } from "$api/services/common";
+import { cachedQuery, handleSupabaseError, supabase } from "$api/services/common";
 
 export interface FeeScheduleItem {
   id?: string;
@@ -19,17 +19,24 @@ function mapRow(row: any): FeeScheduleItem {
 }
 
 export const feeScheduleService = {
-  async getScheduleForTerm(termId: number): Promise<FeeScheduleItem[]> {
+  async getScheduleForTerm(termId: number, bypassCache = false): Promise<FeeScheduleItem[]> {
     if (!supabase) {
       return [];
     }
-    const { data, error } = await supabase.from("fee_schedule").select("*").eq("term_id", termId);
+    const sb = supabase;
+    return cachedQuery(
+      `table:fee_schedule:${termId}`,
+      async () => {
+        const { data, error } = await sb.from("fee_schedule").select("*").eq("term_id", termId);
 
-    if (error) {
-      handleSupabaseError(error);
-    }
+        if (error) {
+          handleSupabaseError(error);
+        }
 
-    return (data || []).map(mapRow);
+        return (data || []).map(mapRow);
+      },
+      { bypassCache, ttlMs: 60_000 }
+    );
   },
 
   async upsertScheduleItems(

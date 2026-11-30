@@ -4,7 +4,13 @@ import { LaundryStatus } from "$lib/types";
 import { auth } from "$state/auth.svelte";
 import { formatTime } from "$utils/formatters";
 import { isUuid, parseDbUuid, parseTimeMinutes } from "$utils/parsers";
-import { assertSupabaseFound, fetchAllSupabaseRows, handleSupabaseError, supabase } from "./common";
+import {
+  assertSupabaseFound,
+  cachedQuery,
+  fetchAllSupabaseRows,
+  handleSupabaseError,
+  supabase
+} from "./common";
 import { termService } from "./term-service";
 
 const INACTIVE_STATUSES = [LaundryStatus.CANCELLED_BY_ADMIN, LaundryStatus.CANCELLED_BY_USER];
@@ -28,7 +34,7 @@ export const laundryService = {
   async fetchReservations(
     residentId?: string,
     options?: PaginationOptions,
-    _bypassCache?: boolean
+    bypassCache = false
   ): Promise<LaundryRecord[] | PaginatedResponse<LaundryRecord>> {
     if (!supabase) {
       return [];
@@ -61,16 +67,21 @@ export const laundryService = {
       count = total || 0;
     } else {
       const sb = supabase;
-      data = await fetchAllSupabaseRows(() => {
-        let query = sb.from("laundry").select("*");
-        if (residentId) {
-          query = query.eq("resident_id", residentId);
-        }
-        return query
-          .order("date", { ascending: true })
-          .order("time_start", { ascending: true })
-          .order("id", { ascending: true });
-      });
+      data = await cachedQuery(
+        `table:laundry:${residentId || "all"}`,
+        () =>
+          fetchAllSupabaseRows(() => {
+            let query = sb.from("laundry").select("*");
+            if (residentId) {
+              query = query.eq("resident_id", residentId);
+            }
+            return query
+              .order("date", { ascending: true })
+              .order("time_start", { ascending: true })
+              .order("id", { ascending: true });
+          }),
+        { bypassCache }
+      );
     }
 
     const items: LaundryRecord[] = data.map((row: any) => ({

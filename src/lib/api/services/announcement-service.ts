@@ -1,5 +1,11 @@
 import type { AnnouncementRecord, PaginatedResponse, PaginationOptions } from "$lib/types";
-import { assertSupabaseFound, fetchAllSupabaseRows, handleSupabaseError, supabase } from "./common";
+import {
+  assertSupabaseFound,
+  cachedQuery,
+  fetchAllSupabaseRows,
+  handleSupabaseError,
+  supabase
+} from "./common";
 
 function mapRow(row: any): AnnouncementRecord {
   return {
@@ -33,7 +39,7 @@ export const announcementService = {
   async fetchAnnouncements(
     options?: PaginationOptions,
     activeOnly = false,
-    _bypassCache?: boolean
+    bypassCache = false
   ): Promise<AnnouncementRecord[] | PaginatedResponse<AnnouncementRecord>> {
     if (!supabase) {
       return [];
@@ -43,13 +49,18 @@ export const announcementService = {
 
     if (!isPaginated) {
       const sb = supabase;
-      const data = await fetchAllSupabaseRows(() => {
-        let query = sb.from("announcements").select("*");
-        if (activeOnly) {
-          query = applyActiveFilters(query);
-        }
-        return query.order("created_at", { ascending: false }).order("id", { ascending: true });
-      });
+      const data = await cachedQuery(
+        `table:announcements:${activeOnly ? "active" : "all"}`,
+        () =>
+          fetchAllSupabaseRows(() => {
+            let query = sb.from("announcements").select("*");
+            if (activeOnly) {
+              query = applyActiveFilters(query);
+            }
+            return query.order("created_at", { ascending: false }).order("id", { ascending: true });
+          }),
+        { bypassCache }
+      );
       return data.map(mapRow);
     }
 
@@ -78,28 +89,35 @@ export const announcementService = {
 
   async fetchAnnouncementBySlug(
     slug: string,
-    _bypassCache?: boolean
+    bypassCache = false
   ): Promise<AnnouncementRecord | null> {
     if (!supabase) {
       return null;
     }
-    const { data, error } = await supabase
-      .from("announcements")
-      .select("*")
-      .eq("slug", slug)
-      .maybeSingle();
+    const sb = supabase;
+    return cachedQuery(
+      `table:announcements:slug:${slug}`,
+      async () => {
+        const { data, error } = await sb
+          .from("announcements")
+          .select("*")
+          .eq("slug", slug)
+          .maybeSingle();
 
-    if (error) {
-      if (error.code === "PGRST116") {
-        return null;
-      }
-      handleSupabaseError(error);
-    }
-    if (!data) {
-      return null;
-    }
+        if (error) {
+          if (error.code === "PGRST116") {
+            return null;
+          }
+          handleSupabaseError(error);
+        }
+        if (!data) {
+          return null;
+        }
 
-    return mapRow(data);
+        return mapRow(data);
+      },
+      { bypassCache }
+    );
   },
 
   async addAnnouncement(data: Partial<AnnouncementRecord>): Promise<void> {

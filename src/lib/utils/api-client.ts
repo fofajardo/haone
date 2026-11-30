@@ -1,3 +1,4 @@
+import { invalidateSupabaseCache } from "$api/services/common";
 import { auth } from "$state/auth.svelte";
 
 let serverCache: Record<string, any> = {};
@@ -7,6 +8,7 @@ let serverCache: Record<string, any> = {};
  */
 export function invalidateServerCache() {
   serverCache = {};
+  invalidateSupabaseCache();
 }
 
 /**

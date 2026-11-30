@@ -1,5 +1,11 @@
 import { parseDbDate, parseDbUuid } from "$utils/parsers";
-import { assertSupabaseFound, fetchAllSupabaseRows, handleSupabaseError, supabase } from "./common";
+import {
+  assertSupabaseFound,
+  cachedQuery,
+  fetchAllSupabaseRows,
+  handleSupabaseError,
+  supabase
+} from "./common";
 
 export interface CurrRecord {
   timestamp: string;
@@ -64,17 +70,22 @@ function mapAccountRow(row: any): AccountRow {
 }
 
 export const roomsService = {
-  async fetchCurrRecords(_bypassCache = false): Promise<CurrRecord[]> {
+  async fetchCurrRecords(bypassCache = false): Promise<CurrRecord[]> {
     if (!supabase) {
       return [];
     }
     const sb = supabase;
-    const data = await fetchAllSupabaseRows(() =>
-      sb
-        .from("registrations")
-        .select("*")
-        .order("timestamp", { ascending: true })
-        .order("id", { ascending: true })
+    const data = await cachedQuery(
+      "table:registrations:all",
+      () =>
+        fetchAllSupabaseRows(() =>
+          sb
+            .from("registrations")
+            .select("*")
+            .order("timestamp", { ascending: true })
+            .order("id", { ascending: true })
+        ),
+      { bypassCache }
     );
     return data.map((row: any, idx: number) => ({
       timestamp: row.timestamp || "",
@@ -98,17 +109,22 @@ export const roomsService = {
     }));
   },
 
-  async fetchAccounts(_bypassCache = false): Promise<AccountRow[]> {
+  async fetchAccounts(bypassCache = false): Promise<AccountRow[]> {
     if (!supabase) {
       return [];
     }
     const sb = supabase;
-    const data = await fetchAllSupabaseRows(() =>
-      sb
-        .from("accounts")
-        .select("*")
-        .order("created_at", { ascending: true })
-        .order("id", { ascending: true })
+    const data = await cachedQuery(
+      "table:accounts:all",
+      () =>
+        fetchAllSupabaseRows(() =>
+          sb
+            .from("accounts")
+            .select("*")
+            .order("created_at", { ascending: true })
+            .order("id", { ascending: true })
+        ),
+      { bypassCache }
     );
     return data.map(mapAccountRow);
   },

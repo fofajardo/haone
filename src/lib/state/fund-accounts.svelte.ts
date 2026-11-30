@@ -25,7 +25,7 @@ class FundAccountsState {
     }
     this.loading = true;
     try {
-      this.list = await fundAccountService.getFundAccounts();
+      this.list = await fundAccountService.getFundAccounts(force);
       this.loaded = true;
     } finally {
       this.loading = false;

@@ -6,7 +6,13 @@ import type {
 } from "$lib/types";
 import { PaymentRequestStatus } from "$lib/types";
 import { isUuid, parseDbUuid } from "$utils/parsers";
-import { assertSupabaseFound, fetchAllSupabaseRows, handleSupabaseError, supabase } from "./common";
+import {
+  assertSupabaseFound,
+  cachedQuery,
+  fetchAllSupabaseRows,
+  handleSupabaseError,
+  supabase
+} from "./common";
 import { buildJournalInsertPayload, syncAcknowledgmentReceipt } from "./journal-service";
 
 function emptyResult(
@@ -28,7 +34,7 @@ export const paymentRequestService = {
   async fetchPaymentRequests(
     residentId?: string,
     options?: PaginationOptions,
-    _bypassCache?: boolean
+    bypassCache = false
   ): Promise<PaymentRequestRecord[] | PaginatedResponse<PaymentRequestRecord>> {
     if (!supabase) {
       return [];
@@ -58,22 +64,32 @@ export const paymentRequestService = {
       count = total || 0;
     } else {
       const sb = supabase;
-      data = await fetchAllSupabaseRows(() => {
-        let query = sb.from("payment_requests").select("*");
-        if (residentId) {
-          query = query.eq("resident_id", residentId);
-        }
-        return query.order("created_at", { ascending: true }).order("id", { ascending: true });
-      });
+      data = await cachedQuery(
+        `table:payment_requests:${residentId || "all"}`,
+        () =>
+          fetchAllSupabaseRows(() => {
+            let query = sb.from("payment_requests").select("*");
+            if (residentId) {
+              query = query.eq("resident_id", residentId);
+            }
+            return query.order("created_at", { ascending: true }).order("id", { ascending: true });
+          }),
+        { bypassCache }
+      );
     }
 
-    const usersRes = await supabase.from("users_view").select("id, display_name");
-    if (usersRes.error) {
-      handleSupabaseError(usersRes.error);
-    }
+    const sbForUsers = supabase;
+    const usersData = await cachedQuery(
+      "table:users_view",
+      () =>
+        fetchAllSupabaseRows(() =>
+          sbForUsers.from("users_view").select("*").order("id", { ascending: true })
+        ),
+      { bypassCache }
+    );
 
     const userMap = new Map<string, string>();
-    (usersRes.data || []).forEach((u: any) => {
+    (usersData || []).forEach((u: any) => {
       if (u.id) {
         userMap.set(u.id, u.display_name || "");
       }

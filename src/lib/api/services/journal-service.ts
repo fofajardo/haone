@@ -8,7 +8,13 @@ import {
 import { auth } from "$state/auth.svelte";
 import { parseCSVAmount } from "$utils/math";
 import { getLocalDateString, isUuid, parseDbDate } from "$utils/parsers";
-import { assertSupabaseFound, fetchAllSupabaseRows, handleSupabaseError, supabase } from "./common";
+import {
+  assertSupabaseFound,
+  cachedQuery,
+  fetchAllSupabaseRows,
+  handleSupabaseError,
+  supabase
+} from "./common";
 
 export interface JournalFilters {
   term?: string;
@@ -141,7 +147,7 @@ export const journalService = {
   async fetchJournalEntries(
     filters?: JournalFilters,
     options?: PaginationOptions,
-    _bypassCache?: boolean
+    bypassCache = false
   ): Promise<JournalRecord[] | PaginatedResponse<JournalRecord>> {
     if (!supabase) {
       return [];
@@ -150,29 +156,47 @@ export const journalService = {
 
     const isPaginated = !!(options?.page && options?.pageSize);
 
-    const [groups, itemRows, usersRes, receipts] = await Promise.all([
-      fetchAllSupabaseRows(() =>
-        applyFilters(sb.from("journal_groups").select("*"), filters)
-          .order("created_at", { ascending: true })
-          .order("id", { ascending: true })
+    const filterKey = filters ? JSON.stringify(filters) : "all";
+    const [groups, itemRows, usersData, receipts] = await Promise.all([
+      cachedQuery(
+        `table:journal_groups:${filterKey}`,
+        () =>
+          fetchAllSupabaseRows(() =>
+            applyFilters(sb.from("journal_groups").select("*"), filters)
+              .order("created_at", { ascending: true })
+              .order("id", { ascending: true })
+          ),
+        { bypassCache }
       ),
-      fetchAllSupabaseRows(() =>
-        sb
-          .from("journal")
-          .select("*")
-          .order("created_at", { ascending: true })
-          .order("id", { ascending: true })
+      cachedQuery(
+        "table:journal:all",
+        () =>
+          fetchAllSupabaseRows(() =>
+            sb
+              .from("journal")
+              .select("*")
+              .order("created_at", { ascending: true })
+              .order("id", { ascending: true })
+          ),
+        { bypassCache }
       ),
-      supabase.from("users_view").select("id, email, display_name, student_no"),
-      fetchAllSupabaseRows(() => sb.from("acknowledgment_receipts").select("*"))
+      cachedQuery(
+        "table:users_view",
+        () =>
+          fetchAllSupabaseRows(() =>
+            sb.from("users_view").select("*").order("id", { ascending: true })
+          ),
+        { bypassCache }
+      ),
+      cachedQuery(
+        "table:acknowledgment_receipts:all",
+        () => fetchAllSupabaseRows(() => sb.from("acknowledgment_receipts").select("*")),
+        { bypassCache }
+      )
     ]);
 
-    if (usersRes.error) {
-      handleSupabaseError(usersRes.error);
-    }
-
     const userMap = new Map<string, any>();
-    (usersRes.data || []).forEach((u: any) => {
+    (usersData || []).forEach((u: any) => {
       if (u.id) {
         userMap.set(u.id.toLowerCase().trim(), u);
       }

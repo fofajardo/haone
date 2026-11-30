@@ -1,4 +1,4 @@
-import { handleSupabaseError, supabase } from "$api/services/common";
+import { cachedQuery, handleSupabaseError, supabase } from "$api/services/common";
 import type { FundAccountRecord, FundAccountStatus } from "$lib/types";
 
 function mapRow(row: any): FundAccountRecord {
@@ -20,22 +20,28 @@ function mapRow(row: any): FundAccountRecord {
 }
 
 export const fundAccountService = {
-  async getFundAccounts(): Promise<FundAccountRecord[]> {
+  async getFundAccounts(bypassCache = false): Promise<FundAccountRecord[]> {
     if (!supabase) {
       return [];
     }
+    const sb = supabase;
+    return cachedQuery(
+      "table:fund_accounts",
+      async () => {
+        const { data, error } = await sb
+          .from("fund_accounts")
+          .select("*")
+          .order("sort_order", { ascending: true })
+          .order("label", { ascending: true });
 
-    const { data, error } = await supabase
-      .from("fund_accounts")
-      .select("*")
-      .order("sort_order", { ascending: true })
-      .order("label", { ascending: true });
+        if (error) {
+          handleSupabaseError(error);
+        }
 
-    if (error) {
-      handleSupabaseError(error);
-    }
-
-    return (data || []).map(mapRow);
+        return (data || []).map(mapRow);
+      },
+      { bypassCache, ttlMs: 60_000 }
+    );
   },
 
   async upsertFundAccount(

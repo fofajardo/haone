@@ -35,6 +35,66 @@ export function assertSupabaseFound(data: any[] | null, message: string) {
 }
 
 const SUPABASE_PAGE_SIZE = 1000;
+const DEFAULT_CACHE_TTL_MS = 30_000;
+
+interface CacheEntry<T = any> {
+  data: T;
+  expiresAt: number;
+}
+
+const queryCache = new Map<string, CacheEntry>();
+const inFlightQueries = new Map<string, Promise<any>>();
+
+/**
+ * Clears cached Supabase query results. Pass a prefix to invalidate a subset,
+ * or omit to clear everything.
+ */
+export function invalidateSupabaseCache(prefix?: string) {
+  if (!prefix) {
+    queryCache.clear();
+    return;
+  }
+  for (const key of queryCache.keys()) {
+    if (key.startsWith(prefix)) {
+      queryCache.delete(key);
+    }
+  }
+}
+
+/**
+ * In-memory TTL + in-flight deduplication wrapper for Supabase read queries.
+ */
+export async function cachedQuery<T>(
+  key: string,
+  fn: () => Promise<T>,
+  options?: { bypassCache?: boolean; ttlMs?: number }
+): Promise<T> {
+  const bypassCache = options?.bypassCache ?? false;
+  const ttlMs = options?.ttlMs ?? DEFAULT_CACHE_TTL_MS;
+
+  if (!bypassCache) {
+    const cached = queryCache.get(key);
+    if (cached && cached.expiresAt > Date.now()) {
+      return cached.data as T;
+    }
+    const pending = inFlightQueries.get(key);
+    if (pending) {
+      return pending as Promise<T>;
+    }
+  }
+
+  const promise = fn()
+    .then((data) => {
+      queryCache.set(key, { data, expiresAt: Date.now() + ttlMs });
+      return data;
+    })
+    .finally(() => {
+      inFlightQueries.delete(key);
+    });
+
+  inFlightQueries.set(key, promise);
+  return promise;
+}
 
 /**
  * Fetches ALL rows of a Supabase query, paging past the PostgREST default
@@ -67,7 +127,11 @@ export const supabase =
     ? createClient(PUBLIC_SUPABASE_URL, PUBLIC_SUPABASE_PUBLISHABLE_KEY, {
         global: {
           fetch: async (url, options) => {
+            const method = (options?.method || "GET").toUpperCase();
             const response = await fetch(url, options);
+            if (response.ok && method !== "GET" && method !== "HEAD") {
+              invalidateSupabaseCache();
+            }
             if (response.status === 401) {
               auth.signOutWithMessage(
                 "Session Expired",

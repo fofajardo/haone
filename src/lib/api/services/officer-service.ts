@@ -2,7 +2,13 @@ import type { OfficerRecord } from "$lib/types";
 import { OfficerStatus } from "$lib/types";
 import { auth } from "$state/auth.svelte";
 import { isUuid, parseDbDate } from "$utils/parsers";
-import { assertSupabaseFound, fetchAllSupabaseRows, handleSupabaseError, supabase } from "./common";
+import {
+  assertSupabaseFound,
+  cachedQuery,
+  fetchAllSupabaseRows,
+  handleSupabaseError,
+  supabase
+} from "./common";
 import { termService } from "./term-service";
 
 function mapRow(row: any, user?: any): OfficerRecord {
@@ -23,53 +29,70 @@ function mapRow(row: any, user?: any): OfficerRecord {
 }
 
 export const officerService = {
-  async fetchOfficers(_bypassCache = false): Promise<OfficerRecord[]> {
+  async fetchOfficers(bypassCache = false): Promise<OfficerRecord[]> {
     if (!supabase) {
       return [];
     }
 
     if (auth.isResident) {
-      const active = await termService.getActiveTerm();
-      const activeTerm = active ? String(active.termId) : "";
+      const sb = supabase;
+      return cachedQuery(
+        "table:officers:resident",
+        async () => {
+          const active = await termService.getActiveTerm();
+          const activeTerm = active ? String(active.termId) : "";
 
-      const { data, error } = await supabase
-        .from("officers")
-        .select("id, resident_id, position, name, nickname, term, committee, status, created_at")
-        .eq("status", OfficerStatus.ACTIVE)
-        .eq("term", activeTerm)
-        .order("created_at", { ascending: true })
-        .order("id", { ascending: true });
-      if (error) {
-        handleSupabaseError(error);
-      }
-      return (data || [])
-        .filter((row: any) => row.position)
-        .map((row: any) => ({
-          ...mapRow(row),
-          email: "",
-          fbLink: "",
-          birthday: ""
-        }));
+          const { data, error } = await sb
+            .from("officers")
+            .select(
+              "id, resident_id, position, name, nickname, term, committee, status, created_at"
+            )
+            .eq("status", OfficerStatus.ACTIVE)
+            .eq("term", activeTerm)
+            .order("created_at", { ascending: true })
+            .order("id", { ascending: true });
+          if (error) {
+            handleSupabaseError(error);
+          }
+          return (data || [])
+            .filter((row: any) => row.position)
+            .map((row: any) => ({
+              ...mapRow(row),
+              email: "",
+              fbLink: "",
+              birthday: ""
+            }));
+        },
+        { bypassCache }
+      );
     }
 
     const sb = supabase;
-    const [data, usersRes] = await Promise.all([
-      fetchAllSupabaseRows(() =>
-        sb
-          .from("officers")
-          .select("*")
-          .order("created_at", { ascending: true })
-          .order("id", { ascending: true })
+    const [data, usersData] = await Promise.all([
+      cachedQuery(
+        "table:officers:all",
+        () =>
+          fetchAllSupabaseRows(() =>
+            sb
+              .from("officers")
+              .select("*")
+              .order("created_at", { ascending: true })
+              .order("id", { ascending: true })
+          ),
+        { bypassCache }
       ),
-      sb.from("users_view").select("id, email, display_name")
+      cachedQuery(
+        "table:users_view",
+        () =>
+          fetchAllSupabaseRows(() =>
+            sb.from("users_view").select("*").order("id", { ascending: true })
+          ),
+        { bypassCache }
+      )
     ]);
 
-    if (usersRes.error) {
-      handleSupabaseError(usersRes.error);
-    }
-
     const userMap = new Map<string, any>();
-    (usersRes.data || []).forEach((u: any) => {
+    (usersData || []).forEach((u: any) => {
       if (u.id) {
         userMap.set(u.id, u);
       }

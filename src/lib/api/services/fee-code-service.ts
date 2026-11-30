@@ -1,4 +1,4 @@
-import { handleSupabaseError, supabase } from "$api/services/common";
+import { cachedQuery, handleSupabaseError, supabase } from "$api/services/common";
 import type { FeeCodeConfig } from "$lib/types";
 
 function mapRow(row: any): FeeCodeConfig {
@@ -14,25 +14,28 @@ function mapRow(row: any): FeeCodeConfig {
 }
 
 export const feeCodeService = {
-  async getFeeCodes(): Promise<FeeCodeConfig[]> {
+  async getFeeCodes(bypassCache = false): Promise<FeeCodeConfig[]> {
     if (!supabase) {
       return [];
     }
-    if (!supabase) {
-      throw new Error("Supabase client not initialized");
-    }
+    const sb = supabase;
+    return cachedQuery(
+      "table:fee_codes",
+      async () => {
+        const { data, error } = await sb
+          .from("fee_codes")
+          .select("*")
+          .order("sort_order", { ascending: true })
+          .order("id", { ascending: true });
 
-    const { data, error } = await supabase
-      .from("fee_codes")
-      .select("*")
-      .order("sort_order", { ascending: true })
-      .order("id", { ascending: true });
+        if (error) {
+          handleSupabaseError(error);
+        }
 
-    if (error) {
-      handleSupabaseError(error);
-    }
-
-    return (data || []).map(mapRow);
+        return (data || []).map(mapRow);
+      },
+      { bypassCache, ttlMs: 60_000 }
+    );
   },
 
   async upsertFeeCode(

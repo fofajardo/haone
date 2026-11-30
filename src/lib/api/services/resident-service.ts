@@ -4,7 +4,13 @@ import { AccountType, TRANSACTION_TYPE_CONFIG, TransactionType } from "$lib/type
 import { auth } from "$state/auth.svelte";
 import { parseCSVAmount } from "$utils/math";
 import { parseDateWeight, parseDbDate, parseDbUuid } from "$utils/parsers";
-import { assertSupabaseFound, fetchAllSupabaseRows, handleSupabaseError, supabase } from "./common";
+import {
+  assertSupabaseFound,
+  cachedQuery,
+  fetchAllSupabaseRows,
+  handleSupabaseError,
+  supabase
+} from "./common";
 import { feeScheduleService } from "./fee-schedule-service";
 import { fundAccountService } from "./fund-account-service";
 import { termService } from "./term-service";
@@ -84,36 +90,57 @@ function mapUserRecordToDb(data: Partial<UserRecord>): Record<string, any> {
 }
 
 export const residentService = {
-  async fetchResidents(_bypassCache = false, term?: string): Promise<ResidentRecord[]> {
+  async fetchResidents(bypassCache = false, term?: string): Promise<ResidentRecord[]> {
     if (!supabase) {
       return [];
     }
     const sb = supabase;
+    const accKey = term && !auth.isResident ? `table:accounts:${term}` : "table:accounts:all";
 
     const [accData, usersData, journalGroups, journalItems] = await Promise.all([
-      fetchAllSupabaseRows(() => {
-        let query = sb.from("accounts").select("*");
-        if (term && !auth.isResident) {
-          query = query.eq("period", term);
-        }
-        return query.order("created_at", { ascending: true }).order("id", { ascending: true });
-      }),
-      fetchAllSupabaseRows(() =>
-        sb.from("users_view").select("*").order("id", { ascending: true })
+      cachedQuery(
+        accKey,
+        () =>
+          fetchAllSupabaseRows(() => {
+            let query = sb.from("accounts").select("*");
+            if (term && !auth.isResident) {
+              query = query.eq("period", term);
+            }
+            return query.order("created_at", { ascending: true }).order("id", { ascending: true });
+          }),
+        { bypassCache }
       ),
-      fetchAllSupabaseRows(() =>
-        sb
-          .from("journal_groups")
-          .select("*")
-          .order("created_at", { ascending: true })
-          .order("id", { ascending: true })
+      cachedQuery(
+        "table:users_view",
+        () =>
+          fetchAllSupabaseRows(() =>
+            sb.from("users_view").select("*").order("id", { ascending: true })
+          ),
+        { bypassCache }
       ),
-      fetchAllSupabaseRows(() =>
-        sb
-          .from("journal")
-          .select("*")
-          .order("created_at", { ascending: true })
-          .order("id", { ascending: true })
+      cachedQuery(
+        "table:journal_groups:all",
+        () =>
+          fetchAllSupabaseRows(() =>
+            sb
+              .from("journal_groups")
+              .select("*")
+              .order("created_at", { ascending: true })
+              .order("id", { ascending: true })
+          ),
+        { bypassCache }
+      ),
+      cachedQuery(
+        "table:journal:all",
+        () =>
+          fetchAllSupabaseRows(() =>
+            sb
+              .from("journal")
+              .select("*")
+              .order("created_at", { ascending: true })
+              .order("id", { ascending: true })
+          ),
+        { bypassCache }
       )
     ]);
 
@@ -155,10 +182,20 @@ export const residentService = {
     const isWaivedEntry = (t: string) =>
       t === pmtWaived || (t && t.toUpperCase().includes("WAIVED"));
 
-    const feeConfigs = await feeCodeService.getFeeCodes();
-    const { data: feeSchedRows } = await sb
-      .from("fee_schedule")
-      .select("term_id, fee_code_id, amount, collection_periods");
+    const feeConfigs = await feeCodeService.getFeeCodes(bypassCache);
+    const feeSchedRows = await cachedQuery(
+      "table:fee_schedule:all",
+      async () => {
+        const { data, error } = await sb
+          .from("fee_schedule")
+          .select("term_id, fee_code_id, amount, collection_periods");
+        if (error) {
+          handleSupabaseError(error);
+        }
+        return data || [];
+      },
+      { bypassCache }
+    );
     const feeSchedMap = new Map<string, { amount: number; collectionPeriods: number }>();
     for (const schedRow of feeSchedRows || []) {
       feeSchedMap.set(`${schedRow.term_id}_${schedRow.fee_code_id}`, {
@@ -256,12 +293,27 @@ export const residentService = {
     return result;
   },
 
-  async fetchResidentStatus(term?: string, _bypassCache = false): Promise<any> {
+  async fetchResidentStatus(term?: string, bypassCache = false): Promise<any> {
     if (!supabase) {
       return null;
     }
 
     const email = (auth.user?.email || "").toLowerCase().trim();
+    if (!email) {
+      return null;
+    }
+
+    return cachedQuery(
+      `resident_status:${email}:${term || "active"}`,
+      () => this._fetchResidentStatusUncached(email, term),
+      { bypassCache }
+    );
+  },
+
+  async _fetchResidentStatusUncached(email: string, term?: string): Promise<any> {
+    if (!supabase) {
+      return null;
+    }
     const sb = supabase;
 
     const { data: userRow, error: userErr } = await supabase
@@ -575,14 +627,17 @@ export const residentService = {
     assertSupabaseFound(data, "Account row not found.");
   },
 
-  async fetchUsers(_bypassCache = false): Promise<UserRecord[]> {
+  async fetchUsers(bypassCache = false): Promise<UserRecord[]> {
     if (!supabase) {
       return [];
     }
     const sb = supabase;
     const viewName = auth.isResident ? "resident_directory" : "users_view";
-    const data = await fetchAllSupabaseRows(() =>
-      sb.from(viewName).select("*").order("id", { ascending: true })
+    const data = await cachedQuery(
+      `table:${viewName}`,
+      () =>
+        fetchAllSupabaseRows(() => sb.from(viewName).select("*").order("id", { ascending: true })),
+      { bypassCache }
     );
     return data.map(mapDbUserToUserRecord);
   },

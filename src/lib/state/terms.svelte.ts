@@ -16,7 +16,7 @@ class TermsState {
     }
     this.loading = true;
     try {
-      this.list = await termService.getTerms();
+      this.list = await termService.getTerms(force);
       this.loaded = true;
     } finally {
       this.loading = false;

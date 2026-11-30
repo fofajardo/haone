@@ -5,7 +5,13 @@ import type {
   PaginationOptions
 } from "$lib/types";
 import { isUuid } from "$utils/parsers";
-import { assertSupabaseFound, fetchAllSupabaseRows, handleSupabaseError, supabase } from "./common";
+import {
+  assertSupabaseFound,
+  cachedQuery,
+  fetchAllSupabaseRows,
+  handleSupabaseError,
+  supabase
+} from "./common";
 
 function emptyLogs(
   options?: PaginationOptions
@@ -25,7 +31,7 @@ function emptyLogs(
 export const achievementService = {
   async fetchAchievements(
     options?: PaginationOptions,
-    _bypassCache?: boolean
+    bypassCache = false
   ): Promise<AchievementRecord[] | PaginatedResponse<AchievementRecord>> {
     if (!supabase) {
       return [];
@@ -49,11 +55,18 @@ export const achievementService = {
       data = d || [];
       count = c || 0;
     } else {
-      const { data: d, error } = await supabase.from("achievements").select("*");
-      if (error) {
-        handleSupabaseError(error);
-      }
-      data = d || [];
+      const sb = supabase;
+      data = await cachedQuery(
+        "table:achievements:all",
+        async () => {
+          const { data: d, error } = await sb.from("achievements").select("*");
+          if (error) {
+            handleSupabaseError(error);
+          }
+          return d || [];
+        },
+        { bypassCache }
+      );
     }
 
     const items = data.map((row: any) => ({
@@ -83,7 +96,7 @@ export const achievementService = {
   async fetchAchievementLogs(
     residentId?: string,
     options?: PaginationOptions,
-    _bypassCache?: boolean
+    bypassCache = false
   ): Promise<AchievementLogRecord[] | PaginatedResponse<AchievementLogRecord>> {
     if (!supabase) {
       return [];
@@ -113,13 +126,18 @@ export const achievementService = {
       count = total || 0;
     } else {
       const sb = supabase;
-      data = await fetchAllSupabaseRows(() => {
-        let query = sb.from("achievement_records").select("*");
-        if (residentId) {
-          query = query.eq("account_id", residentId);
-        }
-        return query.order("date", { ascending: true }).order("id", { ascending: true });
-      });
+      data = await cachedQuery(
+        `table:achievement_records:${residentId || "all"}`,
+        () =>
+          fetchAllSupabaseRows(() => {
+            let query = sb.from("achievement_records").select("*");
+            if (residentId) {
+              query = query.eq("account_id", residentId);
+            }
+            return query.order("date", { ascending: true }).order("id", { ascending: true });
+          }),
+        { bypassCache }
+      );
     }
 
     const items: AchievementLogRecord[] = data.map((row: any) => ({

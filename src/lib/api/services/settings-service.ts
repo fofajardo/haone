@@ -1,41 +1,51 @@
 import type { UserSettingsRecord } from "$lib/types";
 import { isUuid } from "$utils/parsers";
-import { handleSupabaseError, supabase } from "./common";
+import { cachedQuery, handleSupabaseError, supabase } from "./common";
 
 export const settingsService = {
-  async fetchUserSettings(residentId: string): Promise<UserSettingsRecord | null> {
+  async fetchUserSettings(
+    residentId: string,
+    bypassCache = false
+  ): Promise<UserSettingsRecord | null> {
     if (!supabase) {
       return null;
     }
     if (!residentId || !isUuid(residentId)) {
       return null;
     }
-    const { data, error } = await supabase
-      .from("user_settings")
-      .select("*")
-      .eq("resident_id", residentId)
-      .maybeSingle();
+    const sb = supabase;
+    return cachedQuery(
+      `table:user_settings:${residentId}`,
+      async () => {
+        const { data, error } = await sb
+          .from("user_settings")
+          .select("*")
+          .eq("resident_id", residentId)
+          .maybeSingle();
 
-    if (error) {
-      handleSupabaseError(error);
-    }
-    if (!data) {
-      return null;
-    }
+        if (error) {
+          handleSupabaseError(error);
+        }
+        if (!data) {
+          return null;
+        }
 
-    return {
-      residentId: data.resident_id,
-      isPublicAchievementList: data.is_public_achievement_list ?? true,
-      residentNav: data.resident_nav || "home,finance,laundry",
-      adminNav: data.admin_nav || "dashboard,history,residents",
-      density: data.density || "default",
-      typography: data.typography || "default",
-      theme: data.theme || "system",
-      isReducedMotion: data.is_reduced_motion ?? false,
-      clockFormat: data.clock_format || "12h",
-      calendarView: data.calendar_view || "week",
-      raw: data
-    };
+        return {
+          residentId: data.resident_id,
+          isPublicAchievementList: data.is_public_achievement_list ?? true,
+          residentNav: data.resident_nav || "home,finance,laundry",
+          adminNav: data.admin_nav || "dashboard,history,residents",
+          density: data.density || "default",
+          typography: data.typography || "default",
+          theme: data.theme || "system",
+          isReducedMotion: data.is_reduced_motion ?? false,
+          clockFormat: data.clock_format || "12h",
+          calendarView: data.calendar_view || "week",
+          raw: data
+        };
+      },
+      { bypassCache, ttlMs: 60_000 }
+    );
   },
 
   async updateUserSettings(residentId: string, data: Partial<UserSettingsRecord>): Promise<void> {

@@ -1,7 +1,7 @@
 import type { FridgeItemRecord, PaginatedResponse, PaginationOptions } from "$lib/types";
 import { FridgeCompartment, FridgeItemStatus } from "$lib/types";
 import { isUuid, parseDbUuid } from "$utils/parsers";
-import { fetchAllSupabaseRows, handleSupabaseError, supabase } from "./common";
+import { cachedQuery, fetchAllSupabaseRows, handleSupabaseError, supabase } from "./common";
 
 function emptyResult(
   options?: PaginationOptions
@@ -22,7 +22,7 @@ export const fridgeService = {
   async fetchFridgeItems(
     residentId?: string,
     options?: PaginationOptions,
-    _bypassCache?: boolean
+    bypassCache = false
   ): Promise<FridgeItemRecord[] | PaginatedResponse<FridgeItemRecord>> {
     if (!supabase) {
       return [];
@@ -56,13 +56,18 @@ export const fridgeService = {
       count = totalCount || 0;
     } else {
       const sb = supabase;
-      data = await fetchAllSupabaseRows(() => {
-        let query = sb.from("fridge_items").select("*");
-        if (residentId) {
-          query = query.eq("resident_id", residentId);
-        }
-        return query.order("date_stored", { ascending: false });
-      });
+      data = await cachedQuery(
+        `table:fridge_items:${residentId || "all"}`,
+        () =>
+          fetchAllSupabaseRows(() => {
+            let query = sb.from("fridge_items").select("*");
+            if (residentId) {
+              query = query.eq("resident_id", residentId);
+            }
+            return query.order("date_stored", { ascending: false });
+          }),
+        { bypassCache }
+      );
       count = data.length;
     }
 

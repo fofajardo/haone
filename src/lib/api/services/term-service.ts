@@ -1,4 +1,4 @@
-import { handleSupabaseError, supabase } from "$api/services/common";
+import { cachedQuery, handleSupabaseError, supabase } from "$api/services/common";
 
 export interface TermRecord {
   termId: number;
@@ -23,20 +23,27 @@ function mapRow(row: any): TermRecord {
 }
 
 export const termService = {
-  async getTerms(): Promise<TermRecord[]> {
+  async getTerms(bypassCache = false): Promise<TermRecord[]> {
     if (!supabase) {
       return [];
     }
-    const { data, error } = await supabase
-      .from("terms")
-      .select("*")
-      .order("term_id", { ascending: false });
+    const sb = supabase;
+    return cachedQuery(
+      "table:terms",
+      async () => {
+        const { data, error } = await sb
+          .from("terms")
+          .select("*")
+          .order("term_id", { ascending: false });
 
-    if (error) {
-      handleSupabaseError(error);
-    }
+        if (error) {
+          handleSupabaseError(error);
+        }
 
-    return (data || []).map(mapRow);
+        return (data || []).map(mapRow);
+      },
+      { bypassCache, ttlMs: 60_000 }
+    );
   },
 
   async getTermById(termId: number): Promise<TermRecord | null> {
