@@ -144,14 +144,6 @@ export interface ResidentRecord {
   bed: string;
   name: string;
   stno: string;
-  waterBase: number;
-  waterPaid: number;
-  waterWaived: number;
-  waterBal: number;
-  assocBase: number;
-  assocPaid: number;
-  assocWaived: number;
-  assocBal: number;
   totalBase: number;
   paid: number;
   waived: number;

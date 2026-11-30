@@ -279,7 +279,7 @@
               Overpaid
             </Badge>
           {/if}
-          {#if currentAccount.bal === 0 && (currentAccount.waterBal < 0 || currentAccount.assocBal < 0)}
+          {#if currentAccount.bal === 0 && Object.values(currentAccount.feeBalances ?? {}).some((f) => f.balance < 0)}
             <Badge
               variant="outline"
               class="border-amber-200 bg-amber-100 text-xs font-black tracking-tighter text-amber-700 uppercase"
