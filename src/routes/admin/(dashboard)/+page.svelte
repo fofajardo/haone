@@ -160,8 +160,10 @@
 
     try {
       const [journalEntries, allResidents] = await Promise.all([
-        fetchJournalEntries(),
-        fetchResidents()
+        fetchJournalEntries(
+          settings.currentTermId != null ? { term: settings.currentTermId } : undefined
+        ),
+        fetchResidents(false, settings.currentTermId)
       ]);
 
       const journals = Array.isArray(journalEntries) ? journalEntries : journalEntries.items;

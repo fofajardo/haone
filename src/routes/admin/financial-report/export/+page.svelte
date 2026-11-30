@@ -65,7 +65,7 @@
     error = null;
 
     try {
-      const data = await fetchFinancialReportData(bypassCache);
+      const data = await fetchFinancialReportData(bypassCache, settings.currentTermId);
       allJournal = data.allJournal;
       allAccounts = data.allAccounts;
       allAccountsForAutocomplete = data.allAccounts;

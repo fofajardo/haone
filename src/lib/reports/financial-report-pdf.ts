@@ -37,10 +37,10 @@ export interface FinancialReportOptions {
   availableMops: { value: string; label: string }[];
 }
 
-export async function fetchFinancialReportData(bypassCache = false) {
+export async function fetchFinancialReportData(bypassCache = false, termId?: number | null) {
   const [entries, mappedAccounts, mops] = await Promise.all([
-    fetchJournalEntries(undefined, undefined, bypassCache),
-    fetchResidents(bypassCache),
+    fetchJournalEntries(termId != null ? { term: termId } : undefined, undefined, bypassCache),
+    fetchResidents(bypassCache, termId),
     fundAccountService
       .getFundAccounts()
       .then((list) => list.map((fa) => ({ value: fa.id, label: fa.label })))
