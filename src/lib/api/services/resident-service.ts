@@ -769,7 +769,7 @@ export const residentService = {
       student_no: finalStudentNo || "",
       check_in_date: parseDbDate(data.checkInDate),
       evaluated: evaluated,
-      term: activeTerm,
+      term_id: activeTermRecord?.termId ?? null,
       account_type: resolvedAccountType,
       suffix: (data.suffix || "").trim().toUpperCase(),
       override_name: (data.overrideName || "").trim().toUpperCase()
