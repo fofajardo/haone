@@ -12,6 +12,7 @@
     "check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
     "lint": "prettier --check .",
     "format": "prettier --write .",
+    "formatp": "prettier --ignore-path .prettierignore --write src-private",
     "formatq": "pretty-quick",
     "symlinks": "find src static -type l -exec ls -l {} +"
   },
