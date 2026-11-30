@@ -9,6 +9,7 @@
   import * as Card from "$ui/card";
   import {
     FridgeCompartment,
+    FRIDGE_COMPARTMENT_LABELS,
     type ResidentRecord,
     FRIDGE_TAG_LABELS,
     FRIDGE_TAG_LIST
@@ -273,14 +274,14 @@
               >
                 <RadioGroup.Card
                   value={FridgeCompartment.REFRIGERATOR}
-                  title="Refrigerator"
+                  title={FRIDGE_COMPARTMENT_LABELS[FridgeCompartment.REFRIGERATOR]}
                   description="Main/lower fresh food section"
                   icon={Refrigerator}
                   selected={formData.compartment === FridgeCompartment.REFRIGERATOR}
                 />
                 <RadioGroup.Card
                   value={FridgeCompartment.FREEZER}
-                  title="Freezer"
+                  title={FRIDGE_COMPARTMENT_LABELS[FridgeCompartment.FREEZER]}
                   description="Upper frozen food section"
                   icon={Snowflake}
                   selected={formData.compartment === FridgeCompartment.FREEZER}

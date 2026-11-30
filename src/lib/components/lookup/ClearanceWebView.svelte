@@ -6,18 +6,10 @@
   import { brandingState } from "$state/branding.svelte";
   import { formatDate } from "$utils/formatters";
   import { termsState } from "$state/terms.svelte";
+  import type { ClearanceData } from "$lib/types";
 
   interface Props {
-    clearanceData: {
-      name: string;
-      stno: string;
-      termId: number | null;
-      dateIssued: string;
-      refNo: string;
-      branding: string;
-      signatory: string;
-      signatoryTitle: string;
-    };
+    clearanceData: ClearanceData;
     qrDataUrl: string;
     isExporting: boolean;
     onDownloadPDF: () => void;

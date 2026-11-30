@@ -56,7 +56,7 @@ export interface ReceiptItem {
 
 export type PaymentReferenceKey =
   "ref" | "ref_2" | "instapay" | "lbp" | "maya" | "bpi_otc" | "bdo" | "url" | (string & {});
-export type PaymentReferences = Record<string, string>;
+export type PaymentReferences = Partial<Record<PaymentReferenceKey, string>>;
 
 export const PAYMENT_REFERENCE_LABELS: Record<string, string> = {
   ref: "Reference Number",

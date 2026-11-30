@@ -4,6 +4,7 @@
     type FridgeItemRecord,
     FridgeItemStatus,
     FridgeCompartment,
+    FRIDGE_COMPARTMENT_LABELS,
     FRIDGE_TAG_LABELS,
     FRIDGE_TAG_COLORS
   } from "$lib/types";
@@ -256,7 +257,7 @@
       <div class="flex items-center justify-between font-medium text-foreground/90">
         <span>Stored on {formatDisplayDate(item.dateStored)}</span>
         <span>
-          {item.locationDetails || (isFreezer ? "Freezer" : "Fridge")}
+          {item.locationDetails || FRIDGE_COMPARTMENT_LABELS[item.compartment] || item.compartment}
         </span>
       </div>
 
