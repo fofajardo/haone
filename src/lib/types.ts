@@ -189,9 +189,7 @@ export interface JournalItemRecord {
   value: number;
 }
 
-export type JournalItem = JournalItemRecord;
-
-export interface JournalGroupRecord {
+export interface JournalRecord {
   id: string;
   date: string;
   creatorId?: string;
@@ -217,8 +215,6 @@ export interface JournalGroupRecord {
   incoming?: number;
   outgoing?: number;
 }
-
-export type JournalRecord = JournalGroupRecord;
 
 export interface UserRecord {
   email: string;
@@ -641,21 +637,6 @@ export function isPendingReceipt(
     TRANSACTION_TYPE_WITH_RECEIPT.includes(record.type as TransactionType) ||
     record.type === TransactionType.COLLECTION_OTHERS;
   return Boolean(record.receipt) || isReceiptType;
-}
-
-export function getJournalReceiptHref(record: Pick<JournalGroupRecord, "id" | "receipt">): string {
-  const receipt = record.receipt;
-  if (!receipt) {
-    return "";
-  }
-  const customUrl = (receipt.receiptUrl || "").trim();
-  if (customUrl && customUrl !== "N/A" && customUrl !== "#N/A") {
-    return customUrl;
-  }
-  if (receipt.dateIssued && receipt.id) {
-    return `/receipt/${receipt.id}`;
-  }
-  return "";
 }
 
 export enum AnnouncementStatus {

@@ -1,6 +1,6 @@
 import {
   FeeCode,
-  type JournalItem,
+  type JournalItemRecord,
   type JournalRecord,
   type PaginatedResponse,
   type PaginationOptions
@@ -212,7 +212,7 @@ export const journalService = {
       }
     });
 
-    const itemsByGroup = new Map<string, JournalItem[]>();
+    const itemsByGroup = new Map<string, JournalItemRecord[]>();
     for (const row of itemRows) {
       const groupKey = row.group_id || row.id;
       const val = parseCSVAmount(row.value);
