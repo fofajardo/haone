@@ -33,6 +33,7 @@
   import { page } from "$app/state";
   import { isResidentRouteAllowed } from "$api/controllers/resident-controller";
   import { getCustomServices } from "$lib/services";
+  import { isAdminRouteAllowed } from "$lib/auth/permissions";
   import { ReservationType } from "$lib/types";
   import { namecase } from "@compwright/namecase";
   import { env } from "$env/dynamic/public";
@@ -110,6 +111,9 @@
     const type = residentState.status?.account?.type || "";
     const room = residentState.status?.account?.room || "";
     return residentServiceItems.filter((item) => {
+      if (item.url.includes("/achievements") && auth.ability.cannot("view", "Achievement")) {
+        return false;
+      }
       return isResidentRouteAllowed(item.url, type, room);
     });
   });
@@ -122,7 +126,7 @@
         icon: Settings
       }
     ];
-    if (auth.authType === "admin") {
+    if (auth.canAdmin) {
       items.unshift({
         title: "Admin View",
         url: "/admin",
@@ -132,9 +136,16 @@
     return items;
   });
 
+  const filteredAdminMgmt = $derived(
+    adminMgmtItems.filter((item) => isAdminRouteAllowed(item.url, auth.ability))
+  );
+  const filteredAdminServices = $derived(
+    adminServiceItems.filter((item) => isAdminRouteAllowed(item.url, auth.ability))
+  );
+
   // Active items by view
-  const mgmtItems = $derived(isAdminView ? adminMgmtItems : residentMgmtItems);
-  const serviceItems = $derived(isAdminView ? adminServiceItems : filteredResidentServices);
+  const mgmtItems = $derived(isAdminView ? filteredAdminMgmt : residentMgmtItems);
+  const serviceItems = $derived(isAdminView ? filteredAdminServices : filteredResidentServices);
   const secondaryItems = $derived(isAdminView ? adminSecondaryItems : residentSecondaryItems);
 </script>
 

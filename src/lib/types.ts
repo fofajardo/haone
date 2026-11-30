@@ -29,7 +29,7 @@ export interface TokenExchangeResponse {
   tokenData: GoogleAuthToken;
   user: UserRecord;
   isInstanceAdmin: boolean;
-  isOfficer: boolean;
+  permissions: string[];
 }
 
 export interface CredentialPayload {
@@ -265,6 +265,7 @@ export const SEX_OPTIONS = [
 ] as const;
 
 export interface UserRecord {
+  permissions?: string[];
   email: string;
   lastName: string;
   firstName: string;

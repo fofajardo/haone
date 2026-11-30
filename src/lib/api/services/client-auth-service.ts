@@ -3,6 +3,7 @@ import { settingsService } from "$api/services/settings-service";
 import { browser } from "$app/environment";
 import { goto } from "$app/navigation";
 import { PUBLIC_DB_PROVIDER, PUBLIC_GI_CLIENT_ID } from "$env/static/public";
+import { hasAnyAdminPermission } from "$lib/auth/permissions";
 import type { AuthExchangeResult, TokenExchangeResponse, UserRecord } from "$lib/types";
 import { generatePKCEChallenge, generatePKCEVerifier } from "$utils/crypto";
 
@@ -77,13 +78,13 @@ async function exchangeAuthCode(): Promise<AuthExchangeResult | null> {
     throw new Error(err.error_description || "Token exchange failed");
   }
 
-  const { tokenData, user, isInstanceAdmin, isOfficer } =
+  const { tokenData, user, isInstanceAdmin, permissions } =
     (await tokenResp.json()) as TokenExchangeResponse;
 
   sessionStorage.removeItem("pkce_verifier");
   sessionStorage.removeItem("pkce_auth_type");
 
-  const hasAdminAccess = isOfficer || isInstanceAdmin;
+  const hasAdminAccess = isInstanceAdmin || hasAnyAdminPermission(permissions);
   const resolvedType: "admin" | "resident" = hasAdminAccess ? "admin" : "resident";
   let target = state || (hasAdminAccess ? "/admin" : "/resident");
   if (!hasAdminAccess && target.startsWith("/admin")) {

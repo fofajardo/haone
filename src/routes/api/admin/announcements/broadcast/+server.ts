@@ -8,7 +8,7 @@ import type { RequestHandler } from "./$types";
  * Restricted to authenticated admins.
  */
 export const POST: RequestHandler = async ({ request }) => {
-  const auth = await authenticateAdmin(request);
+  const auth = await authenticateAdmin(request, "push:send");
   if (auth.error) return auth.error;
 
   try {

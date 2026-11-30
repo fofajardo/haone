@@ -4,6 +4,7 @@
   import { goto } from "$app/navigation";
   import { TableSync } from "$ui/data-table/table-sync.svelte";
   import { settings } from "$state/settings.svelte";
+  import { auth } from "$state/auth.svelte";
   import { fetchJournalEntries, batchAuditEntries } from "$api/controllers/journal-controller";
   import { fundAccountService } from "$api/services/fund-account-service";
   import { parseDateWeight, paymentReferencesMatchSearch } from "$utils/parsers";
@@ -246,7 +247,11 @@
         sorting={[{ id: "date", desc: true }]}
       >
         {#snippet actions()}
-          <Button size="sm" onclick={confirmBatchAudit} icon={ShieldCheck}>Mark as Audited</Button>
+          {#if auth.ability.can("audit", "Transaction")}
+            <Button size="sm" onclick={confirmBatchAudit} icon={ShieldCheck}>
+              Mark as Audited
+            </Button>
+          {/if}
         {/snippet}
       </DataTable>
     {:else}

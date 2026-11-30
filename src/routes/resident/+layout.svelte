@@ -40,6 +40,25 @@
         return;
       }
 
+      if (auth.ability.cannot("access", "App")) {
+        auth.signOut();
+        goto("/sign-in");
+        return;
+      }
+      if (
+        page.url.pathname.startsWith("/resident/achievements") &&
+        auth.ability.cannot("view", "Achievement")
+      ) {
+        goto("/resident");
+        return;
+      }
+      if (
+        page.url.pathname.startsWith("/resident/payment-requests/add") &&
+        auth.ability.cannot("submit", "PaymentRequest")
+      ) {
+        goto("/resident/payment-requests");
+        return;
+      }
       if (residentState.status) {
         if (residentState.needsOnboarding) {
           goto("/onboarding");

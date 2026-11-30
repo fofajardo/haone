@@ -3,6 +3,8 @@
   import { Input } from "$ui/input";
   import { Label } from "$ui/label";
   import { Textarea } from "$ui/textarea";
+  import UserPermissionsCard from "$components/residents/UserPermissionsCard.svelte";
+  import { auth } from "$state/auth.svelte";
   import * as Card from "$ui/card";
   import * as Dialog from "$ui/dialog";
   import {
@@ -407,6 +409,17 @@
           </div>
         </Card.Content>
       </Card.Root>
+
+      {#if auth.ability.can("manage_permissions", "User")}
+        <UserPermissionsCard
+          bind:permissions={
+            () => formData.permissions || [],
+            (v) => {
+              formData.permissions = v;
+            }
+          }
+        />
+      {/if}
     </div>
   </div>
 </div>

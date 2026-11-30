@@ -1,5 +1,6 @@
 import { clientAuthService } from "$api/services/client-auth-service";
 import { browser } from "$app/environment";
+import { buildAbility, hasAnyAdminPermission, type AppAbility } from "$lib/auth/permissions";
 import { LS_KEYS } from "$lib/constants";
 import type { UserRecord } from "$lib/types";
 import { globalDialog } from "$state/dialog.svelte";
@@ -33,6 +34,19 @@ class AuthState {
 
   get preferredName(): string {
     return this.user?.metadata?.nickname || this.user?.firstName || "";
+  }
+
+  get permissions(): string[] {
+    if (this.isInstanceAdmin) {
+      return ["*"];
+    }
+    return Array.isArray(this.user?.permissions) ? this.user.permissions : [];
+  }
+
+  ability: AppAbility = $derived(buildAbility(this.permissions, this.userId));
+
+  get canAdmin(): boolean {
+    return this.isInstanceAdmin || hasAnyAdminPermission(this.permissions);
   }
 
   get isResident(): boolean {

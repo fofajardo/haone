@@ -32,7 +32,8 @@ function mapDbUserToUserRecord(u: any): UserRecord {
     college: u.college || "",
     program: u.degree_program || "",
     tags: Array.isArray(u.tags) ? u.tags.join(":") : u.tags || "",
-    metadata: u.metadata ?? null
+    metadata: u.metadata ?? null,
+    permissions: Array.isArray(u.permissions) ? u.permissions : []
   };
 }
 
@@ -69,6 +70,9 @@ function mapUserRecordToDb(data: Partial<UserRecord>): Record<string, any> {
           .map((t) => t.trim())
           .filter(Boolean)
       : [];
+  }
+  if (data.permissions !== undefined) {
+    payload.permissions = Array.isArray(data.permissions) ? data.permissions : [];
   }
   if (data.metadata !== undefined) {
     const nextMeta: Record<string, string> = {};

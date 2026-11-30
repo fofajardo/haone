@@ -2,6 +2,7 @@ import { createCredentialJwt, lookupUser } from "$api/services/auth-service";
 import { getSupabaseAdmin } from "$api/services/server-service";
 import { GI_CLIENT_SECRET, INSTANCE_ADMIN } from "$env/static/private";
 import { PUBLIC_GI_CLIENT_ID } from "$env/static/public";
+import { isRestrictedKey } from "$lib/auth/permissions";
 import type {
   GoogleAuthToken,
   GoogleUserInfo,
@@ -82,17 +83,24 @@ export const POST: RequestHandler = async ({ request, cookies, url }) => {
       );
     }
 
-    let isOfficer = isInstanceAdmin;
-    if (!isOfficer && user?.id) {
+    let permissions: string[] = isInstanceAdmin ? ["*"] : [];
+    if (!isInstanceAdmin && user?.id) {
       const sbAdmin = getSupabaseAdmin();
-      const { data: officerRow } = await sbAdmin
-        .from("officers")
-        .select("id")
-        .eq("resident_id", user.id)
-        .eq("status", "ACTIVE")
-        .limit(1)
+      const { data: permRow } = await sbAdmin
+        .from("users")
+        .select("permissions")
+        .eq("id", user.id)
         .maybeSingle();
-      isOfficer = Boolean(officerRow);
+      permissions = Array.isArray(permRow?.permissions) ? permRow.permissions : [];
+      if (isRestrictedKey(permissions, "app:ban")) {
+        return json(
+          {
+            error: "account_banned",
+            error_description: "Your account has been suspended. Please contact an administrator."
+          },
+          { status: 403 }
+        );
+      }
     }
 
     // Build a dummy user record since the signed-in user does not yet exist
@@ -120,6 +128,7 @@ export const POST: RequestHandler = async ({ request, cookies, url }) => {
 
     // Normalize user photo URL to high resolution
     user.avatarUrl = getHighResPictureUrl(userInfoData.picture);
+    user.permissions = permissions;
 
     let credentialJwt = "";
     try {
@@ -151,7 +160,7 @@ export const POST: RequestHandler = async ({ request, cookies, url }) => {
       tokenData,
       user,
       isInstanceAdmin,
-      isOfficer
+      permissions
     } satisfies TokenExchangeResponse);
   } catch (e: any) {
     console.error(e);

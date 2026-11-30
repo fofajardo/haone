@@ -970,6 +970,10 @@ class MigrationBuilder:
                 "VALUES\n  " + ",\n  ".join(inserts) + "\n"
                 "ON CONFLICT (id) DO NOTHING;\n"
             )
+            self.sql_lines.append(
+                'UPDATE users SET permissions = \'["*"]\'::jsonb '
+                "WHERE EXISTS (SELECT 1 FROM officers o WHERE o.resident_id = users.id);\n"
+            )
             for rid, (_, ometa) in officer_meta_by_user.items():
                 if ometa:
                     self.sql_lines.append(

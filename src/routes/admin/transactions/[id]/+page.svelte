@@ -1,5 +1,6 @@
 <script lang="ts">
   import { pageState } from "$state/page-info.svelte";
+  import { auth } from "$state/auth.svelte";
   import { onMount } from "svelte";
   import { page } from "$app/state";
   import { goto } from "$app/navigation";
@@ -217,27 +218,39 @@
     actions={[
       ...(transaction && !transaction.auditorId
         ? [
-            {
-              label: "Edit",
-              variant: transaction?.receipt?.receiptUrl ? "secondary" : "default",
-              href: `/admin/transactions/${id}/edit`,
-              disabled: isDeleting,
-              icon: Pencil
-            },
-            {
-              label: "Mark as Audited",
-              variant: "outline",
-              onclick: confirmMarkAudited,
-              disabled: isDeleting,
-              icon: ShieldCheck
-            },
-            {
-              label: "Delete",
-              variant: "outline",
-              onclick: confirmDelete,
-              isLoading: isDeleting,
-              icon: Trash2
-            }
+            ...(auth.ability.can("update", "Transaction")
+              ? [
+                  {
+                    label: "Edit",
+                    variant: transaction?.receipt?.receiptUrl ? "secondary" : "default",
+                    href: `/admin/transactions/${id}/edit`,
+                    disabled: isDeleting,
+                    icon: Pencil
+                  }
+                ]
+              : []),
+            ...(auth.ability.can("audit", "Transaction")
+              ? [
+                  {
+                    label: "Mark as Audited",
+                    variant: "outline",
+                    onclick: confirmMarkAudited,
+                    disabled: isDeleting,
+                    icon: ShieldCheck
+                  }
+                ]
+              : []),
+            ...(auth.ability.can("delete", "Transaction")
+              ? [
+                  {
+                    label: "Delete",
+                    variant: "outline",
+                    onclick: confirmDelete,
+                    isLoading: isDeleting,
+                    icon: Trash2
+                  }
+                ]
+              : [])
           ]
         : []),
       ...(transaction && transaction.receipt?.receiptUrl

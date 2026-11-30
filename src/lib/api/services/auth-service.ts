@@ -1,7 +1,8 @@
 import { JWT_SECRET, SUPABASE_SECRET_KEY } from "$env/static/private";
-import { PUBLIC_SUPABASE_PUBLISHABLE_KEY, PUBLIC_SUPABASE_URL } from "$env/static/public";
+import { PUBLIC_SUPABASE_URL } from "$env/static/public";
+import { hasAnyAdminPermission, hasPermissionKey } from "$lib/auth/permissions";
 import type { CredentialPayload, UserRecord } from "$lib/types";
-import { OfficerStatus, UserTag } from "$lib/types";
+import { UserTag } from "$lib/types";
 import { createClient } from "@supabase/supabase-js";
 import { json } from "@sveltejs/kit";
 import { base64url, jwtVerify, SignJWT } from "jose";
@@ -162,44 +163,60 @@ export async function authenticateResident(request: Request) {
 }
 
 /**
- * Standardized admin authentication for API routes.
+ * Standardized PBAC admin authentication for API routes.
+ * If `requiredPermission` is provided, requires that specific permission;
+ * otherwise requires any non-restriction admin permission.
  */
-export async function authenticateAdmin(request: Request) {
+export async function authenticateAdmin(request: Request, requiredPermission?: string) {
   const auth = await authenticateResident(request);
   if (auth.error) {
     return auth;
   }
 
   try {
+    if (auth.isInstanceAdmin) {
+      return { ...auth, permissions: ["*"] };
+    }
+
     if (!auth.residentId) {
       return {
-        error: json({ error: "Forbidden: Admin access required (Officer only)" }, { status: 403 })
+        error: json({ error: "Forbidden: Admin access required" }, { status: 403 })
       };
     }
 
-    const supabase = createClient(PUBLIC_SUPABASE_URL, PUBLIC_SUPABASE_PUBLISHABLE_KEY);
-    const { data: officer, error: officerErr } = await supabase
-      .from("officers")
-      .select("id, status")
-      .eq("resident_id", auth.residentId)
-      .eq("status", OfficerStatus.ACTIVE)
-      .limit(1)
+    const supabase = createClient(PUBLIC_SUPABASE_URL, SUPABASE_SECRET_KEY);
+    const { data: userRow, error: userErr } = await supabase
+      .from("users")
+      .select("permissions")
+      .eq("id", auth.residentId)
       .maybeSingle();
 
-    if (officerErr) {
-      console.error("Failed to query officers table for admin auth:", officerErr);
+    if (userErr) {
+      console.error("Failed to query user permissions for admin auth:", userErr);
       return {
-        error: json({ error: "Admin check failed", message: officerErr.message }, { status: 500 })
+        error: json({ error: "Admin check failed", message: userErr.message }, { status: 500 })
       };
     }
 
-    if (!officer) {
+    const permissions: string[] = Array.isArray(userRow?.permissions) ? userRow.permissions : [];
+    const allowed = requiredPermission
+      ? hasPermissionKey(permissions, requiredPermission)
+      : hasAnyAdminPermission(permissions);
+
+    if (!allowed) {
       return {
-        error: json({ error: "Forbidden: Admin access required (Officer only)" }, { status: 403 })
+        error: json(
+          {
+            error: requiredPermission
+              ? `Forbidden: Missing required permission (${requiredPermission})`
+              : "Forbidden: Admin access required"
+          },
+          { status: 403 }
+        )
       };
     }
 
-    return auth;
+    return { ...auth, permissions };
   } catch (e: any) {
     return {
       error: json({ error: "Admin check failed", message: e.message }, { status: 500 })
@@ -231,7 +248,8 @@ export async function lookupUser(
       studentNo: dbUser.student_no || "",
       metadata: dbUser.metadata ?? null,
       college: dbUser.college || "",
-      program: dbUser.degree_program || ""
+      program: dbUser.degree_program || "",
+      permissions: Array.isArray(dbUser.permissions) ? dbUser.permissions : []
     };
     return {
       user,
