@@ -58,7 +58,7 @@
     callback();
   }
 
-  const receiptDetails = $derived([
+  const receiptDetails = $derived<{ label: string; value: string; mono?: boolean }[]>([
     { label: "Date Issued", value: formatDate(receiptData.dateIssued) },
     { label: "Term", value: termsState.getLabel(receiptData.termId) },
     { label: "Series Number", value: receiptData.seriesNumber, mono: true },
@@ -68,7 +68,7 @@
       ? [{ label: "Fund Account", value: fundAccountsState.getLabel(receiptData.processor) }]
       : []),
     ...(refInfo.entries.length > 0
-      ? refInfo.entries.map((e) => ({ label: e.label, value: e.value, mono: true }))
+      ? refInfo.entries.map((e) => ({ label: e.label, value: e.value ?? "", mono: true }))
       : receiptData.processor === "N/A"
         ? [{ label: "Reference Number", value: "N/A", mono: true }]
         : [])
