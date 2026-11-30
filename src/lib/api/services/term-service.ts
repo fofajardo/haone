@@ -80,6 +80,14 @@ export const termService = {
     return data ? mapRow(data) : null;
   },
 
+  async resolveTerm(term?: string): Promise<string> {
+    if (term) {
+      return term;
+    }
+    const active = await this.getActiveTerm();
+    return active ? String(active.termId) : "";
+  },
+
   async upsertTerm(record: TermRecord): Promise<TermRecord> {
     if (!supabase) {
       throw new Error("Supabase client not initialized");
