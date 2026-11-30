@@ -25,7 +25,7 @@
 
   let isEarned = $derived(
     allLogs.some((l) => {
-      return l.achievementId === id && l.accountId === currentResidentId;
+      return l.achievementId === id && l.residentId === currentResidentId;
     })
   );
 
@@ -67,7 +67,7 @@
       });
       earners = logsForThis.map((l) => {
         return {
-          residentId: l.accountId,
+          residentId: l.residentId,
           name: l.displayName || "Anonymous",
           date: l.date,
           isPublic: l.isPublic ?? true

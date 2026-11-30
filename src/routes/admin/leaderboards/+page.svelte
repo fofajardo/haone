@@ -50,10 +50,10 @@
 
       achievements = achievementRows;
       logs = logRows.map((log) => {
-        const isPublic = publicMap.get(log.accountId) !== false;
+        const isPublic = publicMap.get(log.residentId) !== false;
         return {
           ...log,
-          displayName: isPublic ? userMap.get(log.accountId) || "Resident" : "Private Player",
+          displayName: isPublic ? userMap.get(log.residentId) || "Resident" : "Private Player",
           isPublic
         };
       });

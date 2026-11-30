@@ -63,13 +63,13 @@
         return;
       }
 
-      const existing = rowMap.get(log.accountId);
+      const existing = rowMap.get(log.residentId);
       const isPublic = log.isPublic === true;
       const displayName = isPublic ? log.displayName || "RESIDENT" : "MYSTERY RESIDENT";
 
       if (!existing) {
-        rowMap.set(log.accountId, {
-          residentId: log.accountId,
+        rowMap.set(log.residentId, {
+          residentId: log.residentId,
           displayName,
           isPublic,
           points: achievement.points || 0,

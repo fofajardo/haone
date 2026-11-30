@@ -60,7 +60,7 @@
           if (!currentResidentId && !auth.userId) {
             return false;
           }
-          return currentResidentId && l.accountId === currentResidentId;
+          return currentResidentId && l.residentId === currentResidentId;
         })
         .map((l) => l.achievementId)
     )
@@ -139,10 +139,10 @@
         {#each earnedAchievements as a}
           {@const userLog = logs.find(
             (l) =>
-              l.achievementId === a.id && currentResidentId && l.accountId === currentResidentId
+              l.achievementId === a.id && currentResidentId && l.residentId === currentResidentId
           )}
           {@const uniqueEarnersCount = new Set(
-            logs.filter((l) => l.achievementId === a.id).map((l) => l.accountId)
+            logs.filter((l) => l.achievementId === a.id).map((l) => l.residentId)
           ).size}
           <div>
             <AchievementCard

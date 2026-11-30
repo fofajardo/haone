@@ -75,8 +75,8 @@
         .map((r: ResidentRecord) => {
           return {
             id: crypto.randomUUID(),
-            recorderId: currentUserId,
-            accountId: r.residentId,
+            creatorId: currentUserId,
+            residentId: r.residentId,
             achievementId: selectedAchievementId,
             date: new Date().toISOString().split("T")[0]
           };

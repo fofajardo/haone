@@ -332,8 +332,8 @@ export interface AchievementRecord {
 
 export interface AchievementLogRecord {
   id: string;
-  recorderId: string;
-  accountId: string;
+  creatorId: string;
+  residentId: string;
   date: string;
   achievementId: string;
   termId?: number | null;

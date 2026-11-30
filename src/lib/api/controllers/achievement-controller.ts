@@ -91,7 +91,7 @@ export async function deleteAchievement(id: string) {
 export async function awardAchievement(data: AchievementLogRecord) {
   const currentLogs = await fetchAchievementLogs();
   const isDuplicate = currentLogs.some(
-    (l) => l.accountId === data.accountId && l.achievementId === data.achievementId
+    (l) => l.residentId === data.residentId && l.achievementId === data.achievementId
   );
 
   if (isDuplicate) {
@@ -112,7 +112,7 @@ export async function awardAchievementBatch(records: AchievementLogRecord[]) {
   const currentLogs = await fetchAchievementLogs();
   for (const data of records) {
     const isDuplicate = currentLogs.some(
-      (l) => l.accountId === data.accountId && l.achievementId === data.achievementId
+      (l) => l.residentId === data.residentId && l.achievementId === data.achievementId
     );
     if (!isDuplicate) {
       await achievementService.awardAchievement(data);

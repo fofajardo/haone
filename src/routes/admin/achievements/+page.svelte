@@ -174,7 +174,7 @@
     <div class="flex flex-col gap-2.5">
       {#each filteredAchievements as a}
         {@const uniqueEarnersCount = new Set(
-          logs.filter((l) => l.achievementId === a.id).map((l) => l.accountId)
+          logs.filter((l) => l.achievementId === a.id).map((l) => l.residentId)
         ).size}
         <div>
           <AchievementCard

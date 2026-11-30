@@ -1223,8 +1223,8 @@ class MigrationBuilder:
             if not r:
                 continue
             raw_id = r[0] if len(r) > 0 and r[0] else None
-            recorder_id = self.resolve_user_id(r[1]) if len(r) > 1 else None
-            account_id = self.resolve_user_id(r[2]) if len(r) > 2 else None
+            creator_id = self.resolve_user_id(r[1]) if len(r) > 1 else None
+            resident_id = self.resolve_user_id(r[2]) if len(r) > 2 else None
             date_val = parse_date(r[3]) if len(r) > 3 else None
             ach_id_raw = r[4].strip() if len(r) > 4 and r[4] else None
             term = self.resolve_period(r[5]) if len(r) > 5 and r[5] else None
@@ -1242,7 +1242,7 @@ class MigrationBuilder:
                 uid = str(uuid.uuid4())
 
             inserts.append(
-                f"({sql_uuid(uid)}, {sql_uuid(recorder_id)}, {sql_uuid(account_id)}, "
+                f"({sql_uuid(uid)}, {sql_uuid(creator_id)}, {sql_uuid(resident_id)}, "
                 f"{sql_str(date_val) if date_val else 'CURRENT_DATE'}, {sql_uuid(ach_id_raw)}, {sql_str(term)})"
             )
 
@@ -1251,7 +1251,7 @@ class MigrationBuilder:
                 "-- ── achievement_records ────────────────────────────────────"
             )
             self.sql_lines.append(
-                "INSERT INTO achievement_records (id, recorder_id, account_id, date, achievement_id, term_id)\n"
+                "INSERT INTO achievement_records (id, creator_id, resident_id, date, achievement_id, term_id)\n"
                 "VALUES\n  " + ",\n  ".join(inserts) + "\n"
                 "ON CONFLICT (id) DO NOTHING;\n"
             )
@@ -1554,7 +1554,7 @@ class MigrationBuilder:
             if not r:
                 continue
             raw_id = r[0] if len(r) > 0 and r[0] else None
-            recorder_id = self.resolve_user_id(r[1]) if len(r) > 1 else None
+            creator_id = self.resolve_user_id(r[1]) if len(r) > 1 else None
             res_id = self.resolve_user_id(r[2]) if len(r) > 2 else None
             if not res_id:
                 continue
@@ -1583,7 +1583,7 @@ class MigrationBuilder:
                 uid = str(uuid.uuid4())
 
             inserts.append(
-                f"({sql_uuid(uid)}, {sql_uuid(recorder_id)}, {sql_uuid(res_id)}, {sql_str(period)}, "
+                f"({sql_uuid(uid)}, {sql_uuid(creator_id)}, {sql_uuid(res_id)}, {sql_str(period)}, "
                 f"{sql_str(raw_type)}, {sql_str(ip)}, {sql_str(notes)})"
             )
 
@@ -1592,7 +1592,7 @@ class MigrationBuilder:
                 "-- ── static_ip ──────────────────────────────────────────────"
             )
             self.sql_lines.append(
-                "INSERT INTO static_ip (id, recorder_id, resident_id, term_id, type, ip, notes)\n"
+                "INSERT INTO static_ip (id, creator_id, resident_id, term_id, type, ip, notes)\n"
                 "VALUES\n  " + ",\n  ".join(inserts) + "\n"
                 "ON CONFLICT (ip, term_id) DO NOTHING;\n"
             )

@@ -112,7 +112,7 @@ export const achievementService = {
     if (isPaginated) {
       let query = supabase.from("achievement_records").select("*", { count: "exact" });
       if (residentId) {
-        query = query.eq("account_id", residentId);
+        query = query.eq("resident_id", residentId);
       }
       query = query.order("created_at", { ascending: true }).order("id", { ascending: true });
       const start = (options!.page! - 1) * options!.pageSize!;
@@ -131,7 +131,7 @@ export const achievementService = {
           fetchAllSupabaseRows(() => {
             let query = sb.from("achievement_records").select("*");
             if (residentId) {
-              query = query.eq("account_id", residentId);
+              query = query.eq("resident_id", residentId);
             }
             return query.order("date", { ascending: true }).order("id", { ascending: true });
           }),
@@ -141,8 +141,8 @@ export const achievementService = {
 
     const items: AchievementLogRecord[] = data.map((row: any) => ({
       id: row.id,
-      recorderId: row.recorder_id,
-      accountId: row.account_id,
+      creatorId: row.creator_id,
+      residentId: row.resident_id,
       date: row.date,
       achievementId: row.achievement_id,
       termId: row.term_id ?? null
@@ -235,8 +235,8 @@ export const achievementService = {
     }
     const { error } = await supabase.from("achievement_records").insert({
       id: data.id || crypto.randomUUID(),
-      recorder_id: data.recorderId,
-      account_id: data.accountId,
+      creator_id: data.creatorId,
+      resident_id: data.residentId,
       date: data.date,
       achievement_id: data.achievementId,
       term_id: data.termId ?? null
@@ -267,8 +267,8 @@ export const achievementService = {
     }
     const toInsert = records.map((r) => ({
       id: r.id || crypto.randomUUID(),
-      recorder_id: r.recorderId,
-      account_id: r.accountId,
+      creator_id: r.creatorId,
+      resident_id: r.residentId,
       date: r.date,
       achievement_id: r.achievementId,
       term_id: r.termId ?? null

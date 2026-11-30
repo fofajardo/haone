@@ -150,8 +150,8 @@
 
       earners = achievementLogs.map((l) => {
         return {
-          residentId: l.accountId,
-          name: userMap.get(l.accountId) || "Resident",
+          residentId: l.residentId,
+          name: userMap.get(l.residentId) || "Resident",
           date: l.date,
           isPublic: true
         };
