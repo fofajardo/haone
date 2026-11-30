@@ -166,7 +166,7 @@
   const fees = $derived(transaction ? getJournalActiveItems(transaction, feeCodesState.list) : []);
 
   const total = $derived(fees.reduce((sum: number, f: { amount: number }) => sum + f.amount, 0));
-  const mopInfo = $derived(transaction ? parseRef(transaction.mopRefNo) : null);
+  const mopInfo = $derived(transaction ? parseRef(transaction.paymentReferences) : null);
 
   const isSpecialType = $derived.by(() => {
     if (!transaction) {
@@ -461,26 +461,18 @@
                   {transaction.receipt?.id || "—"}
                 </p>
               </div>
-              {#if mopInfo}
+              {#if mopInfo && mopInfo.entries.length > 0}
                 <div class="grid grid-cols-2 gap-4 border-t border-border pt-4">
-                  <div class="space-y-1.5">
-                    <Label class="text-xs font-bold text-muted-foreground uppercase">
-                      Reference Number
-                    </Label>
-                    <p class="font-mono text-sm leading-none font-bold text-foreground/80">
-                      {mopInfo.reference}
-                    </p>
-                  </div>
-                  {#if mopInfo.invoice}
+                  {#each mopInfo.entries as entry (entry.key)}
                     <div class="space-y-1.5">
                       <Label class="text-xs font-bold text-muted-foreground uppercase">
-                        InstaPay Invoice Number
+                        {entry.label}
                       </Label>
                       <p class="font-mono text-sm leading-none font-bold text-foreground/80">
-                        {mopInfo.invoice}
+                        {entry.value}
                       </p>
                     </div>
-                  {/if}
+                  {/each}
                 </div>
               {/if}
             </div>

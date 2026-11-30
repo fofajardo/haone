@@ -1,5 +1,6 @@
 <script lang="ts">
   import { formatAccounting } from "$utils/formatters";
+  import { formatPaymentReferences } from "$utils/parsers";
   import { translateTransactionType } from "$utils/translators";
   import { getJournalActiveItems, type JournalRecord, type PaymentRequestRecord } from "$lib/types";
   import { feeCodesState } from "$state/fee-codes.svelte";
@@ -30,9 +31,8 @@
     <div class="flex flex-col">
       <span class="">{fundAccountsState.getLabel(record.mop)}</span>
       <span class="text-muted-foreground">
-        {"mopRefNo" in record && record.mopRefNo && record.mopRefNo !== "N/A"
-          ? record.mopRefNo
-          : "No Reference Code"}
+        {("paymentReferences" in record && formatPaymentReferences(record.paymentReferences)) ||
+          "No Reference Code"}
       </span>
     </div>
   {:else}

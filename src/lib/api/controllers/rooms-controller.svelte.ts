@@ -581,7 +581,7 @@ export async function manualDelistResident(
             type: pmtWaived,
             notes: noteLabel,
             notesPrivate: "",
-            mopRefNo: "",
+            paymentReferences: null,
             receipt: {
               id: crypto.randomUUID(),
               groupId,

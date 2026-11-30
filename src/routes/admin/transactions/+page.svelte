@@ -6,7 +6,7 @@
   import { settings } from "$state/settings.svelte";
   import { fetchJournalEntries, batchAuditEntries } from "$api/controllers/journal-controller";
   import { fundAccountService } from "$api/services/fund-account-service";
-  import { parseDateWeight } from "$utils/parsers";
+  import { parseDateWeight, paymentReferencesMatchSearch } from "$utils/parsers";
   import { Combobox } from "$ui/combobox";
   import { Button } from "$ui/button";
   import * as InputGroup from "$ui/input-group";
@@ -144,7 +144,7 @@
           r.name?.toLowerCase().includes(search) ||
           r.account?.toLowerCase().includes(search) ||
           r.notes?.toLowerCase().includes(search) ||
-          r.mopRefNo?.toLowerCase().includes(search)
+          paymentReferencesMatchSearch(r.paymentReferences, search)
         );
       })
       .filter((r) => tableSync.filters!.type === "ALL" || r.type === tableSync.filters!.type)

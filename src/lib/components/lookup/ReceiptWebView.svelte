@@ -42,7 +42,7 @@
     onShareQR
   }: Props = $props();
 
-  const refInfo = $derived(parseRef(receiptData.referenceNumber));
+  const refInfo = $derived(parseRef(receiptData.paymentReferences));
   const activeBranding = $derived(brandingState.profile);
 
   let clickedAction = $state<string | null>(null);
@@ -65,14 +65,13 @@
     { label: "Received From", value: receiptData.receivedFrom },
     { label: "Received By", value: receiptData.receivedBy },
     ...(receiptData.processor === "N/A"
-      ? [
-          { label: "Fund Account", value: fundAccountsState.getLabel(receiptData.processor) },
-          { label: "Reference Number", value: refInfo.reference, mono: true }
-        ]
+      ? [{ label: "Fund Account", value: fundAccountsState.getLabel(receiptData.processor) }]
       : []),
-    ...(refInfo.invoice
-      ? [{ label: "InstaPay Invoice No.", value: refInfo.invoice, mono: true }]
-      : [])
+    ...(refInfo.entries.length > 0
+      ? refInfo.entries.map((e) => ({ label: e.label, value: e.value, mono: true }))
+      : receiptData.processor === "N/A"
+        ? [{ label: "Reference Number", value: "N/A", mono: true }]
+        : [])
   ]);
 </script>
 

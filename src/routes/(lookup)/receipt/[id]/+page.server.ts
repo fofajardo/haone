@@ -147,7 +147,7 @@ export const actions: Actions = {
           dateIssued: receipt?.date_issued || new Date().toISOString().split("T")[0],
           paymentDate: groupRow.date,
           processor: processorLabel,
-          referenceNumber: groupRow.mop_ref_no || "N/A",
+          paymentReferences: groupRow.payment_references ?? null,
           period: groupRow.period || "",
           seriesNumber: prRefNo,
           receivedFrom,

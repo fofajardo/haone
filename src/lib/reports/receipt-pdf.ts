@@ -27,7 +27,7 @@ export async function exportReceiptPDF(receiptData: ReceiptData, qrDataUrl: stri
   const letterheadData = await imgToDataUrl(profile.letterheadUrl);
   const qrImage = qrDataUrl ? await imgToDataUrl(qrDataUrl) : "";
 
-  const refInfo = parseRef(receiptData.referenceNumber);
+  const refInfo = parseRef(receiptData.paymentReferences);
 
   const docDefinition: TDocumentDefinitions = {
     pageSize: "A4",
@@ -62,10 +62,9 @@ export async function exportReceiptPDF(receiptData: ReceiptData, qrDataUrl: stri
               { text: "Fund Account", bold: true },
               { text: fundAccountsState.getLabel(receiptData.processor) }
             ],
-            [{ text: "Reference Number", bold: true }, { text: refInfo.reference }],
-            ...(refInfo.invoice
-              ? [[{ text: "InstaPay Invoice No.", bold: true }, { text: refInfo.invoice }]]
-              : []),
+            ...(refInfo.entries.length > 0
+              ? refInfo.entries.map((e) => [{ text: e.label, bold: true }, { text: e.value }])
+              : [[{ text: "Reference Number", bold: true }, { text: "N/A" }]]),
             [{ text: "Period", bold: true }, { text: termsState.getLabel(receiptData.period) }],
             [{ text: "Series Number", bold: true }, { text: receiptData.seriesNumber }],
             [

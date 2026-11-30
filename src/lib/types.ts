@@ -54,11 +54,26 @@ export interface ReceiptItem {
   amount: number;
 }
 
+export type PaymentReferenceKey =
+  "ref" | "ref_2" | "instapay" | "lbp" | "maya" | "bpi_otc" | "bdo" | "url" | (string & {});
+export type PaymentReferences = Record<string, string>;
+
+export const PAYMENT_REFERENCE_LABELS: Record<string, string> = {
+  ref: "Reference Number",
+  ref_2: "Reference Number (Secondary)",
+  instapay: "InstaPay Invoice Number",
+  lbp: "Reference ID (LBP)",
+  maya: "Reference ID (MAYA PHILIPPINES, INC)",
+  bpi_otc: "Reference ID (BPI OTC DEPOSIT)",
+  bdo: "Reference ID (BDO)",
+  url: "Reference URL"
+};
+
 export interface ReceiptData {
   dateIssued: string;
   paymentDate: string;
   processor: string;
-  referenceNumber: string;
+  paymentReferences: PaymentReferences | null;
   period: string;
   seriesNumber: string;
   receivedFrom: string;
@@ -186,7 +201,7 @@ export interface JournalGroupRecord {
   type: string;
   notes: string;
   notesPrivate: string;
-  mopRefNo: string;
+  paymentReferences: PaymentReferences | null;
   wasAudited: boolean;
   items: JournalItemRecord[];
   receipt?: AcknowledgmentReceiptRecord | null;

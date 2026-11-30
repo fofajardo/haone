@@ -81,7 +81,7 @@
               : p.type,
           notes: p.notes || "",
           notesPrivate: "",
-          mopRefNo: "",
+          paymentReferences: null,
           receipt: null,
           creatorName: auth.displayNameLastFirst || "",
           name: resident?.name || user?.displayName || "",
@@ -194,7 +194,13 @@
       type: formData.type,
       notes: formData.notes,
       notesPrivate: formData.notesPrivate,
-      mopRefNo: formData.mopRefNo,
+      paymentReferences: Array.isArray(formData.paymentRefs)
+        ? Object.fromEntries(
+            formData.paymentRefs
+              .filter((r: { key: string; value: string }) => r.key && r.value.trim())
+              .map((r: { key: string; value: string }) => [r.key, r.value.trim()])
+          )
+        : null,
       name: formData.accountName,
       stno: formData.accountStNo
     };

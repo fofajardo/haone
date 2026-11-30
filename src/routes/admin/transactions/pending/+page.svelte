@@ -11,7 +11,7 @@
     fetchJournalEntries,
     updateJournalReceiptInfo
   } from "$api/controllers/journal-controller";
-  import { parseDateWeight } from "$utils/parsers";
+  import { parseDateWeight, paymentReferencesMatchSearch } from "$utils/parsers";
   import * as InputGroup from "$ui/input-group";
   import { Label } from "$ui/label/index.js";
   import { Button } from "$ui/button/index.js";
@@ -50,7 +50,7 @@
         r.name?.toLowerCase().includes(search) ||
         r.account?.toLowerCase().includes(search) ||
         r.notes?.toLowerCase().includes(search) ||
-        r.mopRefNo?.toLowerCase().includes(search)
+        paymentReferencesMatchSearch(r.paymentReferences, search)
       );
     });
   });
@@ -107,7 +107,7 @@
         dateIssued,
         paymentDate: record.date,
         processor: record.mop,
-        referenceNumber: record.mopRefNo || "N/A",
+        paymentReferences: record.paymentReferences ?? null,
         period: record.period,
         seriesNumber: prRefNo,
         receivedFrom: record.name || "N/A",

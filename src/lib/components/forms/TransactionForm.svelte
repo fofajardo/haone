@@ -7,7 +7,7 @@
   import { fetchJournalEntries } from "$api/controllers/journal-controller";
   import { termService } from "$api/services/term-service";
   import { termsState } from "$state/terms.svelte";
-  import { parseRef } from "$utils/parsers";
+  import { cleanPaymentReferences } from "$utils/parsers";
   import {
     formatAccountName,
     formatAmount,
@@ -29,7 +29,9 @@
     Eye,
     Save,
     ArrowLeftToLine,
-    TriangleAlert
+    TriangleAlert,
+    Plus,
+    Trash
   } from "@lucide/svelte";
   import { Checkbox } from "$ui/checkbox";
   import ContentHeader from "$components/content/ContentHeader.svelte";
@@ -43,6 +45,7 @@
   import { feeCodesState } from "$state/fee-codes.svelte";
   import {
     FeeCode,
+    PAYMENT_REFERENCE_LABELS,
     TransactionType,
     TRANSACTION_TYPE_OPTIONS,
     TRANSACTION_TYPE_FUNDS_ONLY,
@@ -138,8 +141,7 @@
     type: TransactionType.COLLECTION,
     notes: "",
     notesPrivate: "",
-    mopRefNo: "",
-    instapayInvoice: "",
+    paymentRefs: [{ key: "ref", value: "" }] as { key: string; value: string }[],
     receiptUrl: "",
     prDateIssued: "",
     prRefNo: ""
@@ -325,7 +327,12 @@
       }
 
       if (initialData) {
-        const mopRefInfo = parseRef(initialData.mopRefNo);
+        const existingRefs = initialData.paymentReferences
+          ? Object.entries(initialData.paymentReferences).map(([key, value]) => ({
+              key,
+              value: String(value ?? "")
+            }))
+          : [];
         const initialFees = Object.fromEntries(
           feeCodesState.codes.map((code) => [
             code,
@@ -350,8 +357,7 @@
               ?.value as TransactionType) || initialData.type,
           notes: initialData.notes,
           notesPrivate: initialData.notesPrivate,
-          mopRefNo: mopRefInfo.reference || initialData.mopRefNo,
-          instapayInvoice: mopRefInfo.invoice || "",
+          paymentRefs: existingRefs.length > 0 ? existingRefs : [{ key: "ref", value: "" }],
           receiptUrl: initialData.receipt?.receiptUrl || "",
           prDateIssued: initialData.receipt?.dateIssued || "",
           prRefNo: initialData.receipt?.id || ""
@@ -540,9 +546,13 @@
     error = null;
 
     try {
-      const mopRefNo = formData.instapayInvoice
-        ? `${formData.mopRefNo};${formData.instapayInvoice}`
-        : formData.mopRefNo;
+      const paymentReferences = cleanPaymentReferences(
+        Object.fromEntries(
+          formData.paymentRefs
+            .filter((r) => r.key && r.value.trim())
+            .map((r) => [r.key, r.value.trim()])
+        )
+      );
 
       if (formData.type === TransactionType.FUND_TRANSFER) {
         const fromId = mode === "edit" && initialData ? initialData.id : crypto.randomUUID();
@@ -562,7 +572,7 @@
           type: TransactionType.TRANSFER_FROM,
           notes: formData.notes,
           notesPrivate: formData.notesPrivate,
-          mopRefNo,
+          paymentReferences,
           receipt: null,
           wasAudited: mode === "edit" && initialData?.wasAudited ? true : false,
           creatorId: formData.creatorId || "",
@@ -579,7 +589,7 @@
           type: TransactionType.TRANSFER_TO,
           notes: formData.notes,
           notesPrivate: formData.notesPrivate,
-          mopRefNo,
+          paymentReferences,
           receipt: null,
           wasAudited: false,
           creatorId: formData.creatorId || "",
@@ -637,10 +647,10 @@
         formData.type === TransactionType.WAIVED || formData.type === TransactionType.DISCREPANCY
           ? ""
           : formData.mop;
-      const entryMopRef =
+      const entryPaymentReferences =
         formData.type === TransactionType.WAIVED || formData.type === TransactionType.DISCREPANCY
-          ? ""
-          : mopRefNo;
+          ? null
+          : paymentReferences;
 
       const mainEntry: Partial<JournalRecord> = {
         id: entryId,
@@ -650,7 +660,7 @@
         type: mappedType,
         notes: formData.notes,
         notesPrivate: formData.notesPrivate,
-        mopRefNo: entryMopRef,
+        paymentReferences: entryPaymentReferences,
         receipt: needsPr
           ? {
               id: formData.prRefNo || initialData?.receipt?.id || crypto.randomUUID(),
@@ -684,7 +694,7 @@
           type: mappedCarryoverType,
           notes: "",
           notesPrivate: "",
-          mopRefNo: entryMopRef,
+          paymentReferences: entryPaymentReferences,
           receipt: null,
           wasAudited: false,
           creatorId: formData.creatorId || "",
@@ -1002,22 +1012,74 @@
             {/if}
 
             {#if formData.type !== TransactionType.WAIVED && formData.type !== TransactionType.DISCREPANCY}
-              <div class="grid gap-6 md:grid-cols-2">
-                <div class="space-y-1.5">
-                  <Label>Reference Number</Label>
-                  <Input
-                    bind:value={formData.mopRefNo}
-                    disabled={isMissingRequiredResident || isSubmitting}
-                    placeholder="e.g., Transaction ID"
-                  />
+              {@const usedRefKeys = new Set(formData.paymentRefs.map((r) => r.key))}
+              {@const nextAvailableRefKey = Object.keys(PAYMENT_REFERENCE_LABELS).find(
+                (k) => !usedRefKeys.has(k)
+              )}
+              <div class="space-y-3">
+                <div class="flex items-center justify-between">
+                  <Label>Payment References</Label>
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    size="sm"
+                    disabled={isMissingRequiredResident || isSubmitting || !nextAvailableRefKey}
+                    icon={Plus}
+                    onclick={() => {
+                      if (!nextAvailableRefKey) {
+                        return;
+                      }
+                      formData.paymentRefs = [
+                        ...formData.paymentRefs,
+                        { key: nextAvailableRefKey, value: "" }
+                      ];
+                    }}
+                  >
+                    Add
+                  </Button>
                 </div>
-                <div class="space-y-1.5">
-                  <Label>InstaPay Invoice Number</Label>
-                  <Input
-                    bind:value={formData.instapayInvoice}
-                    disabled={isMissingRequiredResident || isSubmitting}
-                    placeholder="Optional"
-                  />
+                <div class="space-y-2">
+                  {#each formData.paymentRefs as refItem, idx (idx)}
+                    {@const refTypeOptions = [
+                      ...Object.entries(PAYMENT_REFERENCE_LABELS)
+                        .filter(([key]) => key === refItem.key || !usedRefKeys.has(key))
+                        .map(([value, label]) => ({
+                          value,
+                          label
+                        })),
+                      ...(refItem.key && !(refItem.key in PAYMENT_REFERENCE_LABELS)
+                        ? [{ value: refItem.key, label: refItem.key }]
+                        : [])
+                    ]}
+                    <div class="flex items-center gap-2">
+                      <div class="w-56 shrink-0">
+                        <Combobox
+                          bind:value={refItem.key}
+                          options={refTypeOptions}
+                          disabled={isMissingRequiredResident || isSubmitting}
+                          class="w-full"
+                        />
+                      </div>
+                      <Input
+                        bind:value={refItem.value}
+                        disabled={isMissingRequiredResident || isSubmitting}
+                        class="flex-1 font-mono"
+                      />
+                      {#if formData.paymentRefs.length > 1}
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon"
+                          disabled={isMissingRequiredResident || isSubmitting}
+                          onclick={() => {
+                            formData.paymentRefs = formData.paymentRefs.filter((_, i) => i !== idx);
+                          }}
+                        >
+                          <Trash class="h-4 w-4 text-muted-foreground" />
+                        </Button>
+                      {/if}
+                    </div>
+                  {/each}
                 </div>
               </div>
             {/if}

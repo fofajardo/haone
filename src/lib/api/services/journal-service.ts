@@ -7,7 +7,7 @@ import {
 } from "$lib/types";
 import { auth } from "$state/auth.svelte";
 import { parseCSVAmount } from "$utils/math";
-import { getLocalDateString, isUuid, parseDbDate } from "$utils/parsers";
+import { cleanPaymentReferences, getLocalDateString, isUuid, parseDbDate } from "$utils/parsers";
 import {
   assertSupabaseFound,
   cachedQuery,
@@ -55,7 +55,7 @@ export function buildJournalInsertPayload(
     type: data.type,
     notes: data.notes,
     notes_private: data.notesPrivate,
-    mop_ref_no: data.mopRefNo,
+    payment_references: cleanPaymentReferences(data.paymentReferences),
     was_audited: data.wasAudited ?? false
   };
 
@@ -266,7 +266,7 @@ export const journalService = {
         type: group.type || "",
         notes: group.notes || "",
         notesPrivate: group.notes_private || "",
-        mopRefNo: group.mop_ref_no || "",
+        paymentReferences: group.payment_references ?? null,
         creatorName: creatorUser?.display_name || "",
         name: accountUser?.display_name || "",
         stno: accountUser?.student_no || "",
@@ -444,8 +444,8 @@ export const journalService = {
     if (data.notesPrivate !== undefined) {
       payload.notes_private = data.notesPrivate;
     }
-    if (data.mopRefNo !== undefined) {
-      payload.mop_ref_no = data.mopRefNo;
+    if (data.paymentReferences !== undefined) {
+      payload.payment_references = cleanPaymentReferences(data.paymentReferences);
     }
     if (data.wasAudited !== undefined) {
       payload.was_audited = data.wasAudited;

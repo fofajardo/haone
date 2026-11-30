@@ -1,12 +1,58 @@
-export function parseRef(ref: string) {
-  if (!ref) {
-    return { reference: "N/A", invoice: null };
+import { PAYMENT_REFERENCE_LABELS, type PaymentReferences } from "$lib/types";
+
+export function cleanPaymentReferences(
+  refs: PaymentReferences | null | undefined
+): PaymentReferences | null {
+  if (!refs) {
+    return null;
   }
-  const parts = ref.split(";").map((p) => p.trim());
+  const out: PaymentReferences = {};
+  for (const [key, val] of Object.entries(refs)) {
+    const trimmed = String(val ?? "").trim();
+    if (trimmed && trimmed.toUpperCase() !== "N/A") {
+      out[key] = trimmed;
+    }
+  }
+  return Object.keys(out).length > 0 ? out : null;
+}
+
+export function parseRef(refs: PaymentReferences | null | undefined) {
+  if (!refs || Object.keys(refs).length === 0) {
+    return {
+      reference: "N/A",
+      invoice: null as string | null,
+      entries: [] as { key: string; label: string; value: string }[]
+    };
+  }
+  const entries = Object.entries(refs).map(([key, value]) => ({
+    key,
+    label: PAYMENT_REFERENCE_LABELS[key] ?? key,
+    value
+  }));
+  const primaryRef = refs.ref || entries.find((e) => e.key !== "instapay")?.value || "N/A";
   return {
-    reference: parts[0] || "N/A",
-    invoice: parts[1] || null
+    reference: primaryRef,
+    invoice: refs.instapay || null,
+    entries
   };
+}
+
+export function formatPaymentReferences(refs: PaymentReferences | null | undefined): string {
+  if (!refs) {
+    return "";
+  }
+  return Object.values(refs).join(" · ");
+}
+
+export function paymentReferencesMatchSearch(
+  refs: PaymentReferences | null | undefined,
+  query: string
+): boolean {
+  if (!refs || !query) {
+    return false;
+  }
+  const q = query.toLowerCase();
+  return Object.values(refs).some((v) => String(v).toLowerCase().includes(q));
 }
 
 export function parseDateWeight(dateStr: any): number {

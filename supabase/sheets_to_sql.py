@@ -9,6 +9,7 @@ Usage:
 import argparse
 import csv
 import glob
+import json
 import os
 import re
 import sys
@@ -320,6 +321,118 @@ def parse_tags(val: str | None) -> list[str] | None:
     delim = ":" if ":" in val else ","
     tags = [t.strip() for t in val.split(delim) if t.strip()]
     return tags if tags else None
+
+
+def parse_mop_ref_no(val: str | None) -> dict[str, str] | None:
+    """
+    Parse legacy mop_ref_no string into a keyed dict for JSONB storage.
+    Handles ';', ';;', and ':' delimiters, strips empty/'N/A' placeholders,
+    detects swapped 6-digit InstaPay codes, and handles multi-ref entries.
+    """
+    if not val:
+        return None
+    cleaned = str(val).strip()
+    if not cleaned or cleaned.upper() == "N/A":
+        return None
+
+    def is_bank_ref(s: str) -> bool:
+        return s.upper().startswith("MBA") or (
+            len(s) >= 10 and any(ch.isalpha() for ch in s)
+        )
+
+    def is_six_digit_instapay(s: str) -> bool:
+        return len(s) == 6 and s.isdigit()
+
+    def classify_ref_key(tok: str) -> str:
+        upper = tok.upper()
+        if upper.startswith("MBA"):
+            return "lbp"
+        if upper.startswith("BPI DEPOSIT"):
+            return "bpi_otc"
+        if upper.startswith("BN-"):
+            return "bdo"
+        if re.match(r"^[0-9A-Fa-f]{4} [0-9A-Fa-f]{4} [0-9A-Fa-f]{4}$", tok):
+            return "maya"
+        return "ref"
+
+    def add_refs(target: dict[str, str], raw_ref: str) -> None:
+        subparts = (
+            [raw_ref]
+            if raw_ref.lower().startswith(("http://", "https://"))
+            else re.split(r"[,_]", raw_ref)
+        )
+        for sp in subparts:
+            tok = sp.strip()
+            if not tok or tok.upper() == "N/A":
+                continue
+            base_key = classify_ref_key(tok)
+            if base_key not in target:
+                target[base_key] = tok
+            else:
+                idx = 2
+                while f"{base_key}_{idx}" in target:
+                    idx += 1
+                target[f"{base_key}_{idx}"] = tok
+
+    if ";" in cleaned:
+        parts = cleaned.split(";")
+    elif cleaned.lower().startswith(("http://", "https://")):
+        return {"url": cleaned}
+    elif ":" in cleaned:
+        parts = cleaned.split(":")
+    else:
+        out: dict[str, str] = {}
+        add_refs(out, cleaned)
+        return out or None
+
+    if len(parts) >= 3:
+        valid_tokens = [
+            t.strip()
+            for t in parts
+            if t.strip() and t.strip().upper() != "N/A"
+        ]
+        if not valid_tokens:
+            return None
+        result: dict[str, str] = {}
+        for tok in valid_tokens:
+            if is_six_digit_instapay(tok) and "instapay" not in result:
+                result["instapay"] = tok
+            else:
+                add_refs(result, tok)
+        return result or None
+
+    p0 = parts[0].strip() if len(parts) > 0 else ""
+    p1 = parts[1].strip() if len(parts) > 1 else ""
+    if p0.upper() == "N/A":
+        p0 = ""
+    if p1.upper() == "N/A":
+        p1 = ""
+
+    if not p0 and not p1:
+        return None
+    out = {}
+    if p0 and not p1:
+        add_refs(out, p0)
+        return out or None
+    if not p0 and p1:
+        if is_bank_ref(p1):
+            add_refs(out, p1)
+        else:
+            out["instapay"] = p1
+        return out or None
+
+    # Both p0 and p1 present
+    if is_six_digit_instapay(p0) and not is_six_digit_instapay(p1):
+        add_refs(out, p1)
+        out["instapay"] = p0
+        return out
+    if is_bank_ref(p1):
+        add_refs(out, p0)
+        add_refs(out, p1)
+        return out
+    add_refs(out, p0)
+    out["instapay"] = p1
+    return out
 
 
 def legacy_period_to_term(period: str | None) -> tuple[int, str, str] | None:
@@ -1121,7 +1234,12 @@ class MigrationBuilder:
             entry_type = r[8] if len(r) > 8 and r[8] else None
             notes = r[9] if len(r) > 9 and r[9] else None
             notes_priv = r[10] if len(r) > 10 and r[10] else None
-            mop_ref_no = r[11] if len(r) > 11 and r[11] else None
+            mop_ref_no_obj = parse_mop_ref_no(r[11] if len(r) > 11 and r[11] else None)
+            mop_ref_no_sql = (
+                f"{sql_str(json.dumps(mop_ref_no_obj))}::jsonb"
+                if mop_ref_no_obj
+                else "NULL"
+            )
             pr_date_issued = parse_date(r[12]) if len(r) > 12 else None
             pr_ref_no = r[13] if len(r) > 13 and r[13] else None
             # col 14: creator_name, col 15: name, col 16: stno
@@ -1152,7 +1270,7 @@ class MigrationBuilder:
                 f"({sql_uuid(group_id)}, {sql_str(date_val) if date_val else 'CURRENT_DATE'}, "
                 f"{sql_uuid(creator_id)}, {sql_uuid(resident_id)}, {sql_fund_account_subquery(mop_code)}, "
                 f"{sql_str(period)}, {sql_str(entry_type)}, {sql_str(notes)}, {sql_str(notes_priv)}, "
-                f"{sql_str(mop_ref_no)}, {sql_bool(was_audited)})"
+                f"{mop_ref_no_sql}, {sql_bool(was_audited)})"
             )
 
             fee_components: list[tuple[str, float]] = []
@@ -1194,7 +1312,7 @@ class MigrationBuilder:
                 "-- ── journal_groups ─────────────────────────────────────────"
             )
             self.sql_lines.append(
-                "INSERT INTO journal_groups (id, date, creator_id, resident_id, fund_account_id, period, type, notes, notes_private, mop_ref_no, was_audited)\n"
+                "INSERT INTO journal_groups (id, date, creator_id, resident_id, fund_account_id, period, type, notes, notes_private, payment_references, was_audited)\n"
                 "VALUES\n  " + ",\n  ".join(group_inserts) + "\n"
                 "ON CONFLICT (id) DO NOTHING;\n"
             )
