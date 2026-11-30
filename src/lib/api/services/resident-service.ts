@@ -98,78 +98,61 @@ export const residentService = {
       return [];
     }
     const sb = supabase;
-    const accKey = term && !auth.isResident ? `table:accounts:${term}` : "table:accounts:all";
+    const termScope = term && !auth.isResident ? term : null;
+    const accKey = termScope ? `table:accounts:${termScope}` : "table:accounts:all";
+    const jgKey = termScope
+      ? `table:journal_groups_items:${termScope}`
+      : "table:journal_groups_items:all";
 
-    const [accData, usersData, journalGroups, journalItems] = await Promise.all([
+    const [accData, journalGroups] = await Promise.all([
       cachedQuery(
         accKey,
         () =>
           fetchAllSupabaseRows(() => {
-            let query = sb.from("accounts").select("*");
-            if (term && !auth.isResident) {
-              query = query.eq("term_id", term);
+            let query = sb
+              .from("accounts")
+              .select(
+                "*, resident:users!resident_id(id, email, display_name, display_name_fl, student_no, college, degree_program)"
+              );
+            if (termScope) {
+              query = query.eq("term_id", termScope);
             }
             return query.order("created_at", { ascending: true }).order("id", { ascending: true });
           }),
         { bypassCache }
       ),
-      cachedQuery(
-        "table:users_view",
-        () =>
-          fetchAllSupabaseRows(() =>
-            sb.from("users_view").select("*").order("id", { ascending: true })
-          ),
-        { bypassCache }
-      ),
       includeFinancials
         ? cachedQuery(
-            "table:journal_groups:all",
+            jgKey,
             () =>
-              fetchAllSupabaseRows(() =>
-                sb
+              fetchAllSupabaseRows(() => {
+                let query = sb
                   .from("journal_groups")
-                  .select("*")
+                  .select("id, resident_id, term_id, type, journal(id, group_id, fee_code, value)");
+                if (termScope) {
+                  query = query.eq("term_id", termScope);
+                }
+                return query
                   .order("created_at", { ascending: true })
-                  .order("id", { ascending: true })
-              ),
-            { bypassCache }
-          )
-        : Promise.resolve([]),
-      includeFinancials
-        ? cachedQuery(
-            "table:journal:all",
-            () =>
-              fetchAllSupabaseRows(() =>
-                sb
-                  .from("journal")
-                  .select("*")
-                  .order("created_at", { ascending: true })
-                  .order("id", { ascending: true })
-              ),
+                  .order("id", { ascending: true });
+              }),
             { bypassCache }
           )
         : Promise.resolve([])
     ]);
 
-    const groupMap = new Map<string, any>();
-    journalGroups.forEach((g: any) => {
-      groupMap.set(g.id, g);
-    });
-    const journalList = journalItems
-      .map((item: any) => {
-        const g = groupMap.get(item.group_id);
-        if (!g) {
-          return null;
-        }
-        return {
+    const journalList: any[] = [];
+    for (const g of journalGroups) {
+      for (const item of g.journal || []) {
+        journalList.push({
           ...g,
           id: item.id,
           group_id: item.group_id,
           fee_code: item.fee_code,
           value: item.value
-        };
-      })
-      .filter(Boolean);
+        });
+      }
+    }
 
     let currentUserId: string | null = null;
     if (auth.isResident && auth.user) {
@@ -179,11 +162,6 @@ export const residentService = {
     const targetAccounts = currentUserId
       ? accData.filter((a: any) => a.resident_id === currentUserId)
       : accData;
-
-    const userMap = new Map<string, any>();
-    usersData.forEach((u: any) => {
-      userMap.set(u.id, u);
-    });
 
     const pmtWaived = TRANSACTION_TYPE_CONFIG[TransactionType.WAIVED].val;
     const isWaivedEntry = (t: string) =>
@@ -214,7 +192,7 @@ export const residentService = {
     }
     const result = targetAccounts
       .map((row: any) => {
-        const u = userMap.get(row.resident_id) || {};
+        const u = (Array.isArray(row.resident) ? row.resident[0] : row.resident) || {};
         const termId: number = row.term_id;
         const resId = (row.resident_id || "").toLowerCase();
 

@@ -157,88 +157,47 @@ export const journalService = {
     const isPaginated = !!(options?.page && options?.pageSize);
 
     const filterKey = filters ? JSON.stringify(filters) : "all";
-    const [groups, itemRows, usersData, receipts] = await Promise.all([
-      cachedQuery(
-        `table:journal_groups:${filterKey}`,
-        () =>
-          fetchAllSupabaseRows(() =>
-            applyFilters(sb.from("journal_groups").select("*"), filters)
-              .order("created_at", { ascending: true })
-              .order("id", { ascending: true })
-          ),
-        { bypassCache }
-      ),
-      cachedQuery(
-        "table:journal:all",
-        () =>
-          fetchAllSupabaseRows(() =>
+    const groups = await cachedQuery(
+      `table:journal_groups:${filterKey}`,
+      () =>
+        fetchAllSupabaseRows(() =>
+          applyFilters(
             sb
-              .from("journal")
-              .select("*")
-              .order("created_at", { ascending: true })
-              .order("id", { ascending: true })
-          ),
-        { bypassCache }
-      ),
-      cachedQuery(
-        "table:users_view",
-        () =>
-          fetchAllSupabaseRows(() =>
-            sb.from("users_view").select("*").order("id", { ascending: true })
-          ),
-        { bypassCache }
-      ),
-      cachedQuery(
-        "table:acknowledgment_receipts:all",
-        () => fetchAllSupabaseRows(() => sb.from("acknowledgment_receipts").select("*")),
-        { bypassCache }
-      )
-    ]);
-
-    const userMap = new Map<string, any>();
-    (usersData || []).forEach((u: any) => {
-      if (u.id) {
-        userMap.set(u.id.toLowerCase().trim(), u);
-      }
-      if (u.email) {
-        userMap.set(u.email.toLowerCase().trim(), u);
-      }
-    });
-
-    const receiptMap = new Map<string, any>();
-    (receipts || []).forEach((r: any) => {
-      if (r.group_id) {
-        receiptMap.set(r.group_id, r);
-      }
-    });
-
-    const itemsByGroup = new Map<string, JournalItemRecord[]>();
-    for (const row of itemRows) {
-      const groupKey = row.group_id || row.id;
-      const val = parseCSVAmount(row.value);
-      const code = String(row.fee_code) as FeeCode;
-      const list = itemsByGroup.get(groupKey) || [];
-      const existingItem = list.find((item) => item.feeCode === code);
-      if (existingItem) {
-        existingItem.value += val;
-      } else {
-        list.push({ id: row.id, groupId: groupKey, feeCode: code, value: val });
-      }
-      itemsByGroup.set(groupKey, list);
-    }
+              .from("journal_groups")
+              .select(
+                "*, journal(id, group_id, fee_code, value), acknowledgment_receipts(id, group_id, date_issued, receipt_url), creator:users!creator_id(id, email, display_name), resident:users!resident_id(id, email, display_name, student_no)"
+              ),
+            filters
+          )
+            .order("created_at", { ascending: true })
+            .order("id", { ascending: true })
+        ),
+      { bypassCache }
+    );
 
     const allItems: JournalRecord[] = [];
 
     for (const group of groups) {
       const groupKey = group.id;
-      const items = itemsByGroup.get(groupKey) || [];
+      const items: JournalItemRecord[] = [];
+      for (const row of group.journal || []) {
+        const val = parseCSVAmount(row.value);
+        const code = String(row.fee_code) as FeeCode;
+        const existingItem = items.find((item) => item.feeCode === code);
+        if (existingItem) {
+          existingItem.value += val;
+        } else {
+          items.push({ id: row.id, groupId: groupKey, feeCode: code, value: val });
+        }
+      }
       const amount = items.reduce((sum, item) => sum + item.value, 0);
 
-      const accountId = (group.resident_id || "").toLowerCase().trim();
-      const creatorId = (group.creator_id || "").toLowerCase().trim();
-      const accountUser = userMap.get(accountId);
-      const creatorUser = userMap.get(creatorId);
-      const receiptRow = group.resident_id ? receiptMap.get(groupKey) : undefined;
+      const creatorUser = Array.isArray(group.creator) ? group.creator[0] : group.creator;
+      const accountUser = Array.isArray(group.resident) ? group.resident[0] : group.resident;
+      const rawReceipt = Array.isArray(group.acknowledgment_receipts)
+        ? group.acknowledgment_receipts[0]
+        : group.acknowledgment_receipts;
+      const receiptRow = group.resident_id ? rawReceipt : undefined;
 
       const dateIssued = receiptRow?.date_issued || "";
       const rawReceiptUrl = (receiptRow?.receipt_url || "").trim();

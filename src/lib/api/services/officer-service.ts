@@ -67,39 +67,25 @@ export const officerService = {
     }
 
     const sb = supabase;
-    const [data, usersData] = await Promise.all([
-      cachedQuery(
-        "table:officers:all",
-        () =>
-          fetchAllSupabaseRows(() =>
-            sb
-              .from("officers")
-              .select("*")
-              .order("created_at", { ascending: true })
-              .order("id", { ascending: true })
-          ),
-        { bypassCache }
-      ),
-      cachedQuery(
-        "table:users_view",
-        () =>
-          fetchAllSupabaseRows(() =>
-            sb.from("users_view").select("*").order("id", { ascending: true })
-          ),
-        { bypassCache }
-      )
-    ]);
-
-    const userMap = new Map<string, any>();
-    (usersData || []).forEach((u: any) => {
-      if (u.id) {
-        userMap.set(u.id, u);
-      }
-    });
+    const data = await cachedQuery(
+      "table:officers:all",
+      () =>
+        fetchAllSupabaseRows(() =>
+          sb
+            .from("officers")
+            .select("*, resident:users!resident_id(email)")
+            .order("created_at", { ascending: true })
+            .order("id", { ascending: true })
+        ),
+      { bypassCache }
+    );
 
     return data
       .filter((row: any) => row.resident_id)
-      .map((row: any) => mapRow(row, userMap.get(row.resident_id)));
+      .map((row: any) => {
+        const residentUser = Array.isArray(row.resident) ? row.resident[0] : row.resident;
+        return mapRow(row, residentUser);
+      });
   },
 
   async addOfficer(data: Partial<OfficerRecord>): Promise<void> {

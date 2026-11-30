@@ -44,7 +44,11 @@
 
     try {
       const [entries, mops] = await Promise.all([
-        fetchJournalEntries(undefined, undefined, bypassCache),
+        fetchJournalEntries(
+          settings.currentTermId != null ? { term: settings.currentTermId } : undefined,
+          undefined,
+          bypassCache
+        ),
         fundAccountService
           .getFundAccounts()
           .then((list) => list.map((fa) => ({ value: fa.id, label: fa.label })))

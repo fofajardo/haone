@@ -49,7 +49,9 @@ export const paymentRequestService = {
     let count = 0;
 
     if (isPaginated) {
-      let query = supabase.from("payment_requests").select("*", { count: "exact" });
+      let query = supabase
+        .from("payment_requests")
+        .select("*, resident:users!resident_id(display_name)", { count: "exact" });
       if (residentId) {
         query = query.eq("resident_id", residentId);
       }
@@ -68,7 +70,9 @@ export const paymentRequestService = {
         `table:payment_requests:${residentId || "all"}`,
         () =>
           fetchAllSupabaseRows(() => {
-            let query = sb.from("payment_requests").select("*");
+            let query = sb
+              .from("payment_requests")
+              .select("*, resident:users!resident_id(display_name)");
             if (residentId) {
               query = query.eq("resident_id", residentId);
             }
@@ -78,23 +82,6 @@ export const paymentRequestService = {
       );
     }
 
-    const sbForUsers = supabase;
-    const usersData = await cachedQuery(
-      "table:users_view",
-      () =>
-        fetchAllSupabaseRows(() =>
-          sbForUsers.from("users_view").select("*").order("id", { ascending: true })
-        ),
-      { bypassCache }
-    );
-
-    const userMap = new Map<string, string>();
-    (usersData || []).forEach((u: any) => {
-      if (u.id) {
-        userMap.set(u.id, u.display_name || "");
-      }
-    });
-
     const items: PaymentRequestRecord[] = data.map((row: any) => {
       const rawItems = Array.isArray(row.items) ? row.items : [];
       const mappedItems = rawItems
@@ -103,6 +90,9 @@ export const paymentRequestService = {
           value: Number(it.value ?? 0)
         }))
         .filter((it: any) => Boolean(it.feeCode) && it.value !== 0);
+
+      const residentUser = Array.isArray(row.resident) ? row.resident[0] : row.resident;
+      const name = residentUser?.display_name || "";
 
       return {
         id: row.id,
@@ -116,7 +106,7 @@ export const paymentRequestService = {
         status: (row.status || PaymentRequestStatus.PENDING).trim().toUpperCase(),
         notes: row.notes || "",
         statusReason: row.status_reason || "",
-        name: userMap.get(row.resident_id) || ""
+        name
       };
     });
 

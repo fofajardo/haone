@@ -61,7 +61,13 @@
     selectedIndices = new Set();
 
     try {
-      const [entries] = await Promise.all([fetchJournalEntries(undefined, undefined, bypassCache)]);
+      const [entries] = await Promise.all([
+        fetchJournalEntries(
+          settings.currentTermId != null ? { term: settings.currentTermId } : undefined,
+          undefined,
+          bypassCache
+        )
+      ]);
 
       const journals = Array.isArray(entries) ? entries : entries.items;
 
