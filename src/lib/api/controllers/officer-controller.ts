@@ -6,7 +6,7 @@ export async function fetchOfficers(bypassCache = false): Promise<OfficerRecord[
 }
 
 export async function addOfficer(
-  data: Omit<OfficerRecord, "raw" | "id" | "status" | "email"> & {
+  data: Omit<OfficerRecord, "id" | "status" | "email"> & {
     id?: string;
     email?: string;
     status?: OfficerStatus | string;

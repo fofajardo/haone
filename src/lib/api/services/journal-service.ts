@@ -272,8 +272,7 @@ export const journalService = {
         stno: accountUser?.student_no || "",
         wasAudited: group.was_audited || false,
         creatorId: group.creator_id || undefined,
-        accountId: group.resident_id || undefined,
-        raw: group
+        accountId: group.resident_id || undefined
       });
     }
 

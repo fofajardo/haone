@@ -221,7 +221,6 @@
             ledgerId: "",
             checkInDate: "",
             type: "",
-            raw: [],
             isOfficer: false
           });
         });
@@ -317,7 +316,6 @@
             ledgerId: res?.ledgerId || "",
             checkInDate: res?.checkInDate || "",
             type: res?.type || "",
-            raw: res?.raw || [],
             position: o.position,
             isOfficer: true
           };

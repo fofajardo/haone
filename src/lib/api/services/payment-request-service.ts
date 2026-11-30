@@ -116,8 +116,7 @@ export const paymentRequestService = {
         status: (row.status || PaymentRequestStatus.PENDING).trim().toUpperCase(),
         notes: row.notes || "",
         statusReason: row.status_reason || "",
-        name: userMap.get(row.resident_id) || "",
-        raw: row
+        name: userMap.get(row.resident_id) || ""
       };
     });
 

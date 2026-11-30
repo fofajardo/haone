@@ -22,8 +22,7 @@ export const constantsService = {
         return data.map((c: any) => ({
           key: c.key,
           value: c.value,
-          description: c.description || "",
-          raw: [c.key, c.value, c.description || ""]
+          description: c.description || ""
         }));
       },
       { bypassCache, ttlMs: 60_000 }
@@ -75,29 +74,5 @@ export const constantsService = {
       handleSupabaseError(error);
     }
     assertSupabaseFound(data, `Constant "${key}" not found`);
-  },
-
-  async batchUpdateConstants(updates: { range: string; values: any[][] }[]): Promise<void> {
-    if (!supabase) {
-      return;
-    }
-    const all = await this.fetchConstants();
-    for (const u of updates) {
-      const m = u.range.match(/(\d+)/);
-      if (!m) {
-        continue;
-      }
-      const key = all[parseInt(m[1]) - 2]?.key;
-      if (!key) {
-        continue;
-      }
-      const { error } = await supabase
-        .from("constants")
-        .update({ value: String(u.values[0]?.[0] ?? "") })
-        .eq("key", key);
-      if (error) {
-        handleSupabaseError(error);
-      }
-    }
   }
 };

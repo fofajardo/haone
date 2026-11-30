@@ -21,8 +21,7 @@ function mapRow(row: any): AnnouncementRecord {
     title: row.title,
     content: row.content,
     slug: row.slug,
-    broadcastCount: row.broadcast_count ?? 0,
-    raw: row
+    broadcastCount: row.broadcast_count ?? 0
   };
 }
 

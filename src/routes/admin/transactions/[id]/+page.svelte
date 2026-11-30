@@ -53,7 +53,6 @@
   let isLoading = $state(true);
   let isDeleting = $state(false);
   let error = $state<string | null>(null);
-  let rowIndex = $state<number | null>(null);
 
   function showSystemAccountAlert() {
     globalDialog.show(
@@ -100,7 +99,6 @@
       if (!match) {
         error = "Transaction not found in the ledger.";
       } else {
-        rowIndex = idx;
         transaction = match;
 
         try {

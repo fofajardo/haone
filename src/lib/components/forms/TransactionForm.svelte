@@ -107,8 +107,7 @@
       residentId: "",
       ledgerId: "",
       checkInDate: "",
-      type: "",
-      raw: []
+      type: ""
     };
     return [orgEntry, ...accounts];
   });

@@ -1,8 +1,6 @@
 import { journalService, type JournalFilters } from "$api/services/journal-service";
 import type { JournalRecord, PaginatedResponse, PaginationOptions } from "$lib/types";
 
-export { mapRowToJournal } from "./resident-controller";
-
 export async function fetchJournalEntries(
   filters?: JournalFilters,
   options?: PaginationOptions,

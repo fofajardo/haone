@@ -40,8 +40,7 @@ export const settingsService = {
           theme: data.theme || "system",
           isReducedMotion: data.is_reduced_motion ?? false,
           clockFormat: data.clock_format || "12h",
-          calendarView: data.calendar_view || "week",
-          raw: data
+          calendarView: data.calendar_view || "week"
         };
       },
       { bypassCache, ttlMs: 60_000 }

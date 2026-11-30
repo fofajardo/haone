@@ -11,11 +11,11 @@
     checkFeatureEnabled
   } from "$api/controllers/laundry-controller";
   import {
-    computeDisplayNames,
     fetchResidents,
     fetchUsers,
     canAccessLaundry
   } from "$api/controllers/resident-controller";
+  import { computeDisplayNames } from "$utils/formatters";
   import { settings } from "$state/settings.svelte";
   import type { LaundryRecord } from "$lib/types";
   import LaundryCalendar from "$components/residents/LaundryCalendar.svelte";

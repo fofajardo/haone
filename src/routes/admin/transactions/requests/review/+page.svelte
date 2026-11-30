@@ -91,8 +91,7 @@
           items,
           creatorId: auth.userId,
           accountId: p.residentId || user?.id || resident?.residentId || "",
-          amount: items.reduce((sum, item) => sum + item.value, 0),
-          raw: []
+          amount: items.reduce((sum, item) => sum + item.value, 0)
         } satisfies JournalRecord;
       });
 

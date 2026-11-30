@@ -84,8 +84,7 @@ export const fridgeService = {
       notes: d.notes || "",
       checkOutDate: d.check_out_date || "",
       tags: d.tags || [],
-      actionBy: d.action_by || "",
-      raw: []
+      actionBy: d.action_by || ""
     }));
 
     if (isPaginated) {

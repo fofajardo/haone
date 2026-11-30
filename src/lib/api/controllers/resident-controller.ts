@@ -7,9 +7,8 @@ import { ClearanceCertificateTemplate } from "$templates/clearance";
 import { PaymentStatusTemplate, StatementOfAccountTemplate } from "$templates/payment-status";
 
 import { parseCSVAmount } from "$utils/math";
-import { computeDisplayNames, mapRowToJournal, mapRowToResident } from "../utils/row-mappers";
 
-export { computeDisplayNames, mapRowToJournal, mapRowToResident, parseCSVAmount };
+export { parseCSVAmount };
 
 import { residentService } from "$api/services/resident-service";
 import { fetchFeatureFlagMulti } from "$api/utils/feature-flags";

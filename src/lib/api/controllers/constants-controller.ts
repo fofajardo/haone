@@ -16,9 +16,3 @@ export async function addConstant(key: string, value: string, description = ""):
 export async function updateConstant(key: string, value: string): Promise<void> {
   return constantsService.updateConstant(key, value);
 }
-
-export async function batchUpdateConstants(
-  updates: { range: string; values: any[][] }[]
-): Promise<void> {
-  return constantsService.batchUpdateConstants(updates);
-}

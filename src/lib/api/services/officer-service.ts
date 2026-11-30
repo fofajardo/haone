@@ -23,8 +23,7 @@ function mapRow(row: any, user?: any): OfficerRecord {
     term: row.term || "",
     committee: row.committee || "",
     birthday: row.birthday || "",
-    status: row.status || OfficerStatus.ACTIVE,
-    raw: row
+    status: row.status || OfficerStatus.ACTIVE
   };
 }
 

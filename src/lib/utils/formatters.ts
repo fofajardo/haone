@@ -1,3 +1,4 @@
+import type { UserRecord } from "$lib/types";
 import { brandingState } from "$state/branding.svelte";
 
 export function formatCurrency(amount: number) {
@@ -156,4 +157,39 @@ export function formatAccountName(name?: string | null): string {
     brandingState.profile.name?.toUpperCase() ||
     "N/A"
   );
+}
+
+export function computeDisplayNames(data: Partial<UserRecord>) {
+  const first = (data.firstName || "").trim().toUpperCase();
+  const last = (data.lastName || "").trim().toUpperCase();
+  const suffix = (data.suffix || "").trim().toUpperCase();
+
+  const dnParts = [];
+  if (last) {
+    dnParts.push(`${last},`);
+  }
+  if (first) {
+    dnParts.push(first);
+  }
+  if (suffix) {
+    dnParts.push(suffix);
+  }
+  const displayName = dnParts.join(" ").replace(/, /, ", ").trim();
+
+  const flParts = [];
+  if (first) {
+    flParts.push(first);
+  }
+  if (last) {
+    flParts.push(last);
+  }
+  if (suffix) {
+    flParts.push(suffix);
+  }
+  const displayNameFormal = flParts.join(" ").trim();
+
+  return {
+    displayName,
+    displayNameFormal
+  };
 }

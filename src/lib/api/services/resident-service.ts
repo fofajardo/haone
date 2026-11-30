@@ -35,8 +35,7 @@ function mapDbUserToUserRecord(u: any): UserRecord {
     college: u.college || "",
     program: u.degree_program || "",
     tags: Array.isArray(u.tags) ? u.tags.join(":") : u.tags || "",
-    notes: u.notes || "",
-    raw: u
+    notes: u.notes || ""
   };
 }
 
@@ -290,8 +289,7 @@ export const residentService = {
           college: u.college || "",
           program: u.degree_program || "",
           ceFullName: u.display_name_fl || "",
-          ledgerId: row.id,
-          raw: row
+          ledgerId: row.id
         };
       })
       .filter((r: any) => r.residentId && r.residentId !== "") as ResidentRecord[];

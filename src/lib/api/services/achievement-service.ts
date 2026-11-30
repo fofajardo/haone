@@ -77,8 +77,7 @@ export const achievementService = {
       icon: row.icon || "",
       extraUrl: row.extra_url || "",
       term: row.term || "",
-      points: row.points || 0,
-      raw: row
+      points: row.points || 0
     }));
 
     if (isPaginated) {
@@ -146,8 +145,7 @@ export const achievementService = {
       accountId: row.account_id,
       date: row.date,
       achievementId: row.achievement_id,
-      term: row.term,
-      raw: row
+      term: row.term
     }));
 
     if (isPaginated) {

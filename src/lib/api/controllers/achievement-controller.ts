@@ -76,7 +76,7 @@ export async function fetchAchievementLogs(bypassCache = false): Promise<Achieve
   return Array.isArray(res) ? res : res.items;
 }
 
-export async function addAchievement(data: Omit<AchievementRecord, "raw">) {
+export async function addAchievement(data: AchievementRecord) {
   await achievementService.addAchievement(data);
 }
 
@@ -88,7 +88,7 @@ export async function deleteAchievement(id: string) {
   await achievementService.deleteAchievement(id);
 }
 
-export async function awardAchievement(data: Omit<AchievementLogRecord, "raw">) {
+export async function awardAchievement(data: AchievementLogRecord) {
   const currentLogs = await fetchAchievementLogs();
   const isDuplicate = currentLogs.some(
     (l) => l.accountId === data.accountId && l.achievementId === data.achievementId
@@ -105,7 +105,7 @@ export async function revokeAchievement(logId: string) {
   await achievementService.revokeAchievement(logId);
 }
 
-export async function awardAchievementBatch(records: Omit<AchievementLogRecord, "raw">[]) {
+export async function awardAchievementBatch(records: AchievementLogRecord[]) {
   if (records.length === 0) {
     return;
   }

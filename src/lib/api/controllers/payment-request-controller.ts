@@ -19,7 +19,7 @@ export async function fetchPaymentRequests(bypassCache = false): Promise<{
   };
 }
 
-export async function addPaymentRequest(data: Omit<PaymentRequestRecord, "raw">) {
+export async function addPaymentRequest(data: PaymentRequestRecord) {
   return await paymentRequestService.addPaymentRequest(data);
 }
 

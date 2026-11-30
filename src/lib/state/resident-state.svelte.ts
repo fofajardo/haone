@@ -18,7 +18,7 @@ export type ResidentProfile = Pick<
 
 export type ResidentAccount = Omit<
   ResidentRecord,
-  "raw" | "ceFullName" | "notes" | "residentId" | "ledgerId" | "checkInDate"
+  "ceFullName" | "notes" | "residentId" | "ledgerId" | "checkInDate"
 >;
 
 export type Transaction = Pick<

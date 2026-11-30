@@ -45,7 +45,7 @@ export async function fetchAdminAnnouncements(bypassCache = false): Promise<Anno
   return Array.isArray(res) ? res : res.items;
 }
 
-export async function addAnnouncement(data: Omit<AnnouncementRecord, "raw">) {
+export async function addAnnouncement(data: AnnouncementRecord) {
   const all = await fetchAdminAnnouncements();
   if (all.some((a) => a.slug === data.slug)) {
     throw new Error(`Slug "${data.slug}" is already in use`);

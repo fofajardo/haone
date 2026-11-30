@@ -93,8 +93,7 @@ export const laundryService = {
       status: (row.status || LaundryStatus.ACTIVE).trim(),
       cancelReason: row.cancel_reason || "",
       creationTimestamp: row.created_at,
-      cancelTimestamp: row.cancelled_at || "",
-      raw: row
+      cancelTimestamp: row.cancelled_at || ""
     }));
 
     if (isPaginated) {

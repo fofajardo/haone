@@ -105,7 +105,6 @@ export interface BrandingProfile {
   emailHeaderUrl: string;
   googleClientId: string;
   replyTo: string;
-  spreadsheetId: string;
   sectionRules?: string;
   regFormUrl?: string;
   paymentInstructionsUrl?: string;
@@ -118,199 +117,6 @@ export interface EmailTemplate<T> {
   subject: (data: T, branding: BrandingProfile) => string;
   generateHtml: (data: T, branding: BrandingProfile) => string;
 }
-
-/* ==========================================
- * Legacy Row Column Indices
- * ========================================== */
-
-export const JOURNAL_COL = {
-  DATE: 0,
-  CREATOR: 1, // EMAIL
-  ACCOUNT: 2, // EMAIL
-  WATER: 3,
-  ASSOC: 4,
-  MISC: 5,
-  MOP: 6,
-  PERIOD: 7,
-  TYPE: 8,
-  NOTES: 9,
-  NOTES_PRIVATE: 10,
-  MOP_REFNO: 11,
-  PR_DATE_ISSUED: 12,
-  PR_REFNO: 13,
-  CREATOR_NAME: 14,
-  NAME: 15, // ACCOUNT_NAME
-  STNO: 16, // ST_NO
-  WAS_AUDITED: 17,
-  RECEIPT_URL: 18,
-  ID: 19,
-  CREATOR_ID: 20,
-  ACCOUNT_ID: 21
-} as const;
-
-export const ACCOUNT_COL = {
-  ID: 0,
-  RESIDENT_ID: 1,
-  PERIOD: 2,
-  ROOM: 3,
-  BED: 4,
-  CE_REFNO: 5,
-  CE_ISSUED: 6,
-  CE_LINK: 7,
-  NOTES: 8,
-  ISSUER_ID: 9,
-  CHECK_IN_DATE: 10,
-  TYPE: 11
-} as const;
-
-export const USER_COL = {
-  EMAIL: 0,
-  LAST_NAME: 1,
-  FIRST_NAME: 2,
-  MIDDLE_NAME: 3,
-  SUFFIX: 4,
-  OVERRIDE_NAME: 5,
-  DISPLAY_NAME: 6,
-  DISPLAY_NAME_FL: 7,
-  STUDENT_NO: 8,
-  SECONDARY_CONTACT: 9,
-  ADDRESS: 10,
-  COLLEGE: 11,
-  DEGREE_PROGRAM: 12,
-  TAGS: 13,
-  NOTES: 14,
-  ID: 15
-} as const;
-
-export const CURR_COL = {
-  TIMESTAMP: 0,
-  EMAIL: 1,
-  ROOM: 2,
-  BED: 3,
-  PROGRAM: 4,
-  STUDENT_NO: 5,
-  CHECK_IN_DATE: 6,
-  LAST_NAME: 7,
-  FIRST_NAME: 8,
-  COLLEGE: 9,
-  EVALUATED: 10,
-  TERM: 11,
-  ACCOUNT_TYPE: 12,
-  SUFFIX: 13,
-  OVERRIDE_NAME: 14,
-  DECLINE_REASON: 15
-} as const;
-
-export const LAUNDRY_COL = {
-  ID: 0,
-  RESIDENT_ID: 1,
-  DATE: 2,
-  TIME_START: 3,
-  TIME_END: 4,
-  STATUS: 5,
-  CANCEL_REASON: 6,
-  CREATION_TIMESTAMP: 7,
-  CANCEL_TIMESTAMP: 8
-} as const;
-
-export const PAYMENT_REQUEST_COL = {
-  ID: 0,
-  RESIDENT_ID: 1,
-  DATE: 2,
-  WATER_FEE: 3,
-  ASSOC_FEE: 4,
-  MISC: 5,
-  MOP: 6,
-  TYPE: 7,
-  PROOF_LINK: 8,
-  STATUS: 9,
-  NOTES: 10,
-  STATUS_REASON: 11
-} as const;
-
-export const ANNOUNCEMENT_COL = {
-  ID: 0,
-  CREATOR_ID: 1,
-  DATE_CREATED: 2,
-  START_DATE: 3,
-  EXPIRY_DATE: 4,
-  IS_INDEFINITE: 5,
-  IS_ADMIN_ONLY: 6,
-  TAGS: 7,
-  TITLE: 8,
-  CONTENT: 9,
-  IS_UNLISTED: 10,
-  SLUG: 11,
-  BROADCAST_COUNT: 12
-} as const;
-
-export const ACHIEVEMENT_COL = {
-  ID: 0,
-  CREATOR_ID: 1,
-  NAME: 2,
-  DESCRIPTION: 3,
-  ICON: 4,
-  EXTRA_URL: 5,
-  TERM: 6,
-  POINTS: 7
-} as const;
-
-export const ACHIEVEMENT_RECORD_COL = {
-  ID: 0,
-  RECORDER_ID: 1,
-  ACCOUNT_ID: 2,
-  DATE: 3,
-  ACHIEVEMENT_ID: 4,
-  TERM: 5
-} as const;
-
-export const OFFICER_COL = {
-  POSITION: 0,
-  NAME: 1,
-  NICKNAME: 2,
-  EMAIL: 3,
-  FB_LINK: 4,
-  TERM: 5,
-  COMMITTEE: 6,
-  BIRTHDAY: 7,
-  ID: 8,
-  STATUS: 9
-} as const;
-
-export const USER_SETTINGS_COL = {
-  RESIDENT_ID: 0,
-  IS_PUBLIC_ACHIEVEMENT_LIST: 1,
-  RESIDENT_NAV: 2,
-  ADMIN_NAV: 3,
-  DENSITY: 4,
-  TYPOGRAPHY: 5,
-  THEME: 6,
-  IS_REDUCED_MOTION: 7,
-  CLOCK_FORMAT: 8,
-  CALENDAR_VIEW: 9
-} as const;
-
-export const CONSTANT_COL = {
-  KEY: 0,
-  VALUE: 1,
-  DESCRIPTION: 2
-} as const;
-
-export const FRIDGE_ITEM_COL = {
-  ID: 0,
-  RESIDENT_ID: 1,
-  NAME: 2,
-  COMPARTMENT: 3,
-  LOCATION_DETAILS: 4,
-  DATE_STORED: 5,
-  EXPIRY_DATE: 6,
-  PHOTO_URL: 7,
-  STATUS: 8,
-  NOTES: 9,
-  CHECK_OUT_DATE: 10,
-  TAGS: 11,
-  ACTION_BY: 12
-} as const;
 
 /* ==========================================
  * Data Record Interfaces
@@ -352,7 +158,6 @@ export interface ResidentRecord {
   ledgerId: string;
   checkInDate: string;
   type: string;
-  raw: string[];
 }
 
 export interface AcknowledgmentReceiptRecord {
@@ -391,7 +196,6 @@ export interface JournalGroupRecord {
   name: string;
   stno: string;
   amount: number;
-  raw?: any;
   dateWeight?: number;
   ledgerIndex?: number;
   runningBalance?: number;
@@ -419,7 +223,6 @@ export interface UserRecord {
   tags?: string;
   notes?: string;
   id: string;
-  raw?: string[];
 }
 
 export interface LaundryRecord {
@@ -434,7 +237,6 @@ export interface LaundryRecord {
   cancelTimestamp?: string;
   displayName?: string;
   room?: string;
-  raw: string[];
 }
 
 export interface PaymentRequestItemRecord {
@@ -455,7 +257,6 @@ export interface PaymentRequestRecord {
   notes: string;
   statusReason?: string;
   name?: string;
-  raw: string[];
 }
 
 export interface AnnouncementRecord {
@@ -473,7 +274,6 @@ export interface AnnouncementRecord {
   title: string;
   content: string;
   broadcastCount: number;
-  raw: string[];
 }
 
 export interface OfficerRecord {
@@ -488,7 +288,6 @@ export interface OfficerRecord {
   committee: string;
   birthday: string;
   status: OfficerStatus | string;
-  raw?: any;
 }
 
 export interface AchievementRecord {
@@ -501,7 +300,6 @@ export interface AchievementRecord {
   term?: string;
   points: number;
   totalEligibleCount?: number;
-  raw: string[];
 }
 
 export interface AchievementLogRecord {
@@ -513,7 +311,6 @@ export interface AchievementLogRecord {
   term?: string;
   displayName?: string;
   isPublic?: boolean;
-  raw: string[];
 }
 
 export interface UserSettingsRecord {
@@ -527,14 +324,12 @@ export interface UserSettingsRecord {
   isReducedMotion: boolean;
   clockFormat: string;
   calendarView: "month" | "week" | "day" | "history";
-  raw: string[];
 }
 
 export interface ConstantRecord {
   key: string;
   value: string;
   description: string;
-  raw: string[];
 }
 
 export interface FridgeItemRecord {
@@ -555,7 +350,6 @@ export interface FridgeItemRecord {
   residentName?: string;
   actionByName?: string;
   room?: string;
-  raw?: string[];
 }
 
 /* ==========================================
