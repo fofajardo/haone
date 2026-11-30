@@ -17,18 +17,18 @@ SELECT
   TRIM(CONCAT_WS(' ', NULLIF(TRIM(first_name), ''), NULLIF(TRIM(last_name), ''), NULLIF(TRIM(suffix), ''))) AS display_name_fl,
   student_no,
   CASE
-    WHEN auth.role() = 'service_role' OR public.is_officer() THEN secondary_contact
+    WHEN (SELECT auth.role() = 'service_role' OR public.is_officer()) THEN secondary_contact
     ELSE NULL
   END AS secondary_contact,
   CASE
-    WHEN auth.role() = 'service_role' OR public.is_officer() THEN address
+    WHEN (SELECT auth.role() = 'service_role' OR public.is_officer()) THEN address
     ELSE NULL
   END AS address,
   college,
   degree_program,
   tags,
   CASE
-    WHEN auth.role() = 'service_role' OR public.is_officer() THEN notes
+    WHEN (SELECT auth.role() = 'service_role' OR public.is_officer()) THEN notes
     ELSE NULL
   END AS notes,
   created_at
