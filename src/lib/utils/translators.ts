@@ -1,6 +1,6 @@
 import collegeMapping from "$assets/colleges.json";
 import programMapping from "$assets/programs.json";
-import { ACCOUNT_TYPE_LABELS, TRANSACTION_TYPE_CONFIG } from "$lib/types";
+import { RESERVATION_TYPE_LABELS, TRANSACTION_TYPE_CONFIG } from "$lib/types";
 
 export function translateCollege(college: string): string[] {
   if (!college) {
@@ -22,12 +22,12 @@ export function translateProgram(program: string): string[] {
     .map((p) => (programMapping as Record<string, string>)[p] || p);
 }
 
-export function translateAccountType(val: string | null | undefined): string {
+export function translateReservationType(val: string | null | undefined): string {
   if (!val) {
     return "—";
   }
-  const key = val.trim().toUpperCase() as keyof typeof ACCOUNT_TYPE_LABELS;
-  return (ACCOUNT_TYPE_LABELS as Record<string, string>)[key] || val;
+  const key = val.trim().toUpperCase() as keyof typeof RESERVATION_TYPE_LABELS;
+  return (RESERVATION_TYPE_LABELS as Record<string, string>)[key] || val;
 }
 
 export function translateTransactionType(type: string | null | undefined): string {

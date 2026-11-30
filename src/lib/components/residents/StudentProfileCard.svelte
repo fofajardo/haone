@@ -13,7 +13,7 @@
     Calendar,
     UserCog
   } from "@lucide/svelte";
-  import { translateAccountType, translateCollege, translateProgram } from "$utils/translators";
+  import { translateReservationType, translateCollege, translateProgram } from "$utils/translators";
   import { formatDate } from "$utils/formatters";
   import type { ResidentRecord } from "$lib/types";
 
@@ -71,7 +71,7 @@
         <UserCog class="h-3 w-3" /> Account Type
       </Label>
       <p class="text-sm font-semibold text-foreground">
-        {translateAccountType(account.type)}
+        {translateReservationType(account.type)}
       </p>
     </div>
 

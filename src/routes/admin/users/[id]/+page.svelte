@@ -42,12 +42,12 @@
   } from "$lib/types";
   import {
     fetchUserById,
-    fetchAccountsByUserId,
+    fetchReservationsByUserId,
     fetchResidents,
     deleteUser,
     stageStatusEmail,
     stageClearanceEmail,
-    changeAccountType as changeAccountTypeController
+    changeReservationType as changeReservationTypeController
   } from "$api/controllers/resident-controller";
   import { fetchJournalEntries } from "$api/controllers/journal-controller";
   import { fetchOfficers } from "$api/controllers/officer-controller";
@@ -107,7 +107,7 @@
     try {
       const [userData, accountData, allOfficers, entries, allRes] = await Promise.all([
         fetchUserById(userId, bypassCache),
-        fetchAccountsByUserId(userId, bypassCache),
+        fetchReservationsByUserId(userId, bypassCache),
         fetchOfficers(bypassCache),
         fetchJournalEntries(undefined, undefined),
         fetchResidents(bypassCache)
@@ -166,13 +166,17 @@
     );
   }
 
-  async function handleChangeAccountType(newType: string) {
+  async function handleChangeReservationType(newType: string) {
     if (!currentAccount) {
       return;
     }
     isChangingType = true;
     try {
-      await changeAccountTypeController(currentAccount.residentId, currentAccount.termId, newType);
+      await changeReservationTypeController(
+        currentAccount.residentId,
+        currentAccount.termId,
+        newType
+      );
       globalDialog.show("Account Type Updated", `Account type changed to ${newType}.`);
       await loadUserProfile(true);
     } catch (e: any) {
@@ -618,7 +622,7 @@
             <AccountCard
               account={currentAccount}
               {isChangingType}
-              onChangeAccountType={handleChangeAccountType}
+              onChangeReservationType={handleChangeReservationType}
               onDelist={() => {
                 isDelistOpen = true;
               }}

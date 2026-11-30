@@ -124,7 +124,7 @@ export const laundryService = {
       const activeTerm = active ? String(active.termId) : "";
 
       const { data: account } = await supabase
-        .from("accounts")
+        .from("reservations")
         .select("type")
         .eq("resident_id", residentUuid)
         .eq("term_id", activeTerm)

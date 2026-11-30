@@ -26,7 +26,7 @@ export const actions: Actions = {
       const supabase = getSupabaseAdmin();
 
       const { data: row, error: accErr } = await supabase
-        .from("accounts")
+        .from("reservations")
         .select("*")
         .eq("ce_ref_no", id)
         .maybeSingle();

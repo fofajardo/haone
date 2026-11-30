@@ -19,7 +19,7 @@
   import { translateTransactionType } from "$utils/translators";
   import { fetchLaundryReservations } from "$api/controllers/laundry-controller";
   import { fetchUsers } from "$api/controllers/resident-controller";
-  import { AccountType, type LaundryRecord, type UserRecord } from "$lib/types";
+  import { ReservationType, type LaundryRecord, type UserRecord } from "$lib/types";
   import { auth } from "$state/auth.svelte";
   import { settings } from "$state/settings.svelte";
   import ActivityItem from "$components/dashboard/ActivityItem.svelte";
@@ -242,7 +242,7 @@
   </div>
 
   <!-- Status -->
-  {#if !status || (status.account && status.currEntry?.accountType !== AccountType.ALUMNUS)}
+  {#if !status || (status.account && status.currEntry?.reservationType !== ReservationType.ALUMNUS)}
     <div>
       <h2 class="h2-base">Status</h2>
       <Card.Root class="mt-6 overflow-hidden p-0">

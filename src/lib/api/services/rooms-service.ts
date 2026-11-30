@@ -20,7 +20,7 @@ export interface CurrRecord {
   checkInDate: string;
   isEvaluated: boolean;
   termId: number | null;
-  accountType: string;
+  reservationType: string;
   suffix?: string;
   nickname?: string;
   livedFirstName?: string;
@@ -31,7 +31,7 @@ export interface CurrRecord {
   rowIndex: number;
 }
 
-export interface AccountRow {
+export interface ReservationRow {
   id: string;
   residentId: string;
   termId: number | null;
@@ -40,20 +40,20 @@ export interface AccountRow {
   ceRefNo: string;
   ceIssued: string;
   ceLink: string;
-  accountNotes: string;
+  notes: string;
   issuerId: string;
   checkInDate: string;
   type: string;
 }
 
-export interface AccountUpdate {
+export interface ReservationUpdate {
   id: string;
   room?: string;
   bed?: string;
   checkInDate?: string;
 }
 
-function mapAccountRow(row: any): AccountRow {
+function mapReservationRow(row: any): ReservationRow {
   return {
     id: row.id || "",
     residentId: row.resident_id || "",
@@ -65,7 +65,7 @@ function mapAccountRow(row: any): AccountRow {
     ceLink:
       (row.ce_link || "").trim() ||
       (row.ce_issued && row.ce_ref_no ? `/clearance/${row.ce_ref_no}` : ""),
-    accountNotes: row.account_notes || "",
+    notes: row.notes || "",
     issuerId: row.issuer_id || "",
     checkInDate: row.check_in_date || "",
     type: row.type || ""
@@ -103,7 +103,7 @@ export const roomsService = {
       college: (row.college || "").trim(),
       isEvaluated: row.evaluated ?? false,
       termId: row.term_id ?? null,
-      accountType: (row.account_type || "").trim().toUpperCase(),
+      reservationType: (row.reservation_type || "").trim().toUpperCase(),
       suffix: (row.suffix || "").trim().toUpperCase(),
       nickname: (row.nickname || "").trim(),
       livedFirstName: (row.lived_first_name || "").trim().toUpperCase(),
@@ -115,27 +115,27 @@ export const roomsService = {
     }));
   },
 
-  async fetchAccounts(bypassCache = false): Promise<AccountRow[]> {
+  async fetchReservations(bypassCache = false): Promise<ReservationRow[]> {
     if (!supabase) {
       return [];
     }
     const sb = supabase;
     const data = await cachedQuery(
-      "table:accounts:all",
+      "table:reservations:all",
       () =>
         fetchAllSupabaseRows(() =>
           sb
-            .from("accounts")
+            .from("reservations")
             .select("*")
             .order("created_at", { ascending: true })
             .order("id", { ascending: true })
         ),
       { bypassCache }
     );
-    return data.map(mapAccountRow);
+    return data.map(mapReservationRow);
   },
 
-  async updateAccounts(updates: AccountUpdate[]): Promise<void> {
+  async updateReservations(updates: ReservationUpdate[]): Promise<void> {
     if (!supabase) {
       return;
     }
@@ -154,36 +154,36 @@ export const roomsService = {
         continue;
       }
       const { data, error } = await supabase
-        .from("accounts")
+        .from("reservations")
         .update(payload)
         .eq("id", update.id)
         .select("id");
       if (error) {
         handleSupabaseError(error);
       }
-      assertSupabaseFound(data, "Account record not found.");
+      assertSupabaseFound(data, "Reservation record not found.");
     }
   },
 
-  async appendAccounts(accounts: AccountRow[]): Promise<void> {
+  async appendReservations(reservations: ReservationRow[]): Promise<void> {
     if (!supabase) {
       return;
     }
-    const formatted = accounts.map((a) => ({
-      id: a.id || crypto.randomUUID(),
-      resident_id: parseDbUuid(a.residentId),
-      term_id: a.termId ?? null,
-      room: a.room,
-      bed: a.bed,
-      ce_ref_no: a.ceRefNo,
-      ce_issued: parseDbDate(a.ceIssued),
-      ce_link: a.ceLink,
-      account_notes: a.accountNotes,
-      issuer_id: parseDbUuid(a.issuerId),
-      check_in_date: parseDbDate(a.checkInDate),
-      type: a.type || ""
+    const formatted = reservations.map((r) => ({
+      id: r.id || crypto.randomUUID(),
+      resident_id: parseDbUuid(r.residentId),
+      term_id: r.termId ?? null,
+      room: r.room,
+      bed: r.bed,
+      ce_ref_no: r.ceRefNo,
+      ce_issued: parseDbDate(r.ceIssued),
+      ce_link: r.ceLink,
+      notes: r.notes,
+      issuer_id: parseDbUuid(r.issuerId),
+      check_in_date: parseDbDate(r.checkInDate),
+      type: r.type || ""
     }));
-    const { error } = await supabase.from("accounts").insert(formatted);
+    const { error } = await supabase.from("reservations").insert(formatted);
     if (error) {
       handleSupabaseError(error);
     }
@@ -233,7 +233,7 @@ export const roomsService = {
     }
   },
 
-  async updateAccountRoomBed(
+  async updateReservationRoomBed(
     residentId: string,
     termId: number,
     room: string,
@@ -243,7 +243,7 @@ export const roomsService = {
       return;
     }
     const { data, error } = await supabase
-      .from("accounts")
+      .from("reservations")
       .update({ room, bed })
       .eq("resident_id", residentId)
       .eq("term_id", termId)
@@ -251,38 +251,38 @@ export const roomsService = {
     if (error) {
       handleSupabaseError(error);
     }
-    assertSupabaseFound(data, "Account record not found.");
+    assertSupabaseFound(data, "Reservation record not found.");
   },
 
-  async addAccount(account: AccountRow): Promise<void> {
+  async addReservation(reservation: ReservationRow): Promise<void> {
     if (!supabase) {
       return;
     }
-    const { error } = await supabase.from("accounts").insert({
-      id: account.id || crypto.randomUUID(),
-      resident_id: parseDbUuid(account.residentId),
-      term_id: account.termId ?? null,
-      room: account.room,
-      bed: account.bed,
-      ce_ref_no: account.ceRefNo,
-      ce_issued: parseDbDate(account.ceIssued),
-      ce_link: account.ceLink,
-      account_notes: account.accountNotes,
-      issuer_id: parseDbUuid(account.issuerId),
-      check_in_date: parseDbDate(account.checkInDate),
-      type: account.type || ""
+    const { error } = await supabase.from("reservations").insert({
+      id: reservation.id || crypto.randomUUID(),
+      resident_id: parseDbUuid(reservation.residentId),
+      term_id: reservation.termId ?? null,
+      room: reservation.room,
+      bed: reservation.bed,
+      ce_ref_no: reservation.ceRefNo,
+      ce_issued: parseDbDate(reservation.ceIssued),
+      ce_link: reservation.ceLink,
+      notes: reservation.notes,
+      issuer_id: parseDbUuid(reservation.issuerId),
+      check_in_date: parseDbDate(reservation.checkInDate),
+      type: reservation.type || ""
     });
     if (error) {
       handleSupabaseError(error);
     }
   },
 
-  async deleteAccountRow(residentId: string, termId: number): Promise<void> {
+  async deleteReservationRow(residentId: string, termId: number): Promise<void> {
     if (!supabase) {
       return;
     }
     const { data, error } = await supabase
-      .from("accounts")
+      .from("reservations")
       .delete()
       .eq("resident_id", residentId)
       .eq("term_id", termId)
@@ -290,15 +290,15 @@ export const roomsService = {
     if (error) {
       handleSupabaseError(error);
     }
-    assertSupabaseFound(data, "Account record not found.");
+    assertSupabaseFound(data, "Reservation record not found.");
   },
 
-  async updateAccountBed(residentId: string, termId: number, bed: string): Promise<void> {
+  async updateReservationBed(residentId: string, termId: number, bed: string): Promise<void> {
     if (!supabase) {
       return;
     }
     const { data, error } = await supabase
-      .from("accounts")
+      .from("reservations")
       .update({ bed })
       .eq("resident_id", residentId)
       .eq("term_id", termId)
@@ -306,6 +306,6 @@ export const roomsService = {
     if (error) {
       handleSupabaseError(error);
     }
-    assertSupabaseFound(data, "Account record not found.");
+    assertSupabaseFound(data, "Reservation record not found.");
   }
 };

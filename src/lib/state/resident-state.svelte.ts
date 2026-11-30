@@ -1,5 +1,10 @@
 import type { TermRecord } from "$api/services/term-service";
-import { type JournalRecord, type ResidentRecord, type UserRecord, AccountType } from "$lib/types";
+import {
+  type JournalRecord,
+  type ResidentRecord,
+  type UserRecord,
+  ReservationType
+} from "$lib/types";
 import { auth } from "$state/auth.svelte";
 
 export type ResidentProfile = Pick<
@@ -43,7 +48,7 @@ export interface OnboardingAccountEntry {
   college: string;
   program: string;
   studentNo: string;
-  accountType: string;
+  reservationType: string;
   isEvaluated: boolean;
   checkInDate: string;
   suffix: string;
@@ -125,7 +130,7 @@ class ResidentState {
     if (!this.status) {
       return false;
     }
-    if (this.status.currEntry?.accountType === AccountType.ALUMNUS) {
+    if (this.status.currEntry?.reservationType === ReservationType.ALUMNUS) {
       return !this.status.isRegistered;
     }
     return (

@@ -46,10 +46,12 @@
           return;
         }
 
-        const accountType =
-          residentState.status?.account?.type || residentState.status?.currEntry?.accountType || "";
+        const reservationType =
+          residentState.status?.account?.type ||
+          residentState.status?.currEntry?.reservationType ||
+          "";
         const room = residentState.status?.account?.room || "";
-        if (!isResidentRouteAllowed(pathname, accountType, room)) {
+        if (!isResidentRouteAllowed(pathname, reservationType, room)) {
           goto("/resident");
           return;
         }

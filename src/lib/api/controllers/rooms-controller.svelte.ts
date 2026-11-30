@@ -5,10 +5,10 @@ import {
   fetchUsers,
   updateUser
 } from "$api/controllers/resident-controller";
-import { roomsService, type AccountRow, type CurrRecord } from "$api/services/rooms-service";
+import { roomsService, type CurrRecord, type ReservationRow } from "$api/services/rooms-service";
 import {
-  AccountType,
   FeeCode,
+  ReservationType,
   TRANSACTION_TYPE_CONFIG,
   TransactionType,
   UserTag,
@@ -31,7 +31,7 @@ export interface SyncPreviewAction {
   room: string;
   bed: string;
   checkInDate: string;
-  accountType: string;
+  reservationType: string;
   details: string;
   warning?: string;
   from?: string;
@@ -44,24 +44,24 @@ export interface SyncPreviewAction {
 // Translate account type to user tag.
 // XXX: keep this in sync with types.ts. This should probably be put
 // somewhere else to avoid duplication.
-export function getAccountTypeTag(accountType: string, residentName: string): UserTag {
-  switch (accountType) {
-    case AccountType.STUDENT:
+export function getReservationTypeTag(reservationType: string, residentName: string): UserTag {
+  switch (reservationType) {
+    case ReservationType.STUDENT:
       return UserTag.STUDENT;
-    case AccountType.TRANSIENT:
+    case ReservationType.TRANSIENT:
       return UserTag.GUEST;
-    case AccountType.BOOTCAMP:
+    case ReservationType.BOOTCAMP:
       return UserTag.BOOTCAMP;
-    case AccountType.ALUMNUS:
+    case ReservationType.ALUMNUS:
       return UserTag.ALUMNUS;
-    case AccountType.FACULTY:
+    case ReservationType.FACULTY:
       return UserTag.FACULTY;
-    case AccountType.STAFF:
+    case ReservationType.STAFF:
       return UserTag.STAFF;
-    case AccountType.REPS:
+    case ReservationType.REPS:
       return UserTag.REPS;
     default:
-      throw new Error(`Unknown account type: ${accountType} for ${residentName}`);
+      throw new Error(`Unknown reservation type: ${reservationType} for ${residentName}`);
   }
 }
 
@@ -89,7 +89,7 @@ function createSyncAction(
     room: curr.room,
     bed: curr.bed,
     checkInDate: curr.checkInDate,
-    accountType: curr.accountType || AccountType.STUDENT,
+    reservationType: curr.reservationType || ReservationType.STUDENT,
     currIndex: curr.rowIndex,
     details: params.details,
     warning: params.warning,
@@ -104,32 +104,36 @@ export async function fetchCurrSheet(bypassCache = false): Promise<CurrRecord[]>
 }
 
 export async function getSyncPreview(currentTermId: number): Promise<SyncPreviewAction[]> {
-  const [currRecords, users, accounts] = await Promise.all([
+  const [currRecords, users, reservations] = await Promise.all([
     fetchCurrSheet(true),
     fetchUsers(true),
-    roomsService.fetchAccounts(true)
+    roomsService.fetchReservations(true)
   ]);
 
   const userMapByStNo = new Map<string, UserRecord>();
   const userMapByEmail = new Map<string, UserRecord>();
   users.forEach((u) => {
-    if (u.studentNo) userMapByStNo.set(u.studentNo, u);
-    if (u.email) userMapByEmail.set(u.email.toLowerCase(), u);
+    if (u.studentNo) {
+      userMapByStNo.set(u.studentNo, u);
+    }
+    if (u.email) {
+      userMapByEmail.set(u.email.toLowerCase(), u);
+    }
   });
 
-  // Map: residentId -> account
-  const existingAccountMap = new Map<string, AccountRow>();
+  // Map: residentId -> reservation
+  const existingReservationMap = new Map<string, ReservationRow>();
   // Map: room-bed -> residentName
   const currentOccupancyMap = new Map<string, string>();
 
-  accounts.forEach((acc) => {
-    if (acc.termId === currentTermId) {
-      existingAccountMap.set(acc.residentId, acc);
+  reservations.forEach((res) => {
+    if (res.termId === currentTermId) {
+      existingReservationMap.set(res.residentId, res);
 
-      if (acc.room && acc.bed) {
-        const user = users.find((u) => u.id === acc.residentId);
+      if (res.room && res.bed) {
+        const user = users.find((u) => u.id === res.residentId);
         const name = user ? `${user.lastName}, ${user.firstName}` : "Unknown";
-        currentOccupancyMap.set(`${acc.room}-${acc.bed}`, name);
+        currentOccupancyMap.set(`${res.room}-${res.bed}`, name);
       }
     }
   });
@@ -189,7 +193,7 @@ export async function getSyncPreview(currentTermId: number): Promise<SyncPreview
         plannedUsersByStNo.set(curr.studentNo, userId);
         plannedUsersByEmail.set(curr.email, userId);
 
-        const accountTypeTag = getAccountTypeTag(curr.accountType, residentName);
+        const reservationTypeTag = getReservationTypeTag(curr.reservationType, residentName);
 
         actions.push(
           createSyncAction(curr, residentName, {
@@ -203,7 +207,7 @@ export async function getSyncPreview(currentTermId: number): Promise<SyncPreview
               program: curr.program,
               firstName: curr.firstName.toUpperCase(),
               lastName: curr.lastName.toUpperCase(),
-              tags: accountTypeTag,
+              tags: reservationTypeTag,
               suffix: curr.suffix || "",
               metadata:
                 curr.nickname ||
@@ -247,7 +251,7 @@ export async function getSyncPreview(currentTermId: number): Promise<SyncPreview
               room: curr.room,
               bed: curr.bed,
               checkInDate: curr.checkInDate,
-              accountType: curr.accountType || AccountType.STUDENT
+              reservationType: curr.reservationType || ReservationType.STUDENT
             }
           })
         );
@@ -273,7 +277,7 @@ export async function getSyncPreview(currentTermId: number): Promise<SyncPreview
       const needsFirstName = !(user.firstName || "").trim() && Boolean(currFirstName);
       const needsLastName = !(user.lastName || "").trim() && Boolean(currLastName);
       const needsStudentNo = !(user.studentNo || "").trim() && Boolean(currStudentNo);
-      const needsTags = !(user.tags || "").trim() && Boolean(curr.accountType);
+      const needsTags = !(user.tags || "").trim() && Boolean(curr.reservationType);
 
       const needsUpdate =
         needsFirstName ||
@@ -324,7 +328,7 @@ export async function getSyncPreview(currentTermId: number): Promise<SyncPreview
           updatePayload.studentNo = currStudentNo;
         }
         if (needsTags) {
-          updatePayload.tags = getAccountTypeTag(curr.accountType, residentName);
+          updatePayload.tags = getReservationTypeTag(curr.reservationType, residentName);
         }
 
         const metaChanges: string[] = [];
@@ -362,12 +366,12 @@ export async function getSyncPreview(currentTermId: number): Promise<SyncPreview
       }
 
       // Check account update
-      const existingAcc = existingAccountMap.get(user.id);
-      if (existingAcc) {
-        if (!isEmptyRoomBed && (existingAcc.room !== curr.room || existingAcc.bed !== curr.bed)) {
+      const existingRes = existingReservationMap.get(user.id);
+      if (existingRes) {
+        if (!isEmptyRoomBed && (existingRes.room !== curr.room || existingRes.bed !== curr.bed)) {
           const oldLoc =
-            existingAcc.room && existingAcc.bed
-              ? `${existingAcc.room}-${existingAcc.bed}`
+            existingRes.room && existingRes.bed
+              ? `${existingRes.room}-${existingRes.bed}`
               : "Unassigned";
 
           actions.push(
@@ -380,7 +384,7 @@ export async function getSyncPreview(currentTermId: number): Promise<SyncPreview
               to: `${curr.room}-${curr.bed}`,
               warning,
               payload: {
-                accountId: existingAcc.id,
+                reservationId: existingRes.id,
                 room: curr.room,
                 bed: curr.bed,
                 checkInDate: curr.checkInDate
@@ -418,7 +422,7 @@ export async function getSyncPreview(currentTermId: number): Promise<SyncPreview
                 room: curr.room,
                 bed: curr.bed,
                 checkInDate: curr.checkInDate,
-                accountType: curr.accountType || AccountType.STUDENT
+                reservationType: curr.reservationType || ReservationType.STUDENT
               }
             })
           );
@@ -447,11 +451,11 @@ export async function applySync(actions: SyncPreviewAction[], term: number | nul
     await updateUser(id, data);
   }
 
-  // 3. Update Accounts
+  // 3. Update Reservations
   if (accountUpdates.length > 0) {
-    await roomsService.updateAccounts(
+    await roomsService.updateReservations(
       accountUpdates.map((a) => ({
-        id: a.payload.accountId,
+        id: a.payload.reservationId,
         room: a.payload.room,
         bed: a.payload.bed,
         checkInDate: a.payload.checkInDate
@@ -459,9 +463,9 @@ export async function applySync(actions: SyncPreviewAction[], term: number | nul
     );
   }
 
-  // 4. Create Accounts
+  // 4. Create Reservations
   if (accountCreations.length > 0) {
-    const rows: AccountRow[] = accountCreations.map((a) => ({
+    const rows: ReservationRow[] = accountCreations.map((a) => ({
       id: crypto.randomUUID(),
       residentId: a.payload.residentId,
       termId: a.payload.termId,
@@ -470,12 +474,12 @@ export async function applySync(actions: SyncPreviewAction[], term: number | nul
       ceRefNo: "",
       ceIssued: "",
       ceLink: "",
-      accountNotes: "",
+      notes: "",
       issuerId: "",
       checkInDate: a.payload.checkInDate,
-      type: a.payload.accountType || AccountType.STUDENT
+      type: a.payload.reservationType || ReservationType.STUDENT
     }));
-    await roomsService.appendAccounts(rows);
+    await roomsService.appendReservations(rows);
   }
 
   // 5. Mark CURR as Evaluated
@@ -516,13 +520,13 @@ export async function manualAssignBed(
   bed: string,
   termId: number
 ) {
-  const accounts = await roomsService.fetchAccounts();
-  const existing = accounts.find((a) => a.residentId === residentId && a.termId === termId);
+  const reservations = await roomsService.fetchReservations();
+  const existing = reservations.find((r) => r.residentId === residentId && r.termId === termId);
 
   if (existing) {
-    await roomsService.updateAccountRoomBed(residentId, termId, room, bed);
+    await roomsService.updateReservationRoomBed(residentId, termId, room, bed);
   } else {
-    await roomsService.addAccount({
+    await roomsService.addReservation({
       id: crypto.randomUUID(),
       residentId,
       termId: termId,
@@ -531,10 +535,10 @@ export async function manualAssignBed(
       ceRefNo: "",
       ceIssued: "",
       ceLink: "",
-      accountNotes: "",
+      notes: "",
       issuerId: "",
       checkInDate: "",
-      type: AccountType.STUDENT
+      type: ReservationType.STUDENT
     });
   }
 }
@@ -545,17 +549,17 @@ export async function manualDelistResident(
   reason: "remove" | "early_checkout" | "transferred" | "deceased" | "loa",
   waiveBalance = false
 ) {
-  const accounts = await roomsService.fetchAccounts();
-  const account = accounts.find((a) => a.residentId === residentId && a.termId === termId);
+  const reservations = await roomsService.fetchReservations();
+  const reservation = reservations.find((r) => r.residentId === residentId && r.termId === termId);
 
-  if (!account) {
-    throw new Error("Active account entry for resident not found in this term.");
+  if (!reservation) {
+    throw new Error("Active reservation entry for resident not found in this term.");
   }
 
   if (reason === "remove") {
-    await roomsService.deleteAccountRow(residentId, termId);
+    await roomsService.deleteReservationRow(residentId, termId);
   } else {
-    const currentBed = (account.bed || "").trim();
+    const currentBed = (reservation.bed || "").trim();
 
     let reasonText = "";
     if (reason === "early_checkout") {
@@ -570,7 +574,7 @@ export async function manualDelistResident(
     }
 
     const updatedBed = `${currentBed} (${reasonText})`;
-    await roomsService.updateAccountBed(residentId, termId, updatedBed);
+    await roomsService.updateReservationBed(residentId, termId, updatedBed);
 
     if (
       (reason === "early_checkout" ||

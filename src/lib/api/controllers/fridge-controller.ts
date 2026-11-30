@@ -24,7 +24,7 @@ export async function fetchFridgeItems(
   if (items.length > 0) {
     const [users, accounts] = await Promise.all([
       fetchUsers(bypassCache),
-      roomsService.fetchAccounts(bypassCache)
+      roomsService.fetchReservations(bypassCache)
     ]);
     const userMap = new Map(users.map((u) => [u.id, u.displayName]));
     const roomMap = new Map(accounts.map((a) => [a.residentId, a.room]));

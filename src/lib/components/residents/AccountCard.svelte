@@ -4,15 +4,15 @@
   import { Button } from "$ui/button";
   import * as DropdownMenu from "$ui/dropdown-menu";
   import { MapPin, Bed as BedIcon, Calendar, UserCog, Pencil, ArrowUpRight } from "@lucide/svelte";
-  import { type ResidentRecord, AccountType, ACCOUNT_TYPE_LABELS } from "$lib/types";
+  import { type ResidentRecord, ReservationType, RESERVATION_TYPE_LABELS } from "$lib/types";
   import { formatDate } from "$utils/formatters";
-  import { translateAccountType } from "$utils/translators";
+  import { translateReservationType } from "$utils/translators";
 
   interface Props {
     account: ResidentRecord;
     class?: string;
     isChangingType?: boolean;
-    onChangeAccountType?: (newType: string) => void;
+    onChangeReservationType?: (newType: string) => void;
     onDelist?: () => void;
   }
 
@@ -20,18 +20,18 @@
     account,
     class: className,
     isChangingType = false,
-    onChangeAccountType,
+    onChangeReservationType,
     onDelist
   }: Props = $props();
 
   const ACCOUNT_TYPE_OPTIONS = [
-    { value: AccountType.STUDENT, label: ACCOUNT_TYPE_LABELS.STUDENT },
-    { value: AccountType.TRANSIENT, label: ACCOUNT_TYPE_LABELS.TRANSIENT },
-    { value: AccountType.BOOTCAMP, label: ACCOUNT_TYPE_LABELS.BOOTCAMP },
-    { value: AccountType.ALUMNUS, label: ACCOUNT_TYPE_LABELS.ALUMNUS },
-    { value: AccountType.FACULTY, label: ACCOUNT_TYPE_LABELS.FACULTY },
-    { value: AccountType.STAFF, label: ACCOUNT_TYPE_LABELS.STAFF },
-    { value: AccountType.REPS, label: ACCOUNT_TYPE_LABELS.REPS }
+    { value: ReservationType.STUDENT, label: RESERVATION_TYPE_LABELS.STUDENT },
+    { value: ReservationType.TRANSIENT, label: RESERVATION_TYPE_LABELS.TRANSIENT },
+    { value: ReservationType.BOOTCAMP, label: RESERVATION_TYPE_LABELS.BOOTCAMP },
+    { value: ReservationType.ALUMNUS, label: RESERVATION_TYPE_LABELS.ALUMNUS },
+    { value: ReservationType.FACULTY, label: RESERVATION_TYPE_LABELS.FACULTY },
+    { value: ReservationType.STAFF, label: RESERVATION_TYPE_LABELS.STAFF },
+    { value: ReservationType.REPS, label: RESERVATION_TYPE_LABELS.REPS }
   ];
 </script>
 
@@ -51,9 +51,9 @@
       </Label>
       <div class="flex items-center gap-2">
         <p class="text-sm font-semibold text-foreground">
-          {translateAccountType(account.type)}
+          {translateReservationType(account.type)}
         </p>
-        {#if onChangeAccountType}
+        {#if onChangeReservationType}
           <DropdownMenu.Root>
             <DropdownMenu.Trigger>
               {#snippet child({ props })}
@@ -71,7 +71,7 @@
             <DropdownMenu.Content align="start" class="w-48">
               {#each ACCOUNT_TYPE_OPTIONS as opt}
                 <DropdownMenu.Item
-                  onclick={() => onChangeAccountType(opt.value)}
+                  onclick={() => onChangeReservationType(opt.value)}
                   class={account.type === opt.value ? "font-bold text-primary" : ""}
                 >
                   {opt.label}

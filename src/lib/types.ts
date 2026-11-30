@@ -428,7 +428,7 @@ export enum UserTag {
   UNKNOWN = "UNKNOWN"
 }
 
-export enum AccountType {
+export enum ReservationType {
   STUDENT = "STUDENT",
   TRANSIENT = "TRANSIENT",
   BOOTCAMP = "BOOTCAMP",
@@ -438,14 +438,14 @@ export enum AccountType {
   REPS = "REPS"
 }
 
-export const ACCOUNT_TYPE_LABELS: Record<AccountType, string> = {
-  [AccountType.STUDENT]: "Student (UP Mail required)",
-  [AccountType.TRANSIENT]: "Transient without classification",
-  [AccountType.BOOTCAMP]: "Bootcamp/Associate Degree Candidate",
-  [AccountType.ALUMNUS]: "Former Resident/Alum",
-  [AccountType.FACULTY]: "UHO Beneficiary: Faculty",
-  [AccountType.STAFF]: "UHO Beneficiary: Staff",
-  [AccountType.REPS]: "UHO Beneficiary: Research, Extension, and Professional Staff"
+export const RESERVATION_TYPE_LABELS: Record<ReservationType, string> = {
+  [ReservationType.STUDENT]: "Student (UP Mail required)",
+  [ReservationType.TRANSIENT]: "Transient without classification",
+  [ReservationType.BOOTCAMP]: "Bootcamp/Associate Degree Candidate",
+  [ReservationType.ALUMNUS]: "Former Resident/Alum",
+  [ReservationType.FACULTY]: "UHO Beneficiary: Faculty",
+  [ReservationType.STAFF]: "UHO Beneficiary: Staff",
+  [ReservationType.REPS]: "UHO Beneficiary: Research, Extension, and Professional Staff"
 };
 
 export const USER_TAG_LABELS: Record<string, string> = {
@@ -860,7 +860,7 @@ export interface CustomServiceItem {
   icon: any;
   description?: string;
   target: "admin" | "resident";
-  isAllowed?: (accountType: string, room?: string) => boolean;
+  isAllowed?: (reservationType: string, room?: string) => boolean;
 }
 
 export enum FeatureFlagKey {

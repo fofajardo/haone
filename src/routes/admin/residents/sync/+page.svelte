@@ -276,9 +276,9 @@
                 <div class="flex flex-wrap items-center justify-between gap-2">
                   <div class="flex flex-wrap items-center gap-2">
                     <p class="text-sm font-bold text-foreground">{primaryAction.residentName}</p>
-                    {#if primaryAction.accountType}
+                    {#if primaryAction.reservationType}
                       <Badge variant="outline" class="text-xs font-bold tracking-tighter uppercase">
-                        {primaryAction.accountType}
+                        {primaryAction.reservationType}
                       </Badge>
                     {/if}
                   </div>

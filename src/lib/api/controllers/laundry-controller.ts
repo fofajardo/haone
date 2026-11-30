@@ -153,9 +153,9 @@ export async function addLaundryReservation(
 ): Promise<void> {
   await checkFeatureEnabled();
   if (!isAdmin) {
-    const accountType =
-      residentState.status?.account?.type || residentState.status?.currEntry?.accountType || "";
-    if (!canAccessLaundry(accountType)) {
+    const reservationType =
+      residentState.status?.account?.type || residentState.status?.currEntry?.reservationType || "";
+    if (!canAccessLaundry(reservationType)) {
       throw new Error("Access Denied: Account type cannot book laundry");
     }
   }

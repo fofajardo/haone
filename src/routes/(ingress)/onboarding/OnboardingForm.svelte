@@ -23,7 +23,7 @@
   import { toast } from "svelte-sonner";
   import { goto } from "$app/navigation";
   import { auth } from "$state/auth.svelte";
-  import { ACCOUNT_TYPE_LABELS, AccountType, SEX_OPTIONS } from "$lib/types";
+  import { RESERVATION_TYPE_LABELS, ReservationType, SEX_OPTIONS } from "$lib/types";
   import {
     determineAllowedAccountOptions,
     registerResident
@@ -53,39 +53,39 @@
     }
   });
 
-  let allowedAccountTypes = $state<AccountType[]>([
-    AccountType.STUDENT,
-    AccountType.TRANSIENT,
-    AccountType.BOOTCAMP,
-    AccountType.ALUMNUS,
-    AccountType.FACULTY,
-    AccountType.STAFF,
-    AccountType.REPS
+  let allowedReservationTypes = $state<ReservationType[]>([
+    ReservationType.STUDENT,
+    ReservationType.TRANSIENT,
+    ReservationType.BOOTCAMP,
+    ReservationType.ALUMNUS,
+    ReservationType.FACULTY,
+    ReservationType.STAFF,
+    ReservationType.REPS
   ]);
 
-  let accountType = $state(AccountType.STUDENT);
+  let reservationType = $state(ReservationType.STUDENT);
   let hasStudentNo = $state(true);
 
-  const accountTypeOptions = $derived(
+  const reservationTypeOptions = $derived(
     [
       {
-        value: AccountType.STUDENT,
-        label: ACCOUNT_TYPE_LABELS.STUDENT,
+        value: ReservationType.STUDENT,
+        label: RESERVATION_TYPE_LABELS.STUDENT,
         disabled: !isUpMail
       },
-      { value: AccountType.TRANSIENT, label: ACCOUNT_TYPE_LABELS.TRANSIENT },
+      { value: ReservationType.TRANSIENT, label: RESERVATION_TYPE_LABELS.TRANSIENT },
       {
-        value: AccountType.BOOTCAMP,
-        label: ACCOUNT_TYPE_LABELS.BOOTCAMP,
+        value: ReservationType.BOOTCAMP,
+        label: RESERVATION_TYPE_LABELS.BOOTCAMP,
         disabled: blockStudentNoChange
       },
-      { value: AccountType.FACULTY, label: ACCOUNT_TYPE_LABELS.FACULTY },
-      { value: AccountType.STAFF, label: ACCOUNT_TYPE_LABELS.STAFF },
-      { value: AccountType.REPS, label: ACCOUNT_TYPE_LABELS.REPS }
-    ].filter((opt) => allowedAccountTypes.includes(opt.value))
+      { value: ReservationType.FACULTY, label: RESERVATION_TYPE_LABELS.FACULTY },
+      { value: ReservationType.STAFF, label: RESERVATION_TYPE_LABELS.STAFF },
+      { value: ReservationType.REPS, label: RESERVATION_TYPE_LABELS.REPS }
+    ].filter((opt) => allowedReservationTypes.includes(opt.value))
   );
 
-  const isAccountTypeDisabled = $derived(allowedAccountTypes.length <= 1);
+  const isReservationTypeDisabled = $derived(allowedReservationTypes.length <= 1);
 
   let selectedOption = $state<string>("1");
 
@@ -97,22 +97,26 @@
     if (isSubmitting) return;
 
     if (optionId === 1) {
-      accountType = AccountType.STUDENT;
-      allowedAccountTypes = [AccountType.STUDENT, AccountType.BOOTCAMP];
+      reservationType = ReservationType.STUDENT;
+      allowedReservationTypes = [ReservationType.STUDENT, ReservationType.BOOTCAMP];
       step = 2;
     } else if (optionId === 2) {
-      accountType = AccountType.TRANSIENT;
-      allowedAccountTypes = [AccountType.TRANSIENT];
+      reservationType = ReservationType.TRANSIENT;
+      allowedReservationTypes = [ReservationType.TRANSIENT];
       step = 2;
     } else if (optionId === 3) {
-      accountType = AccountType.FACULTY;
-      allowedAccountTypes = [AccountType.FACULTY, AccountType.STAFF, AccountType.REPS];
+      reservationType = ReservationType.FACULTY;
+      allowedReservationTypes = [
+        ReservationType.FACULTY,
+        ReservationType.STAFF,
+        ReservationType.REPS
+      ];
       // Default to Faculty
-      accountType = AccountType.FACULTY;
+      reservationType = ReservationType.FACULTY;
       step = 2;
     } else if (optionId === 4) {
-      accountType = AccountType.ALUMNUS;
-      allowedAccountTypes = [AccountType.ALUMNUS];
+      reservationType = ReservationType.ALUMNUS;
+      allowedReservationTypes = [ReservationType.ALUMNUS];
       formData.room = "";
       formData.bed = "";
       formData.checkInDate = "";
@@ -131,7 +135,7 @@
             firstName: status.profile?.firstName || "",
             lastName: status.profile?.lastName || "",
             studentNo: status.profile?.studentNo || "",
-            accountType: AccountType.ALUMNUS,
+            reservationType: ReservationType.ALUMNUS,
             email: status.profile?.email || auth.user?.email,
             term: String(status.systemActiveTerm.termId)
           });
@@ -167,24 +171,24 @@
   }
 
   let requireSocialMedia = $derived(
-    accountType === AccountType.STUDENT ||
-      accountType === AccountType.ALUMNUS ||
-      accountType === AccountType.BOOTCAMP
+    reservationType === ReservationType.STUDENT ||
+      reservationType === ReservationType.ALUMNUS ||
+      reservationType === ReservationType.BOOTCAMP
   );
 
   $effect(() => {
     if (status) {
-      const isAllowed = allowedAccountTypes.includes(accountType);
-      const isDisabled = accountType === AccountType.STUDENT && !isUpMail;
+      const isAllowed = allowedReservationTypes.includes(reservationType);
+      const isDisabled = reservationType === ReservationType.STUDENT && !isUpMail;
 
       if (!isAllowed || isDisabled) {
-        const firstEnabled = accountTypeOptions.find((opt) => !opt.disabled);
+        const firstEnabled = reservationTypeOptions.find((opt) => !opt.disabled);
         if (firstEnabled) {
-          accountType = firstEnabled.value;
+          reservationType = firstEnabled.value;
           if (
-            accountType !== AccountType.STUDENT &&
-            accountType !== AccountType.BOOTCAMP &&
-            accountType !== AccountType.ALUMNUS
+            reservationType !== ReservationType.STUDENT &&
+            reservationType !== ReservationType.BOOTCAMP &&
+            reservationType !== ReservationType.ALUMNUS
           ) {
             hasStudentNo = false;
           }
@@ -243,15 +247,17 @@
   });
 
   async function handleSubmit() {
-    if (accountType === AccountType.ALUMNUS) {
+    if (reservationType === ReservationType.ALUMNUS) {
       formData.room = "";
       formData.bed = "";
       formData.checkInDate = "";
     }
 
     const isStudentNoRequired =
-      accountType === AccountType.STUDENT || accountType === AccountType.ALUMNUS || hasStudentNo;
-    const isRoomRequired = accountType !== AccountType.ALUMNUS;
+      reservationType === ReservationType.STUDENT ||
+      reservationType === ReservationType.ALUMNUS ||
+      hasStudentNo;
+    const isRoomRequired = reservationType !== ReservationType.ALUMNUS;
 
     if (!useLivedName) {
       formData.livedFirstName = "";
@@ -284,7 +290,7 @@
       await registerResident({
         ...formData,
         studentNo: isStudentNoRequired ? formData.studentNo : "",
-        accountType,
+        reservationType,
         email: status.profile?.email || auth.user?.email,
         term: String(status.systemActiveTerm.termId)
       });
@@ -348,7 +354,9 @@
   const isRoomComplete = $derived(!!(formData.room && formData.bed && formData.checkInDate));
   const isProfileComplete = $derived.by(() => {
     const isStudentNoRequired =
-      accountType === AccountType.STUDENT || accountType === AccountType.ALUMNUS || hasStudentNo;
+      reservationType === ReservationType.STUDENT ||
+      reservationType === ReservationType.ALUMNUS ||
+      hasStudentNo;
     if (!status.isRegistered) {
       if (!formData.firstName || !formData.lastName) return false;
     }
@@ -578,15 +586,15 @@
             <div class="space-y-2">
               <Label>Account Type</Label>
               <Combobox
-                bind:value={accountType}
-                options={accountTypeOptions}
+                bind:value={reservationType}
+                options={reservationTypeOptions}
                 placeholder="Select account type…"
                 class="w-full"
-                disabled={isAccountTypeDisabled}
+                disabled={isReservationTypeDisabled}
               />
             </div>
 
-            {#if !blockStudentNoChange && accountType !== AccountType.STUDENT && accountType !== AccountType.ALUMNUS}
+            {#if !blockStudentNoChange && reservationType !== ReservationType.STUDENT && reservationType !== ReservationType.ALUMNUS}
               <div class="flex items-center space-x-3 py-2">
                 <Checkbox id="hasStudentNo" bind:checked={hasStudentNo} />
                 <Label for="hasStudentNo" class="cursor-pointer text-sm font-medium">
@@ -595,7 +603,7 @@
               </div>
             {/if}
 
-            {#if hasStudentNo || accountType === AccountType.STUDENT || accountType === AccountType.ALUMNUS}
+            {#if hasStudentNo || reservationType === ReservationType.STUDENT || reservationType === ReservationType.ALUMNUS}
               <div class="space-y-2">
                 <Label for="studentNo">Student Number</Label>
                 <Input
@@ -714,20 +722,20 @@
             {/if}
           </div>
           <div class="flex justify-between pt-6">
-            {#if accountType === AccountType.ALUMNUS}
+            {#if reservationType === ReservationType.ALUMNUS}
               <Button
                 variant="ghost"
                 disabled={isSubmitting}
                 onclick={() => {
                   step = 1;
-                  allowedAccountTypes = [
-                    AccountType.STUDENT,
-                    AccountType.TRANSIENT,
-                    AccountType.BOOTCAMP,
-                    AccountType.ALUMNUS,
-                    AccountType.FACULTY,
-                    AccountType.STAFF,
-                    AccountType.REPS
+                  allowedReservationTypes = [
+                    ReservationType.STUDENT,
+                    ReservationType.TRANSIENT,
+                    ReservationType.BOOTCAMP,
+                    ReservationType.ALUMNUS,
+                    ReservationType.FACULTY,
+                    ReservationType.STAFF,
+                    ReservationType.REPS
                   ];
                 }}
               >
@@ -803,7 +811,7 @@
         <div class="space-y-6">
           <div class="space-y-4">
             <p class="leading-relaxed">
-              {#if status.currEntry?.accountType === AccountType.ALUMNUS}
+              {#if status.currEntry?.reservationType === ReservationType.ALUMNUS}
                 We've received your registration for an <strong>alumni account</strong>.
               {:else}
                 We've received your registration for <strong>

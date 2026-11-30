@@ -978,7 +978,7 @@ class MigrationBuilder:
                     )
 
     def process_accounts(self) -> None:
-        path = find_csv(self.csv_dir, ["accounts", "account"])
+        path = find_csv(self.csv_dir, ["reservations", "accounts", "account"])
         if not path:
             return
         rows = read_csv_rows(path)
@@ -1046,10 +1046,10 @@ class MigrationBuilder:
 
         if inserts:
             self.sql_lines.append(
-                "-- ── accounts ───────────────────────────────────────────────"
+                "-- ── reservations ───────────────────────────────────────────"
             )
             self.sql_lines.append(
-                "INSERT INTO accounts (id, resident_id, term_id, room, bed, ce_ref_no, ce_issued, ce_link, account_notes, issuer_id, check_in_date, type)\n"
+                "INSERT INTO reservations (id, resident_id, term_id, room, bed, ce_ref_no, ce_issued, ce_link, notes, issuer_id, check_in_date, type)\n"
                 "VALUES\n  " + ",\n  ".join(inserts) + "\n"
                 "ON CONFLICT (resident_id, term_id) DO UPDATE SET\n"
                 "  room = EXCLUDED.room,\n"
@@ -1057,7 +1057,7 @@ class MigrationBuilder:
                 "  ce_ref_no = EXCLUDED.ce_ref_no,\n"
                 "  ce_issued = EXCLUDED.ce_issued,\n"
                 "  ce_link = EXCLUDED.ce_link,\n"
-                "  account_notes = EXCLUDED.account_notes,\n"
+                "  notes = EXCLUDED.notes,\n"
                 "  issuer_id = EXCLUDED.issuer_id,\n"
                 "  check_in_date = EXCLUDED.check_in_date,\n"
                 "  type = EXCLUDED.type;\n"
@@ -1660,7 +1660,7 @@ class MigrationBuilder:
             )
             self.sql_lines.append(
                 "INSERT INTO registrations (id, timestamp, email, room, bed, program, student_no, check_in_date, "
-                "last_name, first_name, college, evaluated, term_id, account_type, suffix, decline_reason)\n"
+                "last_name, first_name, college, evaluated, term_id, reservation_type, suffix, decline_reason)\n"
                 "VALUES\n  " + ",\n  ".join(inserts) + "\n"
                 "ON CONFLICT (id) DO NOTHING;\n"
             )

@@ -1,6 +1,6 @@
 import { feeCodeService } from "$api/services/fee-code-service";
 import type { ResidentRecord, UserRecord } from "$lib/types";
-import { AccountType, TRANSACTION_TYPE_CONFIG, TransactionType } from "$lib/types";
+import { ReservationType, TRANSACTION_TYPE_CONFIG, TransactionType } from "$lib/types";
 import { auth } from "$state/auth.svelte";
 import { parseCSVAmount } from "$utils/math";
 import { parseDateWeight, parseDbDate, parseDbUuid } from "$utils/parsers";
@@ -96,7 +96,7 @@ export const residentService = {
     }
     const sb = supabase;
     const termScope = term && !auth.isResident ? term : null;
-    const accKey = termScope ? `table:accounts:${termScope}` : "table:accounts:all";
+    const accKey = termScope ? `table:reservations:${termScope}` : "table:reservations:all";
     const jgKey = termScope
       ? `table:journal_groups_items:${termScope}`
       : "table:journal_groups_items:all";
@@ -107,7 +107,7 @@ export const residentService = {
         () =>
           fetchAllSupabaseRows(() => {
             let query = sb
-              .from("accounts")
+              .from("reservations")
               .select(
                 "*, resident:users!resident_id(id, email, display_name, display_name_fl, student_no, college, degree_program)"
               );
@@ -247,7 +247,7 @@ export const residentService = {
           ceLink:
             (row.ce_link || "").trim() ||
             (row.ce_issued && row.ce_ref_no ? `/clearance/${row.ce_ref_no}` : ""),
-          notes: row.account_notes || "",
+          notes: row.notes || "",
           issuerId: row.issuer_id || "",
           checkInDate: row.check_in_date || "",
           type: row.type || "",
@@ -322,7 +322,7 @@ export const residentService = {
     const [accRes, journalGroups, journalItems, currRes, termAccRes, receiptsList] =
       await Promise.all([
         userRow
-          ? supabase.from("accounts").select("*").eq("resident_id", userRow.id)
+          ? supabase.from("reservations").select("*").eq("resident_id", userRow.id)
           : Promise.resolve({ data: [], error: null }),
         userRow?.id
           ? fetchAllSupabaseRows(() =>
@@ -352,7 +352,7 @@ export const residentService = {
           .limit(1)
           .maybeSingle(),
         supabase
-          .from("accounts")
+          .from("reservations")
           .select("resident_id, room, bed, term_id")
           .eq("term_id", targetTermId),
         userRow?.id
@@ -580,7 +580,7 @@ export const residentService = {
             college: currEntryData.college || "",
             program: currEntryData.program || "",
             studentNo: currEntryData.student_no || "",
-            accountType: (currEntryData.account_type || "").trim().toUpperCase(),
+            reservationType: (currEntryData.reservation_type || "").trim().toUpperCase(),
             suffix: currEntryData.suffix || "",
             nickname: currEntryData.nickname || "",
             livedFirstName: currEntryData.lived_first_name || "",
@@ -602,12 +602,12 @@ export const residentService = {
     };
   },
 
-  async changeAccountType(residentId: string, termId: number, newType: string): Promise<void> {
+  async changeReservationType(residentId: string, termId: number, newType: string): Promise<void> {
     if (!supabase) {
       return;
     }
     const { data, error } = await supabase
-      .from("accounts")
+      .from("reservations")
       .update({ type: newType })
       .eq("resident_id", residentId)
       .eq("term_id", termId)
@@ -615,7 +615,7 @@ export const residentService = {
     if (error) {
       handleSupabaseError(error);
     }
-    assertSupabaseFound(data, "Account row not found.");
+    assertSupabaseFound(data, "Reservation row not found.");
   },
 
   async fetchUsers(bypassCache = false): Promise<UserRecord[]> {
@@ -685,7 +685,7 @@ export const residentService = {
     const storedCeLink = rawCeLink && !rawCeLink.includes("/clearance/") ? rawCeLink : null;
 
     const { data: updated, error } = await supabase
-      .from("accounts")
+      .from("reservations")
       .update({
         ce_ref_no: data.refNo,
         ce_issued: parseDbDate(data.dateString),
@@ -698,7 +698,7 @@ export const residentService = {
     if (error) {
       handleSupabaseError(error);
     }
-    assertSupabaseFound(updated, "Resident account not found");
+    assertSupabaseFound(updated, "Resident reservation not found");
   },
 
   async registerResident(data: Record<string, any>): Promise<void> {
@@ -711,10 +711,13 @@ export const residentService = {
       throw new Error("Missing email");
     }
 
-    const resolvedAccountType = data.accountType || AccountType.STUDENT;
+    const resolvedReservationType = data.reservationType || ReservationType.STUDENT;
 
-    if (!targetEmail.endsWith("@up.edu.ph") && resolvedAccountType === AccountType.STUDENT) {
-      throw new Error("Only @up.edu.ph email addresses are allowed for student accounts.");
+    if (
+      !targetEmail.endsWith("@up.edu.ph") &&
+      resolvedReservationType === ReservationType.STUDENT
+    ) {
+      throw new Error("Only @up.edu.ph email addresses are allowed for student reservations.");
     }
 
     const [academicTerms, activeTermRecord] = await Promise.all([
@@ -737,27 +740,28 @@ export const residentService = {
     }
 
     const targetUserId = userRows?.[0]?.id;
-    let hasPreviousAccounts = false;
+    let hasPreviousReservations = false;
     if (targetUserId) {
-      const { data: accCheck, error: accErr } = await supabase
-        .from("accounts")
+      const { data: resCheck, error: resErr } = await supabase
+        .from("reservations")
         .select("id")
         .eq("resident_id", targetUserId)
         .neq("term_id", activeTerm)
         .limit(1);
-      if (accErr) {
-        handleSupabaseError(accErr);
+      if (resErr) {
+        handleSupabaseError(resErr);
       }
-      hasPreviousAccounts = (accCheck || []).length > 0;
+      hasPreviousReservations = (resCheck || []).length > 0;
     }
 
     let finalStudentNo = data.studentNo;
-    if (resolvedAccountType !== AccountType.STUDENT && !data.studentNo) {
+    if (resolvedReservationType !== ReservationType.STUDENT && !data.studentNo) {
       const randomUuid = crypto.randomUUID();
-      finalStudentNo = `${resolvedAccountType}-${activeTerm}-${randomUuid}`;
+      finalStudentNo = `${resolvedReservationType}-${activeTerm}-${randomUuid}`;
     }
 
-    const evaluated = resolvedAccountType === AccountType.ALUMNUS && hasPreviousAccounts;
+    const evaluated =
+      resolvedReservationType === ReservationType.ALUMNUS && hasPreviousReservations;
 
     const { error: currErr } = await supabase.from("registrations").insert({
       email: targetEmail,
@@ -771,7 +775,7 @@ export const residentService = {
       check_in_date: parseDbDate(data.checkInDate),
       evaluated: evaluated,
       term_id: activeTermRecord?.termId ?? null,
-      account_type: resolvedAccountType,
+      reservation_type: resolvedReservationType,
       suffix: (data.suffix || "").trim().toUpperCase(),
       nickname: (data.nickname || "").trim() || null,
       lived_first_name: (data.livedFirstName || "").trim().toUpperCase() || null,

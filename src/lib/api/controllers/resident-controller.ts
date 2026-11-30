@@ -1,6 +1,6 @@
 import { goto } from "$app/navigation";
 import type { BrandingProfile } from "$lib/types";
-import { type ResidentRecord, type UserRecord, AccountType, FeatureFlagKey } from "$lib/types";
+import { type ResidentRecord, type UserRecord, FeatureFlagKey, ReservationType } from "$lib/types";
 import { emailDispatcher } from "$state/dispatcher.svelte";
 import { feeCodesState } from "$state/fee-codes.svelte";
 import { ClearanceCertificateTemplate } from "$templates/clearance";
@@ -66,7 +66,7 @@ export async function addUser(data: Partial<UserRecord>) {
   return residentService.addUser(data);
 }
 
-export async function fetchAccountsByUserId(
+export async function fetchReservationsByUserId(
   userId: string,
   bypassCache = false
 ): Promise<ResidentRecord[]> {
@@ -75,9 +75,9 @@ export async function fetchAccountsByUserId(
 }
 
 export async function deleteUser(userId: string) {
-  const accounts = await fetchAccountsByUserId(userId);
-  if (accounts.length > 0) {
-    throw new Error(`Cannot delete user: ${accounts.length} linked account(s) found.`);
+  const reservations = await fetchReservationsByUserId(userId);
+  if (reservations.length > 0) {
+    throw new Error(`Cannot delete user: ${reservations.length} linked reservation(s) found.`);
   }
   return residentService.deleteUser(userId);
 }
@@ -411,44 +411,44 @@ export function matchesStatusFilter(r: ResidentRecord, filter: string): boolean 
 // FIXME: This should be replaced with a less hacky RBAC system in the future.
 //        The CASL.js pattern is already being followed here, however.
 
-export function canAccessFridge(accountType: string): boolean {
-  const type = (accountType || "").trim().toUpperCase();
+export function canAccessFridge(reservationType: string): boolean {
+  const type = (reservationType || "").trim().toUpperCase();
   if (
-    type === AccountType.STUDENT ||
-    type === AccountType.BOOTCAMP ||
-    type === AccountType.TRANSIENT
+    type === ReservationType.STUDENT ||
+    type === ReservationType.BOOTCAMP ||
+    type === ReservationType.TRANSIENT
   ) {
     return true;
   }
   return false;
 }
 
-export function canAccessLaundry(accountType: string): boolean {
-  const type = (accountType || "").trim().toUpperCase();
+export function canAccessLaundry(reservationType: string): boolean {
+  const type = (reservationType || "").trim().toUpperCase();
   if (
-    type === AccountType.STUDENT ||
-    type === AccountType.BOOTCAMP ||
-    type === AccountType.TRANSIENT
+    type === ReservationType.STUDENT ||
+    type === ReservationType.BOOTCAMP ||
+    type === ReservationType.TRANSIENT
   ) {
     return true;
   }
   return false;
 }
 
-export function canSeeLaundryNames(accountType: string): boolean {
-  const type = (accountType || "").trim().toUpperCase();
-  if (type !== AccountType.TRANSIENT) {
+export function canSeeLaundryNames(reservationType: string): boolean {
+  const type = (reservationType || "").trim().toUpperCase();
+  if (type !== ReservationType.TRANSIENT) {
     return true;
   }
   return false;
 }
 
-export function canAccessAchievements(accountType: string): boolean {
-  const type = (accountType || "").trim().toUpperCase();
+export function canAccessAchievements(reservationType: string): boolean {
+  const type = (reservationType || "").trim().toUpperCase();
   if (
-    type === AccountType.STUDENT ||
-    type === AccountType.BOOTCAMP ||
-    type === AccountType.ALUMNUS
+    type === ReservationType.STUDENT ||
+    type === ReservationType.BOOTCAMP ||
+    type === ReservationType.ALUMNUS
   ) {
     return true;
   }
@@ -456,10 +456,10 @@ export function canAccessAchievements(accountType: string): boolean {
 }
 export function isResidentRouteAllowed(
   urlOrHref: string,
-  accountType: string,
+  reservationType: string,
   room?: string
 ): boolean {
-  const type = (accountType || "").trim().toUpperCase();
+  const type = (reservationType || "").trim().toUpperCase();
 
   if (urlOrHref.includes("/laundry")) {
     return canAccessLaundry(type);
@@ -482,12 +482,12 @@ export function isResidentRouteAllowed(
   return true;
 }
 
-export async function changeAccountType(
+export async function changeReservationType(
   residentId: string,
   termId: number,
   newType: string
 ): Promise<void> {
-  return residentService.changeAccountType(residentId, termId, newType);
+  return residentService.changeReservationType(residentId, termId, newType);
 }
 
 export async function fetchAdminDashboardStats(termId: number, bypassCache = false) {

@@ -33,7 +33,7 @@
   import { page } from "$app/state";
   import { isResidentRouteAllowed } from "$api/controllers/resident-controller";
   import { getCustomServices } from "$lib/services";
-  import { AccountType } from "$lib/types";
+  import { ReservationType } from "$lib/types";
   import { namecase } from "@compwright/namecase";
   import { env } from "$env/dynamic/public";
 
@@ -102,7 +102,9 @@
     { title: "Officers", url: "/resident/officers", icon: BookUser }
   ]);
 
-  const isAlum = $derived(residentState.status?.currEntry?.accountType === AccountType.ALUMNUS);
+  const isAlum = $derived(
+    residentState.status?.currEntry?.reservationType === ReservationType.ALUMNUS
+  );
 
   const filteredResidentServices = $derived.by(() => {
     const type = residentState.status?.account?.type || "";
