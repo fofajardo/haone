@@ -70,77 +70,29 @@ export function buildJournalInsertPayload(
   return { groupRow, itemRows };
 }
 
-export async function syncAcknowledgmentReceipt(
-  groupId: string,
-  data: Partial<JournalRecord>
-): Promise<void> {
-  if (!supabase || !groupId || !isUuid(groupId)) {
-    return;
+export function buildReceiptRpcPayload(receipt: JournalRecord["receipt"] | undefined) {
+  if (receipt === undefined) {
+    return { p_receipt: null, p_clear_receipt: false };
   }
-
-  if (data.receipt === undefined) {
-    return;
+  if (receipt === null) {
+    return { p_receipt: null, p_clear_receipt: true };
   }
-
-  if (data.receipt === null || !data.accountId || !isUuid(data.accountId)) {
-    const { error: delErr } = await supabase
-      .from("acknowledgment_receipts")
-      .delete()
-      .eq("group_id", groupId);
-    if (delErr) {
-      handleSupabaseError(delErr);
-    }
-    return;
-  }
-
-  const rawRefNo = (data.receipt.id ?? "").trim();
-  const rawDateIssued = parseDbDate(data.receipt.dateIssued || undefined);
-  const rawReceiptUrl = (data.receipt.receiptUrl ?? "").trim();
+  const rawRefNo = (receipt.id ?? "").trim();
+  const rawReceiptUrl = (receipt.receiptUrl ?? "").trim();
   const storedReceiptUrl =
     rawReceiptUrl && !rawReceiptUrl.includes("/receipt/") ? rawReceiptUrl : null;
 
-  const { data: existing, error: findErr } = await supabase
-    .from("acknowledgment_receipts")
-    .select("*")
-    .eq("group_id", groupId)
-    .maybeSingle();
-
-  if (findErr) {
-    handleSupabaseError(findErr);
+  const out: Record<string, any> = {};
+  if (isUuid(rawRefNo)) {
+    out.id = rawRefNo;
   }
-
-  if (existing) {
-    const updPayload: Record<string, any> = {};
-    if (isUuid(rawRefNo)) {
-      updPayload.id = rawRefNo;
-    }
-    if (data.receipt.dateIssued !== undefined) {
-      updPayload.date_issued = rawDateIssued;
-    }
-    if (data.receipt.receiptUrl !== undefined) {
-      updPayload.receipt_url = storedReceiptUrl;
-    }
-    if (Object.keys(updPayload).length > 0) {
-      const { error: uErr } = await supabase
-        .from("acknowledgment_receipts")
-        .update(updPayload)
-        .eq("group_id", groupId);
-      if (uErr) {
-        handleSupabaseError(uErr);
-      }
-    }
-  } else {
-    const receiptId = isUuid(rawRefNo) ? rawRefNo : crypto.randomUUID();
-    const { error: iErr } = await supabase.from("acknowledgment_receipts").insert({
-      id: receiptId,
-      group_id: groupId,
-      date_issued: rawDateIssued,
-      receipt_url: storedReceiptUrl
-    });
-    if (iErr) {
-      handleSupabaseError(iErr);
-    }
+  if (receipt.dateIssued !== undefined) {
+    out.date_issued = parseDbDate(receipt.dateIssued || undefined);
   }
+  if (receipt.receiptUrl !== undefined) {
+    out.receipt_url = storedReceiptUrl;
+  }
+  return { p_receipt: out, p_clear_receipt: false };
 }
 
 export const journalService = {
@@ -303,19 +255,17 @@ export const journalService = {
       creatorId || null,
       accountId || null
     );
+    const { p_receipt, p_clear_receipt } = buildReceiptRpcPayload(data.receipt);
 
-    const { error: groupErr } = await supabase.from("journal_groups").insert(groupRow);
-    if (groupErr) {
-      handleSupabaseError(groupErr);
+    const { error } = await supabase.rpc("save_journal_entry", {
+      p_group: groupRow,
+      p_items: itemRows,
+      p_receipt,
+      p_clear_receipt
+    });
+    if (error) {
+      handleSupabaseError(error);
     }
-
-    const { error: itemErr } = await supabase.from("journal").insert(itemRows);
-    if (itemErr) {
-      await supabase.from("journal_groups").delete().eq("id", groupRow.id);
-      handleSupabaseError(itemErr);
-    }
-
-    await syncAcknowledgmentReceipt(groupRow.id, data);
   },
 
   async updateJournalEntry(id: string, data: Partial<JournalRecord>): Promise<void> {
@@ -346,7 +296,6 @@ export const journalService = {
       targetGroupId = itemCheck!.group_id;
     }
 
-    await syncAcknowledgmentReceipt(targetGroupId, data);
 
     const payload: Record<string, any> = {};
     if (data.date !== undefined) {
@@ -410,76 +359,27 @@ export const journalService = {
       payload.was_audited = data.wasAudited;
     }
 
-    if (Object.keys(payload).length > 0) {
-      const { error: updErr } = await supabase
-        .from("journal_groups")
-        .update(payload)
-        .eq("id", targetGroupId);
-      if (updErr) {
-        handleSupabaseError(updErr);
-      }
+    const { p_receipt, p_clear_receipt } = buildReceiptRpcPayload(data.receipt);
+
+    let pItems: Record<string, any>[] | null = null;
+    if (data.items !== undefined) {
+      const active = (data.items || []).filter((item) => item.value !== 0);
+      const desired = active.length > 0 ? active : [{ feeCode: FeeCode.WATER, value: 0 }];
+      pItems = desired.map((item) => ({
+        id: item.id && isUuid(item.id) ? item.id : crypto.randomUUID(),
+        fee_code: item.feeCode,
+        value: item.value
+      }));
     }
 
-    const hasFeeUpdates = data.items !== undefined;
-    if (!hasFeeUpdates) {
-      return;
-    }
-
-    const { data: existingRows, error: rowsErr } = await supabase
-      .from("journal")
-      .select("*")
-      .eq("group_id", targetGroupId);
-    if (rowsErr) {
-      handleSupabaseError(rowsErr);
-    }
-
-    const rawDesired = (data.items || []).filter((item) => item.value !== 0);
-    const desired =
-      rawDesired.length > 0
-        ? rawDesired.map((item) => ({ code: item.feeCode, val: item.value }))
-        : [{ code: FeeCode.WATER, val: 0 }];
-
-    const desiredCodes = new Set(desired.map((d) => d.code));
-    const existingByCode = new Map<FeeCode, any>();
-    for (const r of existingRows || []) {
-      existingByCode.set(String(r.fee_code), r);
-    }
-
-    const idsToDelete = (existingRows || [])
-      .filter((r) => !desiredCodes.has(String(r.fee_code)))
-      .map((r) => r.id);
-
-    for (const item of desired) {
-      const match = existingByCode.get(item.code);
-      if (match) {
-        const { error: uErr } = await supabase
-          .from("journal")
-          .update({
-            fee_code: item.code,
-            value: item.val
-          })
-          .eq("id", match.id);
-        if (uErr) {
-          handleSupabaseError(uErr);
-        }
-      } else {
-        const { error: iErr } = await supabase.from("journal").insert({
-          id: crypto.randomUUID(),
-          group_id: targetGroupId,
-          fee_code: item.code,
-          value: item.val
-        });
-        if (iErr) {
-          handleSupabaseError(iErr);
-        }
-      }
-    }
-
-    if (idsToDelete.length > 0) {
-      const { error: dErr } = await supabase.from("journal").delete().in("id", idsToDelete);
-      if (dErr) {
-        handleSupabaseError(dErr);
-      }
+    const { error } = await supabase.rpc("save_journal_entry", {
+      p_group: { id: targetGroupId, ...payload },
+      p_items: pItems,
+      p_receipt,
+      p_clear_receipt
+    });
+    if (error) {
+      handleSupabaseError(error);
     }
   },
 

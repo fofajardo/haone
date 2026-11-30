@@ -13,7 +13,7 @@ import {
   handleSupabaseError,
   supabase
 } from "./common";
-import { buildJournalInsertPayload, syncAcknowledgmentReceipt } from "./journal-service";
+import { buildJournalInsertPayload, buildReceiptRpcPayload } from "./journal-service";
 
 function emptyResult(
   options?: PaginationOptions
@@ -181,26 +181,20 @@ export const paymentRequestService = {
       journalData.accountId && isUuid(journalData.accountId) ? journalData.accountId : null
     );
 
-    const { error: gError } = await supabase.from("journal_groups").insert(groupRow);
-    if (gError) {
+    const { p_receipt, p_clear_receipt } = buildReceiptRpcPayload(journalData.receipt);
+    const { error: saveErr } = await supabase.rpc("save_journal_entry", {
+      p_group: groupRow,
+      p_items: itemRows,
+      p_receipt,
+      p_clear_receipt
+    });
+    if (saveErr) {
       await supabase
         .from("payment_requests")
         .update({ status: PaymentRequestStatus.PENDING })
         .eq("id", paymentId);
-      handleSupabaseError(gError);
+      handleSupabaseError(saveErr);
     }
-
-    const { error: jError } = await supabase.from("journal").insert(itemRows);
-    if (jError) {
-      await supabase.from("journal_groups").delete().eq("id", groupRow.id);
-      await supabase
-        .from("payment_requests")
-        .update({ status: PaymentRequestStatus.PENDING })
-        .eq("id", paymentId);
-      handleSupabaseError(jError);
-    }
-
-    await syncAcknowledgmentReceipt(groupRow.id, journalData);
   },
 
   async declinePaymentRequest(paymentId: string, reason: string): Promise<void> {
