@@ -205,6 +205,8 @@
     lastName: "",
     suffix: "",
     nickname: "",
+    livedFirstName: "",
+    livedLastName: "",
     checkInDate: "",
     likedFBPage: false,
     joinedFBGroup: false,
@@ -248,6 +250,16 @@
     const isStudentNoRequired =
       accountType === AccountType.STUDENT || accountType === AccountType.ALUMNUS || hasStudentNo;
     const isRoomRequired = accountType !== AccountType.ALUMNUS;
+
+    if (!useLivedName) {
+      formData.livedFirstName = "";
+      formData.livedLastName = "";
+    }
+
+    if (useLivedName && (!formData.livedFirstName.trim() || !formData.livedLastName.trim())) {
+      toast.error("Please fill in your lived first name and last name.");
+      return;
+    }
 
     if (
       (isRoomRequired && (!formData.room || !formData.bed || !formData.checkInDate)) ||
@@ -503,6 +515,38 @@
                 bind:value={formData.nickname}
                 placeholder="Preferred nickname…"
               />
+            </div>
+
+            <div class="space-y-3 rounded-lg border bg-card p-3.5 text-card-foreground">
+              <div class="flex items-start space-x-3">
+                <Checkbox id="useLivedName" bind:checked={useLivedName} class="mt-0.5" />
+                <Label for="useLivedName" class="cursor-pointer text-sm leading-snug font-medium">
+                  I would prefer to use my lived name as an alternative legal name that will be used
+                  for all legal transactions in this system
+                </Label>
+              </div>
+              {#if useLivedName}
+                <div
+                  class="grid animate-in grid-cols-1 gap-3 pt-1.5 duration-200 fade-in slide-in-from-top-1 sm:grid-cols-2"
+                >
+                  <div class="space-y-1.5">
+                    <Label for="livedFirstName">Lived First Name</Label>
+                    <Input
+                      id="livedFirstName"
+                      bind:value={formData.livedFirstName}
+                      placeholder="First name…"
+                    />
+                  </div>
+                  <div class="space-y-1.5">
+                    <Label for="livedLastName">Lived Last Name</Label>
+                    <Input
+                      id="livedLastName"
+                      bind:value={formData.livedLastName}
+                      placeholder="Last name…"
+                    />
+                  </div>
+                </div>
+              {/if}
             </div>
 
             <div class="space-y-2">

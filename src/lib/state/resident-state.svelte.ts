@@ -48,6 +48,8 @@ export interface OnboardingAccountEntry {
   checkInDate: string;
   suffix: string;
   nickname?: string;
+  livedFirstName?: string;
+  livedLastName?: string;
   declineReason?: string;
 }
 

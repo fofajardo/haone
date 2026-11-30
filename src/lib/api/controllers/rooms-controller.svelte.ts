@@ -205,7 +205,14 @@ export async function getSyncPreview(currentTermId: number): Promise<SyncPreview
               lastName: curr.lastName.toUpperCase(),
               tags: accountTypeTag,
               suffix: curr.suffix || "",
-              metadata: curr.nickname ? { nickname: curr.nickname } : null
+              metadata:
+                curr.nickname || curr.livedFirstName || curr.livedLastName
+                  ? {
+                      ...(curr.nickname ? { nickname: curr.nickname } : {}),
+                      ...(curr.livedFirstName ? { lived_first_name: curr.livedFirstName } : {}),
+                      ...(curr.livedLastName ? { lived_last_name: curr.livedLastName } : {})
+                    }
+                  : null
             }
           })
         );
@@ -270,7 +277,11 @@ export async function getSyncPreview(currentTermId: number): Promise<SyncPreview
         curr.college !== lastCollege ||
         curr.program !== lastProgram ||
         (curr.suffix !== undefined && curr.suffix !== (user.suffix || "")) ||
-        (Boolean(curr.nickname) && curr.nickname !== (user.metadata?.nickname || ""));
+        (Boolean(curr.nickname) && curr.nickname !== (user.metadata?.nickname || "")) ||
+        (Boolean(curr.livedFirstName) &&
+          curr.livedFirstName !== (user.metadata?.lived_first_name || "")) ||
+        (Boolean(curr.livedLastName) &&
+          curr.livedLastName !== (user.metadata?.lived_last_name || ""));
       if (needsUpdate) {
         const newColleges =
           curr.college && curr.college !== lastCollege ? [...colleges, curr.college] : colleges;
@@ -282,8 +293,15 @@ export async function getSyncPreview(currentTermId: number): Promise<SyncPreview
           college: newColleges.join(","),
           program: newPrograms.join(":"),
           suffix: curr.suffix || "",
-          ...(curr.nickname
-            ? { metadata: { ...(user.metadata || {}), nickname: curr.nickname } }
+          ...(curr.nickname || curr.livedFirstName || curr.livedLastName
+            ? {
+                metadata: {
+                  ...(user.metadata || {}),
+                  ...(curr.nickname ? { nickname: curr.nickname } : {}),
+                  ...(curr.livedFirstName ? { lived_first_name: curr.livedFirstName } : {}),
+                  ...(curr.livedLastName ? { lived_last_name: curr.livedLastName } : {})
+                }
+              }
             : {})
         };
         if (needsFirstName) {

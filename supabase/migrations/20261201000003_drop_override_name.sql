@@ -21,6 +21,10 @@ ALTER TABLE public.users
 ALTER TABLE public.registrations
   RENAME COLUMN override_name TO nickname;
 
+ALTER TABLE public.registrations
+  ADD COLUMN IF NOT EXISTS lived_first_name TEXT,
+  ADD COLUMN IF NOT EXISTS lived_last_name TEXT;
+
 -- 4. Recreate public.users_view without override_name
 CREATE OR REPLACE VIEW public.users_view WITH (security_invoker = true) AS
 SELECT
@@ -42,6 +46,8 @@ SELECT
       jsonb_strip_nulls(
         jsonb_build_object(
           'nickname', u.metadata->>'nickname',
+          'lived_first_name', u.metadata->>'lived_first_name',
+          'lived_last_name', u.metadata->>'lived_last_name',
           'fb_link', u.metadata->>'fb_link'
         )
       ),

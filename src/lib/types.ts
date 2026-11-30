@@ -215,6 +215,8 @@ export interface UserMetadata {
   address?: string;
   notes?: string;
   nickname?: string;
+  lived_first_name?: string;
+  lived_last_name?: string;
   fb_link?: string;
   birthday?: string;
   [key: string]: string | undefined;

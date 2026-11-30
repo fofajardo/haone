@@ -390,6 +390,21 @@
             </div>
           {/if}
 
+          {#if user.metadata?.lived_first_name || user.metadata?.lived_last_name}
+            <div class="space-y-1">
+              <Label
+                class="flex items-center gap-1.5 text-xs font-bold tracking-widest text-muted-foreground uppercase"
+              >
+                Lived Name
+              </Label>
+              <p class="text-sm font-semibold text-primary">
+                {[user.metadata.lived_last_name, user.metadata.lived_first_name]
+                  .filter(Boolean)
+                  .join(", ")}
+              </p>
+            </div>
+          {/if}
+
           {#if user.metadata?.nickname}
             <div class="space-y-1">
               <Label

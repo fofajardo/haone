@@ -277,6 +277,34 @@
 
           <div class="grid gap-4 sm:grid-cols-2">
             <div class="space-y-2">
+              <Label for="metaLivedFirstName" class="flex items-center gap-1.5">
+                Lived First Name
+              </Label>
+              <Input
+                id="metaLivedFirstName"
+                value={getMeta("lived_first_name")}
+                oninput={(e) =>
+                  setMeta("lived_first_name", (e.currentTarget as HTMLInputElement).value)}
+                placeholder="Alternative legal first name"
+              />
+            </div>
+
+            <div class="space-y-2">
+              <Label for="metaLivedLastName" class="flex items-center gap-1.5">
+                Lived Last Name
+              </Label>
+              <Input
+                id="metaLivedLastName"
+                value={getMeta("lived_last_name")}
+                oninput={(e) =>
+                  setMeta("lived_last_name", (e.currentTarget as HTMLInputElement).value)}
+                placeholder="Alternative legal last name"
+              />
+            </div>
+          </div>
+
+          <div class="grid gap-4 sm:grid-cols-2">
+            <div class="space-y-2">
               <Label for="metaNickname" class="flex items-center gap-1.5">Nickname</Label>
               <Input
                 id="metaNickname"

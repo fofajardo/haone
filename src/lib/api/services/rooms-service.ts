@@ -23,6 +23,8 @@ export interface CurrRecord {
   accountType: string;
   suffix?: string;
   nickname?: string;
+  livedFirstName?: string;
+  livedLastName?: string;
   declineReason?: string;
   rowIndex: number;
 }
@@ -102,6 +104,8 @@ export const roomsService = {
       accountType: (row.account_type || "").trim().toUpperCase(),
       suffix: (row.suffix || "").trim().toUpperCase(),
       nickname: (row.nickname || "").trim(),
+      livedFirstName: (row.lived_first_name || "").trim().toUpperCase(),
+      livedLastName: (row.lived_last_name || "").trim().toUpperCase(),
       declineReason: (row.decline_reason || row.declination_reason || "").trim(),
       rowIndex: idx + 2
     }));

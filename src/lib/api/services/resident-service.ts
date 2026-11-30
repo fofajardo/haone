@@ -583,6 +583,8 @@ export const residentService = {
             accountType: (currEntryData.account_type || "").trim().toUpperCase(),
             suffix: currEntryData.suffix || "",
             nickname: currEntryData.nickname || "",
+            livedFirstName: currEntryData.lived_first_name || "",
+            livedLastName: currEntryData.lived_last_name || "",
             declineReason: (
               currEntryData.decline_reason ||
               currEntryData.declination_reason ||
@@ -769,7 +771,9 @@ export const residentService = {
       term_id: activeTermRecord?.termId ?? null,
       account_type: resolvedAccountType,
       suffix: (data.suffix || "").trim().toUpperCase(),
-      nickname: (data.nickname || "").trim() || null
+      nickname: (data.nickname || "").trim() || null,
+      lived_first_name: (data.livedFirstName || "").trim().toUpperCase() || null,
+      lived_last_name: (data.livedLastName || "").trim().toUpperCase() || null
     });
 
     if (currErr) {
