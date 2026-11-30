@@ -226,7 +226,6 @@ export interface UserRecord {
   firstName: string;
   middleName: string;
   suffix: string;
-  overrideName: string;
   displayName: string;
   displayNameFormal: string;
   studentNo: string;

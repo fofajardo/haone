@@ -766,11 +766,15 @@ class MigrationBuilder:
                 nt = notes.strip()
                 if nt and nt.upper() != "N/A":
                     meta["notes"] = nt
+            if override_name:
+                ov = override_name.strip()
+                if ov and ov.upper() != "N/A" and "nickname" not in meta:
+                    meta["nickname"] = ov
             meta_sql = f"{sql_str(json.dumps(meta))}::jsonb" if meta else "NULL"
 
             val = (
                 f"({sql_uuid(uid)}, {sql_str(email)}, {sql_str(last_name)}, {sql_str(first_name)}, "
-                f"{sql_str(middle_name)}, {sql_str(suffix)}, {sql_str(override_name)}, {sql_str(student_no)}, "
+                f"{sql_str(middle_name)}, {sql_str(suffix)}, {sql_str(student_no)}, "
                 f"{sql_str(college)}, {sql_str(degree_program)}, "
                 f"{sql_array(tags)}, {meta_sql})"
             )
@@ -781,7 +785,7 @@ class MigrationBuilder:
                 "-- ── users ──────────────────────────────────────────────────"
             )
             self.sql_lines.append(
-                "INSERT INTO users (id, email, last_name, first_name, middle_name, suffix, override_name, "
+                "INSERT INTO users (id, email, last_name, first_name, middle_name, suffix, "
                 "student_no, college, degree_program, tags, metadata)\n"
                 "VALUES\n  " + ",\n  ".join(user_inserts) + "\n"
                 "ON CONFLICT (id) DO UPDATE SET\n"
@@ -790,7 +794,6 @@ class MigrationBuilder:
                 "  first_name = EXCLUDED.first_name,\n"
                 "  middle_name = EXCLUDED.middle_name,\n"
                 "  suffix = EXCLUDED.suffix,\n"
-                "  override_name = EXCLUDED.override_name,\n"
                 "  student_no = EXCLUDED.student_no,\n"
                 "  college = EXCLUDED.college,\n"
                 "  degree_program = EXCLUDED.degree_program,\n"
@@ -1648,7 +1651,7 @@ class MigrationBuilder:
                 f"({sql_uuid(uid)}, {ts_expr}, {sql_str(email)}, {sql_str(room)}, {sql_str(bed)}, "
                 f"{sql_str(program)}, {sql_str(student_no)}, {sql_str(check_in_date)}, {sql_str(last_name)}, "
                 f"{sql_str(first_name)}, {sql_str(college)}, {sql_bool(evaluated)}, {sql_str(term)}, "
-                f"{sql_str(raw_type)}, {sql_str(suffix)}, {sql_str(override_name)}, {sql_str(decline_reason)})"
+                f"{sql_str(raw_type)}, {sql_str(suffix)}, {sql_str(decline_reason)})"
             )
 
         if inserts:
@@ -1657,7 +1660,7 @@ class MigrationBuilder:
             )
             self.sql_lines.append(
                 "INSERT INTO registrations (id, timestamp, email, room, bed, program, student_no, check_in_date, "
-                "last_name, first_name, college, evaluated, term_id, account_type, suffix, override_name, decline_reason)\n"
+                "last_name, first_name, college, evaluated, term_id, account_type, suffix, decline_reason)\n"
                 "VALUES\n  " + ",\n  ".join(inserts) + "\n"
                 "ON CONFLICT (id) DO NOTHING;\n"
             )

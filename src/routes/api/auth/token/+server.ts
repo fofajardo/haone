@@ -92,7 +92,6 @@ export const POST: RequestHandler = async ({ request, cookies, url }) => {
         firstName: (userInfoData.given_name || "").trim().toUpperCase(),
         middleName: "",
         suffix: "",
-        overrideName: "",
         displayName:
           userInfoData.family_name && userInfoData.given_name
             ? `${userInfoData.family_name.trim().toUpperCase()}, ${userInfoData.given_name.trim().toUpperCase()}`

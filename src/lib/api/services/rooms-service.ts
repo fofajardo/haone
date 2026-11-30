@@ -22,7 +22,7 @@ export interface CurrRecord {
   termId: number | null;
   accountType: string;
   suffix?: string;
-  overrideName?: string;
+  nickname?: string;
   declineReason?: string;
   rowIndex: number;
 }
@@ -101,7 +101,7 @@ export const roomsService = {
       termId: row.term_id ?? null,
       accountType: (row.account_type || "").trim().toUpperCase(),
       suffix: (row.suffix || "").trim().toUpperCase(),
-      overrideName: (row.override_name || "").trim(),
+      nickname: (row.nickname || "").trim(),
       declineReason: (row.decline_reason || row.declination_reason || "").trim(),
       rowIndex: idx + 2
     }));

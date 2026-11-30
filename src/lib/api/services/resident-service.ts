@@ -26,7 +26,6 @@ function mapDbUserToUserRecord(u: any): UserRecord {
     firstName: u.first_name || "",
     middleName: u.middle_name || "",
     suffix: u.suffix || "",
-    overrideName: u.override_name || "",
     displayName: u.display_name || "",
     displayNameFormal: u.display_name_fl || "",
     studentNo: u.student_no || "",
@@ -53,9 +52,6 @@ function mapUserRecordToDb(data: Partial<UserRecord>): Record<string, any> {
   }
   if (data.suffix !== undefined) {
     payload.suffix = data.suffix.trim().toUpperCase();
-  }
-  if (data.overrideName !== undefined) {
-    payload.override_name = data.overrideName.trim();
   }
   if (data.studentNo !== undefined) {
     payload.student_no = data.studentNo;
@@ -541,7 +537,7 @@ export const residentService = {
               ? currentUser.tags.join(",")
               : currentUser.tags || "",
             suffix: currentUser.suffix || "",
-            overrideName: currentUser.override_name || ""
+            metadata: currentUser.metadata ?? null
           }
         : null,
       account: targetAccount
@@ -586,7 +582,7 @@ export const residentService = {
             studentNo: currEntryData.student_no || "",
             accountType: (currEntryData.account_type || "").trim().toUpperCase(),
             suffix: currEntryData.suffix || "",
-            overrideName: currEntryData.override_name || "",
+            nickname: currEntryData.nickname || "",
             declineReason: (
               currEntryData.decline_reason ||
               currEntryData.declination_reason ||
@@ -773,7 +769,7 @@ export const residentService = {
       term_id: activeTermRecord?.termId ?? null,
       account_type: resolvedAccountType,
       suffix: (data.suffix || "").trim().toUpperCase(),
-      override_name: (data.overrideName || "").trim().toUpperCase()
+      nickname: (data.nickname || "").trim() || null
     });
 
     if (currErr) {

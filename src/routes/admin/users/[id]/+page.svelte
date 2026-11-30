@@ -340,15 +340,6 @@
             </div>
           </div>
 
-          {#if user.overrideName}
-            <div class="space-y-1">
-              <Label class="text-xs font-bold tracking-widest text-muted-foreground uppercase">
-                Override Name
-              </Label>
-              <p class="text-sm font-semibold text-primary">{user.overrideName}</p>
-            </div>
-          {/if}
-
           <div class="space-y-1">
             <Label
               class="flex items-center gap-1.5 text-xs font-bold tracking-widest text-muted-foreground uppercase"

@@ -226,7 +226,6 @@ export async function lookupUser(
       firstName: dbUser.first_name || "",
       middleName: dbUser.middle_name || "",
       suffix: dbUser.suffix || "",
-      overrideName: dbUser.override_name || "",
       displayName: dbUser.display_name || "",
       displayNameFormal: dbUser.display_name_fl || "",
       studentNo: dbUser.student_no || "",

@@ -205,7 +205,7 @@ export async function getSyncPreview(currentTermId: number): Promise<SyncPreview
               lastName: curr.lastName.toUpperCase(),
               tags: accountTypeTag,
               suffix: curr.suffix || "",
-              overrideName: curr.overrideName || ""
+              metadata: curr.nickname ? { nickname: curr.nickname } : null
             }
           })
         );
@@ -270,7 +270,7 @@ export async function getSyncPreview(currentTermId: number): Promise<SyncPreview
         curr.college !== lastCollege ||
         curr.program !== lastProgram ||
         (curr.suffix !== undefined && curr.suffix !== (user.suffix || "")) ||
-        (curr.overrideName !== undefined && curr.overrideName !== (user.overrideName || ""));
+        (Boolean(curr.nickname) && curr.nickname !== (user.metadata?.nickname || ""));
       if (needsUpdate) {
         const newColleges =
           curr.college && curr.college !== lastCollege ? [...colleges, curr.college] : colleges;
@@ -282,7 +282,9 @@ export async function getSyncPreview(currentTermId: number): Promise<SyncPreview
           college: newColleges.join(","),
           program: newPrograms.join(":"),
           suffix: curr.suffix || "",
-          overrideName: curr.overrideName || ""
+          ...(curr.nickname
+            ? { metadata: { ...(user.metadata || {}), nickname: curr.nickname } }
+            : {})
         };
         if (needsFirstName) {
           updatePayload.firstName = currFirstName;

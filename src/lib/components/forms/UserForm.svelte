@@ -163,18 +163,6 @@
               <Input id="suffix" bind:value={formData.suffix} />
             </div>
           </div>
-
-          <div class="space-y-2 pt-2">
-            <Label for="overrideName">Override Display Name</Label>
-            <Input
-              id="overrideName"
-              bind:value={formData.overrideName}
-              placeholder="Leave blank to use default"
-            />
-            <p class="text-xs text-muted-foreground italic">
-              Useful for residents who prefer a different name on certificates.
-            </p>
-          </div>
         </Card.Content>
       </Card.Root>
 

@@ -13,7 +13,7 @@ export type ResidentProfile = Pick<
   | "program"
   | "tags"
   | "suffix"
-  | "overrideName"
+  | "metadata"
 >;
 
 export type ResidentAccount = Omit<
@@ -47,7 +47,7 @@ export interface OnboardingAccountEntry {
   isEvaluated: boolean;
   checkInDate: string;
   suffix: string;
-  overrideName: string;
+  nickname?: string;
   declineReason?: string;
 }
 

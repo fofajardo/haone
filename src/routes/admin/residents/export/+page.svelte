@@ -154,7 +154,7 @@
     if (!user) {
       return legalName;
     }
-    return user.overrideName || legalName;
+    return legalName;
   }
 
   function matchesUnitFilter(room: string): boolean {

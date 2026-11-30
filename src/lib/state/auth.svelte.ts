@@ -31,7 +31,7 @@ class AuthState {
   }
 
   get preferredName(): string {
-    return this.user?.overrideName || this.user?.firstName || "";
+    return this.user?.metadata?.nickname || this.user?.firstName || "";
   }
 
   get isResident(): boolean {
