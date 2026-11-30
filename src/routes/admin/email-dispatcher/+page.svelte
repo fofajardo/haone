@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onMount } from "svelte";
+  import { onDestroy, onMount } from "svelte";
   import { pageState } from "$state/page-info.svelte";
   import { emailDispatcher } from "$state/dispatcher.svelte";
   import { auth } from "$state/auth.svelte";
@@ -139,11 +139,11 @@
     isSending = false;
   }
 
-  function handleBack() {
-    if (isSending) return;
-    emailDispatcher.clear();
-    window.history.back();
-  }
+  onDestroy(() => {
+    if (isSuccess) {
+      emailDispatcher.clear();
+    }
+  });
 
   onMount(() => {
     pageState.title = "Email Dispatcher";
