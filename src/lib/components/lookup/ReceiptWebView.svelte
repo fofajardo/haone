@@ -113,10 +113,10 @@
   </div>
 {/snippet}
 
-{#snippet paymentDestination()}
+{#snippet fundAccount()}
   {#if receiptData.transactionType !== TransactionType.WAIVED}
     <div class="text-left">
-      <div class="mb-2 text-xs font-semibold tracking-wider uppercase">Payment Destination</div>
+      <div class="mb-2 text-xs font-semibold tracking-wider uppercase">Fund Account</div>
       <div class="flex w-full items-center justify-between rounded-2xl bg-muted p-4 text-left">
         <div class="flex min-w-0 items-center gap-3.5">
           <div
@@ -288,7 +288,7 @@
     <!-- BOTTOM CARD SECTION -->
     <div class="ticket-body-notch bg-card pt-5 text-card-foreground">
       <div class="space-y-4 px-7 pb-6">
-        {@render paymentDestination()}
+        {@render fundAccount()}
         {@render feeBreakdown()}
         {@render metadataSection()}
       </div>
