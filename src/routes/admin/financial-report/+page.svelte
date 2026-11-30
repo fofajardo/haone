@@ -46,7 +46,7 @@
   let error = $state<string | null>(null);
   let allJournal = $state<JournalRecord[]>([]);
   let allAccounts = $state<ResidentRecord[]>([]);
-  let availableMops = $state<{ value: string; label: string }[]>([]);
+  let availableFundAccounts = $state<{ value: string; label: string }[]>([]);
   let periodStart = $state("");
   let periodEnd = $state("");
 
@@ -80,7 +80,7 @@
       allAccounts.filter((r) => {
         return r.termId === settings.currentTermId;
       }),
-      availableMops
+      availableFundAccounts
     )
   );
 
@@ -96,10 +96,10 @@
     }, 0)
   );
   let netBalance = $derived(totalIncoming - totalOutgoing);
-  let mopSummary = $derived(reportData.mopSummary);
+  let fundAccountSummary = $derived(reportData.fundAccountSummary);
   let fundSummary = $derived({
     feeSummary: reportData.feeSummary,
-    feeTypeMopSummary: reportData.feeTypeMopSummary
+    feeTypeFundAccountSummary: reportData.feeTypeFundAccountSummary
   });
   let collectionSummary = $derived(reportData.collectionSummary);
 
@@ -267,7 +267,7 @@
       const data = await fetchFinancialReportData(bypassCache, settings.currentTermId);
       allJournal = data.allJournal;
       allAccounts = data.allAccounts;
-      availableMops = data.availableMops;
+      availableFundAccounts = data.availableFundAccounts;
 
       // Auto-Period
       const range = getJournalDateRange(processedJournal);
@@ -376,11 +376,11 @@
                     </Table.Row>
                   </Table.Header>
                   <Table.Body>
-                    {#each Object.entries(mopSummary) as [mop, data]}
+                    {#each Object.entries(fundAccountSummary) as [fundAccountId, data]}
                       <Table.Row>
                         <Table.Cell class="uppercase">
-                          {availableMops.find((m) => m.value === mop)?.label ||
-                            fundAccountsState.getLabel(mop)}
+                          {availableFundAccounts.find((m) => m.value === fundAccountId)?.label ||
+                            fundAccountsState.getLabel(fundAccountId)}
                         </Table.Cell>
                         <Table.Cell class="text-right">
                           {formatAccounting(data.incoming)}
@@ -431,11 +431,11 @@
                           )}
                         </Table.Cell>
                       </Table.Row>
-                      {#each Object.entries(fundSummary.feeTypeMopSummary[code]) as [mop, data]}
+                      {#each Object.entries(fundSummary.feeTypeFundAccountSummary[code]) as [fundAccountId, data]}
                         <Table.Row>
                           <Table.Cell class="pl-6 uppercase">
-                            {availableMops.find((m) => m.value === mop)?.label ||
-                              fundAccountsState.getLabel(mop)}
+                            {availableFundAccounts.find((m) => m.value === fundAccountId)?.label ||
+                              fundAccountsState.getLabel(fundAccountId)}
                           </Table.Cell>
                           <Table.Cell class="text-right">
                             {formatAccounting(data.incoming)}

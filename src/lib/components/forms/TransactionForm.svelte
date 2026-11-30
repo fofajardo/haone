@@ -108,8 +108,8 @@
     return [orgEntry, ...accounts];
   });
   let academicTerms = $state<{ value: string; label: string }[]>([]);
-  let mopTypes = $state<{ value: string; label: string }[]>([]);
-  const mopOptions = $derived(mopTypes);
+  let fundAccountTypes = $state<{ value: string; label: string }[]>([]);
+  const fundAccountOptions = $derived(fundAccountTypes);
   let isLoading = $state(true);
   let isReady = $state(false);
   let error = $state<string | null>(null);
@@ -124,12 +124,12 @@
     creatorName: auth.displayNameLastFirst || "",
     creatorStNo: "",
     creatorId: "",
-    accountName: "",
-    accountStNo: "",
-    accountId: "",
+    residentName: "",
+    residentStudentNo: "",
+    residentId: "",
     fees: Object.fromEntries(feeCodesState.codes.map((k) => [k, "0"])) as Record<FeeCode, string>,
-    mop: "",
-    mopTo: "",
+    fundAccountId: "",
+    fundAccountToId: "",
     termId: settings.currentTermId as number | null,
     type: TransactionType.COLLECTION,
     notes: "",
@@ -186,7 +186,7 @@
   });
 
   $effect(() => {
-    if (isEos && formData.mop) {
+    if (isEos && formData.fundAccountId) {
       fetchJournalEntries().then((entries) => {
         const currentTerm = formData.termId || settings.currentTermId;
         const journal = Array.isArray(entries) ? entries : entries.items;
@@ -195,18 +195,18 @@
           return j.termId === currentTerm && j.type !== "EOS" && j.type !== "EOS_UNSETTLED";
         });
 
-        const targetMop = formData.mop.trim().toUpperCase();
+        const targetFundAccount = formData.fundAccountId.trim().toUpperCase();
         const nonWaivedFiltered = termJournal.filter((j) => {
           const isWaived = j.type.toUpperCase().includes("WAIVED");
           if (isWaived) {
             return false;
           }
-          const rawMop = (j.mop || "").trim().toUpperCase();
-          if (rawMop === "N/A") {
+          const rawFundAccount = (j.fundAccountId || "").trim().toUpperCase();
+          if (rawFundAccount === "N/A") {
             return false;
           }
-          const key = rawMop || "CASH";
-          return key === targetMop;
+          const key = rawFundAccount || "CASH";
+          return key === targetFundAccount;
         });
 
         for (const code of feeCodesState.codes) {
@@ -264,10 +264,10 @@
   });
 
   $effect(() => {
-    if (isFundsOnly && formData.accountId !== "") {
-      formData.accountName = "";
-      formData.accountId = "";
-      accountSearch = "";
+    if (isFundsOnly && formData.residentId !== "") {
+      formData.residentName = "";
+      formData.residentId = "";
+      residentSearch = "";
       selectedResident = null;
     }
   });
@@ -279,7 +279,7 @@
 
   // Autocomplete State
   let creatorSearch = $state("");
-  let accountSearch = $state("");
+  let residentSearch = $state("");
 
   async function loadData() {
     isLoading = true;
@@ -295,7 +295,7 @@
         label: formatTermLabel(t)
       }));
 
-      mopTypes = [
+      fundAccountTypes = [
         { value: "", label: "N/A" },
         ...fundAccountsState.activeList.map((fa) => ({
           value: fa.id,
@@ -315,8 +315,8 @@
       };
 
       if (!initialData) {
-        formData.mop = defaultFundId;
-        formData.mopTo = defaultFundId;
+        formData.fundAccountId = defaultFundId;
+        formData.fundAccountToId = defaultFundId;
       }
 
       if (initialData) {
@@ -338,12 +338,12 @@
           creatorName: initialData.creatorName,
           creatorStNo: "", // Resolving below
           creatorId: initialData.creatorId || "",
-          accountName: initialData.name,
-          accountStNo: initialData.stno,
-          accountId: initialData.accountId || "",
+          residentName: initialData.residentName,
+          residentStudentNo: initialData.residentStudentNo,
+          residentId: initialData.residentId || "",
           fees: initialFees,
-          mop: resolveFundId(initialData.mop),
-          mopTo: resolveFundId((initialData as any).mopTo) || defaultFundId,
+          fundAccountId: resolveFundId(initialData.fundAccountId),
+          fundAccountToId: resolveFundId((initialData as any).fundAccountToId) || defaultFundId,
           termId: initialData.termId,
           type:
             (TRANSACTION_TYPE_OPTIONS.find((t) => t.value === initialData!.type)
@@ -356,10 +356,10 @@
           prRefNo: initialData.receipt?.id || ""
         };
         creatorSearch = initialData.creatorName;
-        accountSearch = initialData.name;
-        selectedResident = initialData.accountId
+        residentSearch = initialData.residentName;
+        selectedResident = initialData.residentId
           ? accounts.find(
-              (a) => a.residentId === initialData!.accountId || a.id === initialData!.accountId
+              (a) => a.residentId === initialData!.residentId || a.id === initialData!.residentId
             ) || null
           : null;
 
@@ -375,8 +375,8 @@
               }
             }
           }
-          if (!formData.accountId) {
-            formData.accountId = selectedResident.residentId || selectedResident.id;
+          if (!formData.residentId) {
+            formData.residentId = selectedResident.residentId || selectedResident.id;
           }
         }
 
@@ -437,18 +437,18 @@
       clearAccount();
       return;
     }
-    formData.accountName = a.name;
-    formData.accountStNo = a.stno;
-    formData.accountId = a.residentId;
-    accountSearch = a.name;
+    formData.residentName = a.name;
+    formData.residentStudentNo = a.stno;
+    formData.residentId = a.residentId;
+    residentSearch = a.name;
     selectedResident = a;
   }
 
   function clearAccount() {
-    formData.accountName = "";
-    formData.accountStNo = "";
-    formData.accountId = "";
-    accountSearch = formatAccountName();
+    formData.residentName = "";
+    formData.residentStudentNo = "";
+    formData.residentId = "";
+    residentSearch = formatAccountName();
     selectedResident = null;
   }
 
@@ -476,7 +476,7 @@
   const requiresResident = $derived(
     formData.type === TransactionType.COLLECTION || formData.type === TransactionType.WAIVED
   );
-  const isMissingRequiredResident = $derived(requiresResident && !formData.accountId);
+  const isMissingRequiredResident = $derived(requiresResident && !formData.residentId);
 
   async function handleSubmit() {
     if (!formData.creatorId) {
@@ -489,7 +489,10 @@
       return;
     }
 
-    if (formData.type === TransactionType.FUND_TRANSFER && formData.mop === formData.mopTo) {
+    if (
+      formData.type === TransactionType.FUND_TRANSFER &&
+      formData.fundAccountId === formData.fundAccountToId
+    ) {
       error = "Source (From) and destination (To) fund accounts cannot be the same.";
       return;
     }
@@ -557,7 +560,7 @@
         const fromEntry: Partial<JournalRecord> = {
           id: fromId,
           date: formData.date,
-          mop: formData.mop,
+          fundAccountId: formData.fundAccountId,
           termId: formData.termId,
           type: TransactionType.TRANSFER_FROM,
           notes: formData.notes,
@@ -566,7 +569,7 @@
           receipt: null,
           wasAudited: mode === "edit" && initialData?.wasAudited ? true : false,
           creatorId: formData.creatorId || "",
-          accountId: formData.accountId || "",
+          residentId: formData.residentId || "",
           items: fromItems,
           amount: fromItems.reduce((sum, item) => sum + item.value, 0)
         };
@@ -574,7 +577,7 @@
         const toEntry: Partial<JournalRecord> = {
           id: toId,
           date: formData.date,
-          mop: formData.mopTo,
+          fundAccountId: formData.fundAccountToId,
           termId: formData.termId,
           type: TransactionType.TRANSFER_TO,
           notes: formData.notes,
@@ -583,7 +586,7 @@
           receipt: null,
           wasAudited: false,
           creatorId: formData.creatorId || "",
-          accountId: formData.accountId || "",
+          residentId: formData.residentId || "",
           items: toItems,
           amount: toItems.reduce((sum, item) => sum + item.value, 0)
         };
@@ -624,7 +627,7 @@
         (TRANSACTION_TYPE_OPTIONS.find((t) => t.value === formData.type)
           ?.value as TransactionType) || formData.type;
 
-      const isFunds = isFundsOnly || !formData.accountId;
+      const isFunds = isFundsOnly || !formData.residentId;
       const isRefund =
         mappedType === TransactionType.REFUND || mappedType === TransactionType.REFUND_COLLECTION;
 
@@ -633,10 +636,10 @@
         ((TRANSACTION_TYPE_MAYBE_WITH_RECEIPT.includes(mappedType) || isRefund) && !isFunds);
 
       const entryId = mode === "edit" && initialData ? initialData.id : crypto.randomUUID();
-      const entryMop =
+      const entryFundAccountId =
         formData.type === TransactionType.WAIVED || formData.type === TransactionType.DISCREPANCY
           ? ""
-          : formData.mop;
+          : formData.fundAccountId;
       const entryPaymentReferences =
         formData.type === TransactionType.WAIVED || formData.type === TransactionType.DISCREPANCY
           ? null
@@ -645,7 +648,7 @@
       const mainEntry: Partial<JournalRecord> = {
         id: entryId,
         date: formData.date,
-        mop: entryMop,
+        fundAccountId: entryFundAccountId,
         termId: formData.termId,
         type: mappedType,
         notes: formData.notes,
@@ -661,7 +664,7 @@
           : null,
         wasAudited: mode === "edit" && initialData?.wasAudited ? true : false,
         creatorId: formData.creatorId || "",
-        accountId: formData.accountId || "",
+        residentId: formData.residentId || "",
         items,
         amount: items.reduce((sum, item) => sum + item.value, 0)
       };
@@ -679,7 +682,7 @@
         const carryoverEntry: Partial<JournalRecord> = {
           id: carryoverId,
           date: formData.date,
-          mop: formData.mop,
+          fundAccountId: formData.fundAccountId,
           termId: carryoverTerm ? Number(carryoverTerm) : null,
           type: mappedCarryoverType,
           notes: "",
@@ -688,7 +691,7 @@
           receipt: null,
           wasAudited: false,
           creatorId: formData.creatorId || "",
-          accountId: formData.accountId || "",
+          residentId: formData.residentId || "",
           items: carryoverItems,
           amount: carryoverItems.reduce((sum, item) => sum + item.value, 0)
         };
@@ -833,7 +836,7 @@
                     filter={(a) =>
                       !a.residentId || !formData.termId || a.termId === formData.termId}
                     onSelect={selectAccount}
-                    bind:value={accountSearch}
+                    bind:value={residentSearch}
                   />
                   <div
                     class="flex items-center justify-between rounded-lg border border-dashed border-muted bg-muted/20 p-3"
@@ -845,11 +848,11 @@
                         Current Selection
                       </span>
                       <span class="text-xs font-bold text-foreground/80">
-                        {formatAccountName(formData.accountName)}
+                        {formatAccountName(formData.residentName)}
                       </span>
-                      {#if formData.accountStNo}
+                      {#if formData.residentStudentNo}
                         <span class="mt-0.5 font-mono text-xs text-muted-foreground">
-                          {formData.accountStNo}
+                          {formData.residentStudentNo}
                         </span>
                       {/if}
                     </div>
@@ -988,8 +991,8 @@
                       : "Fund Account"}
                   </Label>
                   <Combobox
-                    bind:value={formData.mop}
-                    options={mopOptions}
+                    bind:value={formData.fundAccountId}
+                    options={fundAccountOptions}
                     disabled={isMissingRequiredResident || isSubmitting}
                     class="w-full"
                   />
@@ -998,8 +1001,8 @@
                   <div class="space-y-1.5">
                     <Label>Fund Account (To)</Label>
                     <Combobox
-                      bind:value={formData.mopTo}
-                      options={mopOptions}
+                      bind:value={formData.fundAccountToId}
+                      options={fundAccountOptions}
                       disabled={isMissingRequiredResident || isSubmitting}
                       class="w-full"
                     />

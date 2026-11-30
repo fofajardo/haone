@@ -284,7 +284,7 @@ function mapResidentToStagedEmail(
     recipientName: resident.name,
     template: template === "SOA" ? StatementOfAccountTemplate : (PaymentStatusTemplate as any),
     data: {
-      accountName: resident.name,
+      residentName: resident.name,
       room: resident.room,
       bed: resident.bed,
       fees,
@@ -318,7 +318,7 @@ function mapResidentToStagedClearance(resident: ResidentRecord, branding: Brandi
     recipientName: resident.name,
     template: ClearanceCertificateTemplate as any,
     data: {
-      accountName: resident.name,
+      residentName: resident.name,
       ceFullName: resident.ceFullName,
       termId: resident.termId,
       ceLink,

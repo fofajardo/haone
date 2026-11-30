@@ -13,7 +13,7 @@ export interface PaymentStatusFeeItem {
 }
 
 export interface PaymentStatusData {
-  accountName: string;
+  residentName: string;
   room: string;
   bed: string;
   fees: PaymentStatusFeeItem[];
@@ -142,7 +142,7 @@ export function generatePaymentStatusHtml(data: PaymentStatusData, branding: Bra
       : "";
 
   const content = `
-    <p style="font-size: 16px; margin-bottom: 5px; font-weight: normal; display: block; color: #000;">Hi, <strong style="font-weight: bold;">${data.accountName}</strong> (Room ${data.room})</p>
+    <p style="font-size: 16px; margin-bottom: 5px; font-weight: normal; display: block; color: #000;">Hi, <strong style="font-weight: bold;">${data.residentName}</strong> (Room ${data.room})</p>
     
     ${bedNotice}
     ${reservationWarning}
@@ -273,7 +273,7 @@ export function generateStatementOfAccountHtml(data: PaymentStatusData, branding
       : "";
 
   const content = `
-    <p style="font-size: 16px; margin-bottom: 5px; font-weight: normal; display: block; color: #000;">Hi, <strong style="font-weight: bold;">${data.accountName}</strong> (Room ${data.room})</p>
+    <p style="font-size: 16px; margin-bottom: 5px; font-weight: normal; display: block; color: #000;">Hi, <strong style="font-weight: bold;">${data.residentName}</strong> (Room ${data.room})</p>
 
     <p style="font-size: 14px; color: #000; margin-bottom: 25px; line-height: 1.5; display: block;">Please review the breakdown of your fees for the current semester below:</p>
 

@@ -48,12 +48,12 @@ export const columns: ColumnDef<JournalRecord>[] = [
     }
   },
   {
-    accessorKey: "name",
+    accessorKey: "residentName",
     header: "Account",
     cell: ({ row }) => {
       const accountSnippet = createRawSnippet<[{ record: JournalRecord }]>((p) => {
         const r = p().record;
-        const displayName = formatAccountName(r.name);
+        const displayName = formatAccountName(r.residentName);
         return {
           render: () => `
             <div class="flex md:block md:whitespace-normal md:max-w-50 md:wrap-break-word">
@@ -76,7 +76,7 @@ export const columns: ColumnDef<JournalRecord>[] = [
             <div class="flex flex-col gap-2">
               <div class="flex flex-col">
                 <span class="text-sm uppercase">${translateTransactionType(r.type)}</span>
-                <span class="text-sm text-muted-foreground">${fundAccountsState.getLabel(r.mop)}</span>
+                <span class="text-sm text-muted-foreground">${fundAccountsState.getLabel(r.fundAccountId)}</span>
               </div>
               ${r.notes ? `<span class="text-sm text-muted-foreground truncate max-w-75 block italic">— ${r.notes}</span>` : ""}
             </div>

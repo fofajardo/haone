@@ -38,14 +38,14 @@
   let isSubmitting = $state(false);
   let error = $state<string | null>(null);
   let resident = $state<ResidentRecord | null>(null);
-  let mopTypes = $state<{ value: string; label: string }[]>([]);
+  let fundAccountOptions = $state<{ value: string; label: string }[]>([]);
   let pendingFile = $state<File | Blob | null>(null);
   let previewUrl = $state<string | null>(null);
 
   let formData = $state({
     date: new Date().toISOString().split("T")[0],
     fees: {} as Record<FeeCode, string>,
-    mop: "GCASH",
+    fundAccountId: "GCASH",
     proofLink: "",
     notes: ""
   });
@@ -74,9 +74,12 @@
     try {
       const [statusData] = await Promise.all([fetchResidentStatus(), feeCodesState.load()]);
       resident = statusData.account;
-      mopTypes = statusData.mopTypes;
-      if (mopTypes.length > 0 && !mopTypes.some((m) => m.value === formData.mop)) {
-        formData.mop = mopTypes[0].value;
+      fundAccountOptions = statusData.fundAccountOptions;
+      if (
+        fundAccountOptions.length > 0 &&
+        !fundAccountOptions.some((m) => m.value === formData.fundAccountId)
+      ) {
+        formData.fundAccountId = fundAccountOptions[0].value;
       }
       formData.fees = Object.fromEntries(feeCodesState.list.map((cfg) => [cfg.id, "0"]));
       if (!resident) {
@@ -147,7 +150,7 @@
         date: formData.date,
         items,
         amount: items.reduce((sum, item) => sum + item.value, 0),
-        mop: formData.mop,
+        fundAccountId: formData.fundAccountId,
         type: hasNonMandatory ? TransactionType.COLLECTION_OTHERS : TransactionType.COLLECTION,
         proofLink: finalProofLink,
         status: "PENDING",
@@ -191,8 +194,8 @@
               <div class="space-y-2">
                 <Label>Fund Account</Label>
                 <Combobox
-                  bind:value={formData.mop}
-                  options={mopTypes}
+                  bind:value={formData.fundAccountId}
+                  options={fundAccountOptions}
                   disabled={isSubmitting}
                   class="w-full"
                 />

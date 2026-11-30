@@ -97,7 +97,9 @@
     const s = searchQuery.toLowerCase().trim();
     return payments.filter((p) => {
       const matchesSearch =
-        !s || (p.mop || "").toLowerCase().includes(s) || (p.notes || "").toLowerCase().includes(s);
+        !s ||
+        (p.fundAccountId || "").toLowerCase().includes(s) ||
+        (p.notes || "").toLowerCase().includes(s);
       const matchesStatus = !statusFilter || p.status === statusFilter;
       return matchesSearch && matchesStatus;
     });

@@ -37,7 +37,7 @@
     })
   );
   let allAccountsForAutocomplete = $state<ResidentRecord[]>([]);
-  let availableMops = $state<{ value: string; label: string }[]>([]);
+  let availableFundAccounts = $state<{ value: string; label: string }[]>([]);
 
   // Form State
   let issuedBy = $state(auth.displayNameLastFirst || "");
@@ -69,7 +69,7 @@
       allJournal = data.allJournal;
       allAccounts = data.allAccounts;
       allAccountsForAutocomplete = data.allAccounts;
-      availableMops = data.availableMops;
+      availableFundAccounts = data.availableFundAccounts;
 
       // Auto-Period
       const range = getJournalDateRange(journal);
@@ -118,7 +118,7 @@
         assessedBy: assessedBy ? `${assessedBy} <${assessedByEmail}>` : "—",
         certifiedBy: certifiedBy ? `${certifiedBy} <${certifiedByEmail}>` : "—",
         periodCovered: `${pStart} – ${pEnd}`,
-        availableMops
+        availableFundAccounts
       });
     } catch (e: any) {
       alert("Failed to generate report: " + e.message);

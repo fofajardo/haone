@@ -51,7 +51,7 @@
             render: () => `
               <div class="flex flex-col">
                 <span class="text-sm font-medium">${translateTransactionType(r.type)}</span>
-                <span class="text-sm text-muted-foreground">${fundAccountsState.getLabel(r.mop)}</span>
+                <span class="text-sm text-muted-foreground">${fundAccountsState.getLabel(r.fundAccountId)}</span>
               </div>
             `
           };

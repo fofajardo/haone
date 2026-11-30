@@ -432,9 +432,9 @@ export const residentService = {
         type: j.type || "",
         amount: val,
         termId: j.term_id ?? null,
-        mop: j.fund_account_id || "",
+        fundAccountId: j.fund_account_id || "",
         notes: j.notes || "",
-        creator: j.creator_id || j.creator_email || "",
+        creatorEmail: j.creator_id || j.creator_email || "",
         receipt,
         runningBalance: 0
       });
@@ -500,7 +500,7 @@ export const residentService = {
       allTerms.push(activeTermObj.termId);
     }
 
-    const mopTypes = fundAccounts
+    const fundAccountOptions = fundAccounts
       .filter((fa) => fa.status === "ACTIVE")
       .map((fa) => ({ value: fa.id, label: fa.label }));
 
@@ -523,7 +523,7 @@ export const residentService = {
       systemActiveTerm: activeTermObj ?? null,
       hasAcademicTerms: academicTerms.length > 0,
       allTerms: allTerms.sort().reverse(),
-      mopTypes,
+      fundAccountOptions,
       profile: currentUser
         ? {
             id: currentUser.id,

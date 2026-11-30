@@ -47,8 +47,8 @@
   import Banner from "$components/content/Banner.svelte";
 
   let transaction = $state<JournalRecord | null>(null);
-  let creatorResidentId = $state<string | null>(null);
-  let accountResidentId = $state<string | null>(null);
+  let creatorId = $state<string | null>(null);
+  let residentId = $state<string | null>(null);
   let creatorStNo = $state<string | null>(null);
   let isLoading = $state(true);
   let isDeleting = $state(false);
@@ -103,18 +103,18 @@
 
         try {
           const allResidents = await fetchResidents();
-          const creatorMatch = allResidents.find((r) => r.email === match.creator);
+          const creatorMatch = allResidents.find((r) => r.email === match.creatorEmail);
           if (creatorMatch) {
             creatorStNo = creatorMatch.stno;
-            creatorResidentId = creatorMatch.residentId;
+            creatorId = creatorMatch.residentId;
           }
-          const accountMatch = allResidents.find(
+          const residentMatch = allResidents.find(
             (r) =>
-              (match.stno && r.stno === match.stno) ||
-              (match.account && r.email.toLowerCase() === match.account.toLowerCase())
+              (match.residentStudentNo && r.stno === match.residentStudentNo) ||
+              (match.residentEmail && r.email.toLowerCase() === match.residentEmail.toLowerCase())
           );
-          if (accountMatch) {
-            accountResidentId = accountMatch.residentId;
+          if (residentMatch) {
+            residentId = residentMatch.residentId;
           }
         } catch (e) {
           console.warn("Could not resolve resident info:", e);
@@ -166,7 +166,7 @@
   const fees = $derived(transaction ? getJournalActiveItems(transaction, feeCodesState.list) : []);
 
   const total = $derived(fees.reduce((sum: number, f: { amount: number }) => sum + f.amount, 0));
-  const mopInfo = $derived(transaction ? parseRef(transaction.paymentReferences) : null);
+  const paymentRefInfo = $derived(transaction ? parseRef(transaction.paymentReferences) : null);
 
   const isSpecialType = $derived.by(() => {
     if (!transaction) {
@@ -180,9 +180,13 @@
 
   const headerColors = $derived(() => {
     if (!transaction) return "bg-muted/5";
-    const mop = (transaction.mop || "").toUpperCase();
-    if (mop === "GCASH") return "bg-blue-500/10 dark:bg-blue-600/15 border-blue-500/20";
-    if (mop === "MAYA") return "bg-emerald-500/10 dark:bg-emerald-600/15 border-emerald-500/20";
+    const fundAccount = (transaction.fundAccountId || "").toUpperCase();
+    if (fundAccount === "GCASH") {
+      return "bg-blue-500/10 dark:bg-blue-600/15 border-blue-500/20";
+    }
+    if (fundAccount === "MAYA") {
+      return "bg-emerald-500/10 dark:bg-emerald-600/15 border-emerald-500/20";
+    }
     return "bg-muted/5";
   });
 </script>
@@ -268,7 +272,7 @@
             <div
               class="flex items-center gap-1.5 font-bold tracking-widest text-foreground uppercase"
             >
-              <span class="text-xs">{fundAccountsState.getLabel(transaction.mop)}</span>
+              <span class="text-xs">{fundAccountsState.getLabel(transaction.fundAccountId)}</span>
             </div>
           </div>
           <div class="flex gap-10">
@@ -289,9 +293,9 @@
       <Card.Content class="space-y-10 px-8 pb-8">
         <!-- TOP: Parties -->
         <div class="grid gap-8 md:grid-cols-2">
-          {#if transaction.creator && !transaction.creator.startsWith("_") && creatorResidentId}
+          {#if transaction.creatorEmail && !transaction.creatorEmail.startsWith("_") && creatorId}
             <a
-              href="/admin/users/{creatorResidentId}"
+              href="/admin/users/{creatorId}"
               class="group block space-y-4 rounded-xl border border-border bg-muted/20 p-5 transition-all hover:border-primary/50 hover:bg-muted/40"
             >
               <Label
@@ -304,7 +308,7 @@
                   {transaction.creatorName}
                 </p>
                 <p class="text-xs font-medium text-muted-foreground">
-                  {transaction.creator}
+                  {transaction.creatorEmail}
                 </p>
                 {#if creatorStNo}
                   <p class="mt-1 font-mono text-xs font-bold text-muted-foreground/80">
@@ -313,7 +317,7 @@
                 {/if}
               </div>
             </a>
-          {:else if transaction.creator && transaction.creator.startsWith("_")}
+          {:else if transaction.creatorEmail && transaction.creatorEmail.startsWith("_")}
             <button
               onclick={showSystemAccountAlert}
               class="group block w-full cursor-pointer space-y-4 rounded-xl border border-border bg-muted/20 p-5 transition-all hover:border-primary/50 hover:bg-muted/40"
@@ -328,7 +332,7 @@
                   {transaction.creatorName}
                 </p>
                 <p class="text-xs font-medium text-muted-foreground">
-                  {transaction.creator}
+                  {transaction.creatorEmail}
                 </p>
               </div>
             </button>
@@ -344,7 +348,7 @@
                   {transaction.creatorName}
                 </p>
                 <p class="text-xs font-medium text-muted-foreground">
-                  {transaction.creator}
+                  {transaction.creatorEmail}
                 </p>
                 {#if creatorStNo}
                   <p class="mt-1 font-mono text-xs font-bold text-muted-foreground/80">
@@ -355,9 +359,9 @@
             </div>
           {/if}
 
-          {#if !transaction.account?.startsWith("_") && accountResidentId}
+          {#if !transaction.residentEmail?.startsWith("_") && residentId}
             <a
-              href="/admin/users/{accountResidentId}"
+              href="/admin/users/{residentId}"
               class="group block space-y-4 rounded-xl border border-border bg-muted/20 p-5 transition-all hover:border-primary/50 hover:bg-muted/40"
             >
               <Label
@@ -367,19 +371,19 @@
               </Label>
               <div class="space-y-1 text-left">
                 <p class="text-base font-bold text-foreground">
-                  {formatAccountName(transaction.name)}
+                  {formatAccountName(transaction.residentName)}
                 </p>
                 <p class="text-xs font-medium text-muted-foreground">
-                  {transaction.account}
+                  {transaction.residentEmail}
                 </p>
-                {#if transaction.stno}
+                {#if transaction.residentStudentNo}
                   <p class="mt-1 font-mono text-xs font-bold text-muted-foreground/80">
-                    {transaction.stno}
+                    {transaction.residentStudentNo}
                   </p>
                 {/if}
               </div>
             </a>
-          {:else if transaction.account?.startsWith("_")}
+          {:else if transaction.residentEmail?.startsWith("_")}
             <button
               onclick={showSystemAccountAlert}
               class="group block w-full cursor-pointer space-y-4 rounded-xl border border-border bg-muted/20 p-5 transition-all hover:border-primary/50 hover:bg-muted/40"
@@ -391,10 +395,10 @@
               </Label>
               <div class="space-y-1 text-left">
                 <p class="text-base font-bold text-foreground">
-                  {formatAccountName(transaction.name)}
+                  {formatAccountName(transaction.residentName)}
                 </p>
                 <p class="text-xs font-medium text-muted-foreground">
-                  {transaction.account}
+                  {transaction.residentEmail}
                 </p>
               </div>
             </button>
@@ -407,14 +411,14 @@
               </Label>
               <div class="space-y-1">
                 <p class="text-base font-bold text-foreground">
-                  {formatAccountName(transaction.name)}
+                  {formatAccountName(transaction.residentName)}
                 </p>
                 <p class="text-xs font-medium text-muted-foreground">
-                  {transaction.account}
+                  {transaction.residentEmail}
                 </p>
-                {#if transaction.stno}
+                {#if transaction.residentStudentNo}
                   <p class="mt-1 font-mono text-xs font-bold text-muted-foreground/80">
-                    {transaction.stno}
+                    {transaction.residentStudentNo}
                   </p>
                 {/if}
               </div>
@@ -461,9 +465,9 @@
                   {transaction.receipt?.id || "—"}
                 </p>
               </div>
-              {#if mopInfo && mopInfo.entries.length > 0}
+              {#if paymentRefInfo && paymentRefInfo.entries.length > 0}
                 <div class="grid grid-cols-2 gap-4 border-t border-border pt-4">
-                  {#each mopInfo.entries as entry (entry.key)}
+                  {#each paymentRefInfo.entries as entry (entry.key)}
                     <div class="space-y-1.5">
                       <Label class="text-xs font-bold text-muted-foreground uppercase">
                         {entry.label}

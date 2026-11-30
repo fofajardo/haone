@@ -47,7 +47,7 @@
     return queue.filter((r) => {
       const search = tableSync.filters!.search.toLowerCase();
       return (
-        r.name?.toLowerCase().includes(search) ||
+        r.residentName?.toLowerCase().includes(search) ||
         r.notes?.toLowerCase().includes(search) ||
         paymentReferencesMatchSearch(r.paymentReferences, search)
       );
@@ -102,7 +102,7 @@
     const branding = brandingState.profile;
 
     for (const record of selectedRows) {
-      const recipient = (record.account || "").trim();
+      const recipient = (record.residentEmail || "").trim();
       if (!recipient || !recipient.includes("@")) continue;
 
       const prRefNo = record.receipt?.id || crypto.randomUUID();
@@ -111,16 +111,16 @@
       const receipt: ReceiptData = {
         dateIssued,
         paymentDate: record.date,
-        processor: record.mop,
+        processor: record.fundAccountId,
         paymentReferences: record.paymentReferences ?? null,
         termId: record.termId,
         seriesNumber: prRefNo,
-        receivedFrom: record.name || "N/A",
+        receivedFrom: record.residentName || "N/A",
         receivedBy: record.creatorName || "N/A",
         notes: record.notes,
         transactionType: record.type,
         branding: brandingState.selectedKey,
-        stno: record.stno.toString(),
+        stno: record.residentStudentNo.toString(),
         items: getJournalActiveItems(record, feeCodesState.list).map((item) => ({
           name: item.name,
           amount: item.amount

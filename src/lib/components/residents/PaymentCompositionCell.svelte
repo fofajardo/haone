@@ -11,7 +11,7 @@
     variant
   }: {
     record: JournalRecord | PaymentRequestRecord;
-    variant: "account" | "composition" | "mop" | "total";
+    variant: "account" | "composition" | "fundAccount" | "total";
   } = $props();
 
   const activeItems = $derived(getJournalActiveItems(record, feeCodesState.list));
@@ -20,16 +20,18 @@
 <div class="flex flex-col">
   {#if variant === "account"}
     <div class="flex flex-col">
-      <span class="font-medium">{"name" in record ? record.name : ""}</span>
+      <span class="font-medium">{"residentName" in record ? record.residentName : ""}</span>
       <span class="text-muted-foreground">{translateTransactionType(record.type)}</span>
     </div>
   {:else if variant === "total"}
     <div class="text-right">
       <span class="">{formatAccounting("amount" in record ? record.amount : 0)}</span>
     </div>
-  {:else if variant === "mop"}
+  {:else if variant === "fundAccount"}
     <div class="flex flex-col">
-      <span class="">{fundAccountsState.getLabel(record.mop)}</span>
+      <span class="">
+        {fundAccountsState.getLabel(record.fundAccountId)}
+      </span>
       <span class="text-muted-foreground">
         {("paymentReferences" in record && formatPaymentReferences(record.paymentReferences)) ||
           "No Reference Code"}

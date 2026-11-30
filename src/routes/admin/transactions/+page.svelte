@@ -25,15 +25,15 @@
   import { globalDialog } from "$state/dialog.svelte";
 
   let journal = $state<JournalRecord[]>([]);
-  let mopTypes = $state<{ value: string; label: string }[]>([]);
+  let fundAccountTypes = $state<{ value: string; label: string }[]>([]);
   let isLoading = $state(false);
   let error = $state<string | null>(null);
   let selectedIds = $state<Set<string>>(new Set());
 
   // Filters
   const tableSync = new TableSync({
-    initialFilters: { search: "", type: "ALL", mop: "ALL" },
-    paramMap: { search: "q", type: "type", mop: "mop" },
+    initialFilters: { search: "", type: "ALL", fundAccount: "ALL" },
+    paramMap: { search: "q", type: "type", fundAccount: "fund" },
     searchKey: "search"
   });
 
@@ -43,7 +43,7 @@
     selectedIds = new Set();
 
     try {
-      const [entries, mops] = await Promise.all([
+      const [entries, fundAccounts] = await Promise.all([
         fetchJournalEntries(
           settings.currentTermId != null ? { term: settings.currentTermId } : undefined,
           undefined,
@@ -54,7 +54,7 @@
           .then((list) => list.map((fa) => ({ value: fa.id, label: fa.label })))
       ]);
 
-      mopTypes = [{ value: "", label: "N/A" }, ...mops];
+      fundAccountTypes = [{ value: "", label: "N/A" }, ...fundAccounts];
 
       const journals = Array.isArray(entries) ? entries : entries.items;
 
@@ -138,20 +138,27 @@
     { value: "ALL", label: "All Types" },
     ...TRANSACTION_TYPE_OPTIONS
   ]);
-  const mopOptions = $derived([{ value: "ALL", label: "All Fund Accounts" }, ...mopTypes]);
+  const fundAccountOptions = $derived([
+    { value: "ALL", label: "All Fund Accounts" },
+    ...fundAccountTypes
+  ]);
 
   const filteredJournal = $derived.by(() => {
     return journal
       .filter((r) => {
         const search = tableSync.filters!.search.toLowerCase();
         return (
-          r.name?.toLowerCase().includes(search) ||
+          r.residentName?.toLowerCase().includes(search) ||
           r.notes?.toLowerCase().includes(search) ||
           paymentReferencesMatchSearch(r.paymentReferences, search)
         );
       })
       .filter((r) => tableSync.filters!.type === "ALL" || r.type === tableSync.filters!.type)
-      .filter((r) => tableSync.filters!.mop === "ALL" || r.mop === tableSync.filters!.mop);
+      .filter(
+        (r) =>
+          tableSync.filters!.fundAccount === "ALL" ||
+          r.fundAccountId === tableSync.filters!.fundAccount
+      );
   });
 
   function resetFilters() {
@@ -192,7 +199,7 @@
     <FilterDrawer
       activeCount={Number(tableSync.filters!.search !== "") +
         Number(tableSync.filters!.type !== "ALL") +
-        Number(tableSync.filters!.mop !== "ALL")}
+        Number(tableSync.filters!.fundAccount !== "ALL")}
       onClear={resetFilters}
     >
       <div class="grid gap-2 lg:grid-cols-9">
@@ -216,7 +223,11 @@
 
         <div class="space-y-1 lg:col-span-2">
           <Label>Fund Account</Label>
-          <Combobox bind:value={tableSync.filters!.mop} options={mopOptions} class="h-9" />
+          <Combobox
+            bind:value={tableSync.filters!.fundAccount}
+            options={fundAccountOptions}
+            class="h-9"
+          />
         </div>
       </div>
     </FilterDrawer>

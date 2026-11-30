@@ -20,8 +20,8 @@ import {
 export interface JournalFilters {
   term?: number | string | null;
   type?: string;
-  mop?: string;
-  accountId?: string;
+  fundAccountId?: string;
+  residentId?: string;
 }
 
 function applyFilters(query: any, filters?: JournalFilters) {
@@ -31,11 +31,11 @@ function applyFilters(query: any, filters?: JournalFilters) {
   if (filters?.type) {
     query = query.eq("type", filters.type);
   }
-  if (filters?.mop) {
-    query = query.eq("fund_account_id", filters.mop);
+  if (filters?.fundAccountId) {
+    query = query.eq("fund_account_id", filters.fundAccountId);
   }
-  if (filters?.accountId) {
-    query = query.or(`resident_id.eq.${filters.accountId},creator_id.eq.${filters.accountId}`);
+  if (filters?.residentId) {
+    query = query.or(`resident_id.eq.${filters.residentId},creator_id.eq.${filters.residentId}`);
   }
   return query;
 }
@@ -43,15 +43,15 @@ function applyFilters(query: any, filters?: JournalFilters) {
 export function buildJournalInsertPayload(
   data: JournalEntryInput,
   creatorId: string | null,
-  accountId: string | null
+  residentId: string | null
 ): { groupRow: Record<string, any>; itemRows: Record<string, any>[] } {
   const groupId = data.id && isUuid(data.id) ? data.id : crypto.randomUUID();
   const groupRow = {
     id: groupId,
     date: parseDbDate(data.date) || getLocalDateString(),
     creator_id: creatorId && isUuid(creatorId) ? creatorId : null,
-    resident_id: accountId && isUuid(accountId) ? accountId : null,
-    fund_account_id: data.mop && isUuid(data.mop) ? data.mop : null,
+    resident_id: residentId && isUuid(residentId) ? residentId : null,
+    fund_account_id: data.fundAccountId && isUuid(data.fundAccountId) ? data.fundAccountId : null,
     term_id: data.termId ?? null,
     type: data.type,
     notes: data.notes,
@@ -170,21 +170,21 @@ export const journalService = {
         items,
         receipt,
         date: group.date,
-        creator: creatorUser?.email || "",
-        account: accountUser?.email || "",
+        creatorEmail: creatorUser?.email || "",
+        residentEmail: accountUser?.email || "",
         amount,
-        mop: group.fund_account_id || "",
+        fundAccountId: group.fund_account_id || "",
         termId: group.term_id ?? null,
         type: group.type || "",
         notes: group.notes || "",
         notesPrivate: group.notes_private || "",
         paymentReferences: group.payment_references ?? null,
         creatorName: creatorUser?.display_name || "",
-        name: accountUser?.display_name || "",
-        stno: accountUser?.student_no || "",
+        residentName: accountUser?.display_name || "",
+        residentStudentNo: accountUser?.student_no || "",
         wasAudited: group.was_audited || false,
         creatorId: group.creator_id || undefined,
-        accountId: group.resident_id || undefined
+        residentId: group.resident_id || undefined
       });
     }
 
@@ -222,7 +222,7 @@ export const journalService = {
     const { groupRow, itemRows } = buildJournalInsertPayload(
       data,
       data.creatorId || null,
-      data.accountId || null
+      data.residentId || null
     );
     const { p_receipt, p_clear_receipt } = buildReceiptRpcPayload(data.receipt);
 
@@ -272,11 +272,12 @@ export const journalService = {
     if (data.creatorId !== undefined) {
       payload.creator_id = data.creatorId && isUuid(data.creatorId) ? data.creatorId : null;
     }
-    if (data.accountId !== undefined) {
-      payload.resident_id = data.accountId && isUuid(data.accountId) ? data.accountId : null;
+    if (data.residentId !== undefined) {
+      payload.resident_id = data.residentId && isUuid(data.residentId) ? data.residentId : null;
     }
-    if (data.mop !== undefined) {
-      payload.fund_account_id = data.mop && isUuid(data.mop) ? data.mop : null;
+    if (data.fundAccountId !== undefined) {
+      payload.fund_account_id =
+        data.fundAccountId && isUuid(data.fundAccountId) ? data.fundAccountId : null;
     }
     if (data.termId !== undefined) {
       payload.term_id = data.termId ?? null;

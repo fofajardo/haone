@@ -58,7 +58,7 @@
       const matchesSearch =
         !s ||
         (p.residentId || "").toLowerCase().includes(s) ||
-        (p.mop || "").toLowerCase().includes(s) ||
+        (p.fundAccountId || "").toLowerCase().includes(s) ||
         (p.notes || "").toLowerCase().includes(s);
       const matchesStatus = !statusFilter || p.status === statusFilter;
       return matchesSearch && matchesStatus;

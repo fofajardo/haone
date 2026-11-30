@@ -184,34 +184,61 @@ export interface JournalItemRecord {
 }
 
 export interface JournalRecord {
+  /** Primary key of the `journal_groups` row. */
   id: string;
+  /** Transaction date (`YYYY-MM-DD`). */
   date: string;
+  /** UUID of the officer/user who recorded the transaction (`journal_groups.creator_id`). */
   creatorId?: string;
-  accountId?: string;
-  mop: string;
+  /** UUID of the resident associated with the transaction (`journal_groups.resident_id`); omitted for funds-only entries. */
+  residentId?: string;
+  /** UUID of the fund account / mode of payment (`journal_groups.fund_account_id`). */
+  fundAccountId: string;
+  /** Academic term ID (`journal_groups.term_id`), or `null` if unscoped. */
   termId: number | null;
+  /** Transaction type (e.g. `PAYMENT`, `COLLECTION`, `EXPENSE`, `FUND_TRANSFER`). */
   type: string;
+  /** Public transaction notes visible to residents and officers. */
   notes: string;
+  /** Officer-only internal notes (redacted for resident sessions). */
   notesPrivate: string;
+  /** Structured external payment reference numbers (e.g. GCash, bank transfer). */
   paymentReferences: PaymentReferences | null;
+  /** Whether an auditor has verified this transaction. */
   wasAudited: boolean;
+  /** Line items from `journal` belonging to this group. */
   items: JournalItemRecord[];
+  /** Linked acknowledgment receipt, if issued (only applicable when `residentId` is set). */
   receipt?: AcknowledgmentReceiptRecord | null;
-  creator: string;
-  account: string;
+  /** Joined email of the creator (`users.email`). */
+  creatorEmail: string;
+  /** Joined email of the resident (`users.email`). */
+  residentEmail: string;
+  /** Joined display name of the creator (`users_view.display_name`). */
   creatorName: string;
-  name: string;
-  stno: string;
+  /** Joined display name of the resident (`users_view.display_name`). */
+  residentName: string;
+  /** Joined student number of the resident (`users.student_no`). */
+  residentStudentNo: string;
+  /** Computed sum of line item values. */
   amount: number;
+  /** Client-derived numeric weight of `date` used for chronological sorting. */
   dateWeight?: number;
+  /** Client-derived tie-breaker index within a ledger view. */
   ledgerIndex?: number;
+  /** Client-derived cumulative balance at this entry in a ledger/report. */
   runningBalance?: number;
+  /** Client-derived inflow amount for financial reports. */
   incoming?: number;
+  /** Client-derived outflow amount for financial reports. */
   outgoing?: number;
 }
 
 export type JournalEntryInput = Partial<
-  Omit<JournalRecord, "creator" | "account" | "creatorName" | "name" | "stno">
+  Omit<
+    JournalRecord,
+    "creatorEmail" | "residentEmail" | "creatorName" | "residentName" | "residentStudentNo"
+  >
 >;
 
 export interface UserMetadata {
@@ -279,7 +306,7 @@ export interface PaymentRequestRecord {
   date: string;
   items: PaymentRequestItemRecord[];
   amount: number;
-  mop: string;
+  fundAccountId: string;
   type: string;
   proofLink: string;
   status: string;
@@ -641,10 +668,10 @@ export function getJournalActiveItems(
 }
 
 export function isPendingReceipt(
-  record: Pick<JournalRecord, "termId" | "accountId" | "receipt" | "type">,
+  record: Pick<JournalRecord, "termId" | "residentId" | "receipt" | "type">,
   termId: number | null
 ): boolean {
-  if (record.termId !== termId || !record.accountId) {
+  if (record.termId !== termId || !record.residentId) {
     return false;
   }
   if (record.receipt?.dateIssued) {

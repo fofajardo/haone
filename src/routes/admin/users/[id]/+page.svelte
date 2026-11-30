@@ -126,7 +126,7 @@
 
       const journalList = Array.isArray(entries) ? entries : entries.items;
       history = journalList
-        .filter((r) => r.accountId === userId)
+        .filter((r) => r.residentId === userId)
         .filter((r) => !settings.currentTermId || r.termId === settings.currentTermId)
         .map((journal) => ({
           ...journal,

@@ -100,7 +100,7 @@ export const paymentRequestService = {
         date: row.date,
         items: mappedItems,
         amount: mappedItems.reduce((sum: number, it: { value: number }) => sum + it.value, 0),
-        mop: row.fund_account_id || "",
+        fundAccountId: row.fund_account_id || "",
         type: row.type || "",
         proofLink: row.proof_link || "",
         status: (row.status || PaymentRequestStatus.PENDING).trim().toUpperCase(),
@@ -144,7 +144,7 @@ export const paymentRequestService = {
       resident_id: residentId,
       date: data.date,
       items: jsonItems,
-      fund_account_id: data.mop && isUuid(data.mop) ? data.mop : null,
+      fund_account_id: data.fundAccountId && isUuid(data.fundAccountId) ? data.fundAccountId : null,
       type: data.type,
       proof_link: data.proofLink,
       status: data.status || PaymentRequestStatus.PENDING,
@@ -178,7 +178,7 @@ export const paymentRequestService = {
     const { groupRow, itemRows } = buildJournalInsertPayload(
       journalData,
       journalData.creatorId && isUuid(journalData.creatorId) ? journalData.creatorId : null,
-      journalData.accountId && isUuid(journalData.accountId) ? journalData.accountId : null
+      journalData.residentId && isUuid(journalData.residentId) ? journalData.residentId : null
     );
 
     const { p_receipt, p_clear_receipt } = buildReceiptRpcPayload(journalData.receipt);

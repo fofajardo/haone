@@ -28,9 +28,9 @@ export type Transaction = Pick<
   | "type"
   | "amount"
   | "termId"
-  | "mop"
+  | "fundAccountId"
   | "notes"
-  | "creator"
+  | "creatorEmail"
   | "receipt"
   | "runningBalance"
 >;
@@ -82,8 +82,8 @@ export interface ResidentStatus {
   hasAcademicTerms?: boolean;
   /** An array of all available terms */
   allTerms: string[];
-  /** An array of all MOP types */
-  mopTypes: ConstantOption[];
+  /** An array of all fund account options */
+  fundAccountOptions: ConstantOption[];
   /** Resident's profile information */
   profile: ResidentProfile | null;
   /** Resident's account information */

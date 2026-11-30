@@ -71,9 +71,9 @@
 
         stagedForms[p.id] = {
           date: p.date,
-          creator: "", // deprecated
-          account: "", // deprecated
-          mop: p.mop,
+          creatorEmail: "",
+          residentEmail: "",
+          fundAccountId: p.fundAccountId,
           termId: settings.activeTermId,
           type:
             p.type !== TransactionType.COLLECTION && p.type !== TransactionType.COLLECTION_OTHERS
@@ -84,13 +84,13 @@
           paymentReferences: null,
           receipt: null,
           creatorName: auth.displayNameLastFirst || "",
-          name: resident?.name || user?.displayName || "",
-          stno: resident?.stno || user?.studentNo || "",
+          residentName: resident?.name || user?.displayName || "",
+          residentStudentNo: resident?.stno || user?.studentNo || "",
           wasAudited: false,
           id: "",
           items,
           creatorId: auth.userId,
-          accountId: p.residentId || user?.id || resident?.residentId || "",
+          residentId: p.residentId || user?.id || resident?.residentId || "",
           amount: items.reduce((sum, item) => sum + item.value, 0)
         } satisfies JournalRecord;
       });
@@ -185,11 +185,11 @@
       ...stagedForms[currentPayment.id],
       date: formData.date,
       creatorId: formData.creatorId || stagedForms[currentPayment.id]?.creatorId,
-      accountId: formData.accountId || stagedForms[currentPayment.id]?.accountId,
-      account: formData.accountEmail,
+      residentId: formData.residentId || stagedForms[currentPayment.id]?.residentId,
+      residentEmail: formData.residentEmail,
       items,
       amount: items.reduce((sum, item) => sum + item.value, 0),
-      mop: formData.mop,
+      fundAccountId: formData.fundAccountId,
       termId: formData.termId,
       type: formData.type,
       notes: formData.notes,
@@ -201,8 +201,8 @@
               .map((r: { key: string; value: string }) => [r.key, r.value.trim()])
           )
         : null,
-      name: formData.accountName,
-      stno: formData.accountStNo
+      residentName: formData.residentName,
+      residentStudentNo: formData.residentStudentNo
     };
   }
 
@@ -277,7 +277,7 @@
                 </div>
                 <div class="flex flex-col space-y-1">
                   <span class="font-medium">Fund Account</span>
-                  <span class="">{fundAccountsState.getLabel(currentPayment.mop)}</span>
+                  <span class="">{fundAccountsState.getLabel(currentPayment.fundAccountId)}</span>
                 </div>
 
                 {#if currentPayment.notes}

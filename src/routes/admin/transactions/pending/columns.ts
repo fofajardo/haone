@@ -27,7 +27,7 @@ export const columns: ColumnDef<JournalRecord>[] = [
     }
   },
   {
-    accessorKey: "name",
+    accessorKey: "residentName",
     header: ({ column }) => renderComponent(DataTableColumnHeader, { column, title: "Account" }),
     cell: ({ row }) => {
       return renderComponent(CompositionCell, {
@@ -47,12 +47,12 @@ export const columns: ColumnDef<JournalRecord>[] = [
     }
   },
   {
-    accessorKey: "mop",
+    accessorKey: "fundAccountId",
     header: "Payment Details",
     cell: ({ row }) => {
       return renderComponent(CompositionCell, {
         record: row.original,
-        variant: "mop"
+        variant: "fundAccount"
       });
     }
   },

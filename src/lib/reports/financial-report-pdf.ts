@@ -34,11 +34,11 @@ export interface FinancialReportOptions {
   assessedBy: string;
   certifiedBy: string;
   periodCovered: string;
-  availableMops: { value: string; label: string }[];
+  availableFundAccounts: { value: string; label: string }[];
 }
 
 export async function fetchFinancialReportData(bypassCache = false, termId?: number | null) {
-  const [entries, mappedAccounts, mops] = await Promise.all([
+  const [entries, mappedAccounts, fundAccounts] = await Promise.all([
     fetchJournalEntries(termId != null ? { term: termId } : undefined, undefined, bypassCache),
     fetchResidents(bypassCache, termId),
     fundAccountService
@@ -54,7 +54,7 @@ export async function fetchFinancialReportData(bypassCache = false, termId?: num
     dateWeight: parseDateWeight(res.date)
   }));
 
-  const availableMops = mops;
+  const availableFundAccounts = fundAccounts;
 
   // Fetch Accounts
   const allAccounts = mappedAccounts;
@@ -62,14 +62,14 @@ export async function fetchFinancialReportData(bypassCache = false, termId?: num
   return {
     allJournal,
     allAccounts,
-    availableMops
+    availableFundAccounts
   };
 }
 
 export function computeFinancialReportData(
   journal: JournalRecord[],
   accounts: ResidentRecord[],
-  availableMops: { value: string; label: string }[]
+  availableFundAccounts: { value: string; label: string }[]
 ) {
   // 1. Sort Journal chronologically
   const sortedJournal = [...journal].sort(
@@ -95,20 +95,20 @@ export function computeFinancialReportData(
     };
   }) as (JournalRecord & { incoming: number; outgoing: number; runningBalance: number })[];
 
-  // Summary by MOP
-  const mopSummary: Record<string, { incoming: number; outgoing: number }> = {};
-  availableMops.forEach((m) => {
-    mopSummary[m.value] = { incoming: 0, outgoing: 0 };
+  // Summary by Fund Account
+  const fundAccountSummary: Record<string, { incoming: number; outgoing: number }> = {};
+  availableFundAccounts.forEach((m) => {
+    fundAccountSummary[m.value] = { incoming: 0, outgoing: 0 };
   });
 
-  // Resolve journal MOP to fund account ID (case-insensitive), falling back to legacy code
-  const resolveMopKey = (mop: string | null | undefined): string | null => {
-    const raw = (mop || "").trim();
+  // Resolve journal fund account to fund account ID (case-insensitive), falling back to legacy code
+  const resolveFundAccountKey = (fundAccountId: string | null | undefined): string | null => {
+    const raw = (fundAccountId || "").trim();
     if (raw.toUpperCase() === "N/A") {
       return null;
     }
     const key = raw || "CASH";
-    const byId = availableMops.find((m) => m.value.toLowerCase() === key.toLowerCase());
+    const byId = availableFundAccounts.find((m) => m.value.toLowerCase() === key.toLowerCase());
     if (byId) {
       return byId.value;
     }
@@ -120,16 +120,16 @@ export function computeFinancialReportData(
   };
 
   processedJournal.forEach((j) => {
-    const key = resolveMopKey(j.mop);
+    const key = resolveFundAccountKey(j.fundAccountId);
     if (!key) {
       return;
     }
 
-    if (!mopSummary[key]) {
-      mopSummary[key] = { incoming: 0, outgoing: 0 };
+    if (!fundAccountSummary[key]) {
+      fundAccountSummary[key] = { incoming: 0, outgoing: 0 };
     }
-    mopSummary[key].incoming += j.incoming;
-    mopSummary[key].outgoing += j.outgoing;
+    fundAccountSummary[key].incoming += j.incoming;
+    fundAccountSummary[key].outgoing += j.outgoing;
   });
 
   const sortByFundAccountOrder = <T>(record: Record<string, T>): Record<string, T> => {
@@ -146,15 +146,15 @@ export function computeFinancialReportData(
     return Object.fromEntries(sortedEntries);
   };
 
-  const orderedMopSummary = sortByFundAccountOrder(mopSummary);
+  const orderedFundAccountSummary = sortByFundAccountOrder(fundAccountSummary);
 
   // Summary by Fee Type
   const feeSummary = Object.fromEntries(
     feeCodesState.codes.map((code) => [code, { incoming: 0, outgoing: 0 }])
   ) as Record<FeeCode, { incoming: number; outgoing: number }>;
 
-  // Summary by Fee Type and MOP
-  const feeTypeMopSummary = Object.fromEntries(
+  // Summary by Fee Type and Fund Account
+  const feeTypeFundAccountSummary = Object.fromEntries(
     feeCodesState.codes.map((code) => [
       code,
       {} as Record<string, { incoming: number; outgoing: number }>
@@ -166,31 +166,31 @@ export function computeFinancialReportData(
     if (isWaived) {
       return;
     }
-    const mopKey = resolveMopKey(j.mop);
-    if (!mopKey) {
+    const fundAccountKey = resolveFundAccountKey(j.fundAccountId);
+    if (!fundAccountKey) {
       return;
     }
 
     for (const code of feeCodesState.codes) {
       const val = getJournalFeeValue(j, code);
       if (val !== 0) {
-        if (!feeTypeMopSummary[code][mopKey]) {
-          feeTypeMopSummary[code][mopKey] = { incoming: 0, outgoing: 0 };
+        if (!feeTypeFundAccountSummary[code][fundAccountKey]) {
+          feeTypeFundAccountSummary[code][fundAccountKey] = { incoming: 0, outgoing: 0 };
         }
         if (val > 0) {
           feeSummary[code].incoming += val;
-          feeTypeMopSummary[code][mopKey].incoming += val;
+          feeTypeFundAccountSummary[code][fundAccountKey].incoming += val;
         } else {
           const absVal = Math.abs(val);
           feeSummary[code].outgoing += absVal;
-          feeTypeMopSummary[code][mopKey].outgoing += absVal;
+          feeTypeFundAccountSummary[code][fundAccountKey].outgoing += absVal;
         }
       }
     }
   });
 
   for (const code of feeCodesState.codes) {
-    feeTypeMopSummary[code] = sortByFundAccountOrder(feeTypeMopSummary[code]);
+    feeTypeFundAccountSummary[code] = sortByFundAccountOrder(feeTypeFundAccountSummary[code]);
   }
 
   // Collection Summary (one block per mandatory fee code)
@@ -245,9 +245,9 @@ export function computeFinancialReportData(
   return {
     processedJournal,
     runningBalance,
-    mopSummary: orderedMopSummary,
+    fundAccountSummary: orderedFundAccountSummary,
     feeSummary,
-    feeTypeMopSummary,
+    feeTypeFundAccountSummary,
     collectionSummary
   };
 }
@@ -287,7 +287,7 @@ export async function exportFinancialReportPDF(options: FinancialReportOptions) 
     assessedBy,
     certifiedBy,
     periodCovered,
-    availableMops
+    availableFundAccounts
   } = options;
 
   const pdfMake = await getPdfMake();
@@ -300,11 +300,11 @@ export async function exportFinancialReportPDF(options: FinancialReportOptions) 
   const {
     processedJournal,
     runningBalance,
-    mopSummary,
+    fundAccountSummary,
     feeSummary,
-    feeTypeMopSummary,
+    feeTypeFundAccountSummary,
     collectionSummary
-  } = computeFinancialReportData(journal, accounts, availableMops);
+  } = computeFinancialReportData(journal, accounts, availableFundAccounts);
 
   const summaryLayout: CustomTableLayout = {
     hLineWidth: () => 0.5,
@@ -343,7 +343,7 @@ export async function exportFinancialReportPDF(options: FinancialReportOptions) 
 
       { text: "ACCOUNT SUMMARY", style: "sectionHeader" },
 
-      // Table 1: MOP Summary
+      // Table 1: Fund Account Summary
       {
         table: {
           widths: ["*", 100, 100, 100],
@@ -354,9 +354,13 @@ export async function exportFinancialReportPDF(options: FinancialReportOptions) 
               { text: "OUTGOING", style: "tableHeader", alignment: "right" },
               { text: "BALANCE", style: "tableHeader", alignment: "right" }
             ] as TableCell[],
-            ...Object.entries(mopSummary).map(([mop, data]) => {
-              const mopConst = availableMops.find((m) => m.value === mop);
-              let label = mopConst ? mopConst.label : fundAccountsState.getLabel(mop);
+            ...Object.entries(fundAccountSummary).map(([fundAccountId, data]) => {
+              const fundAccountOption = availableFundAccounts.find(
+                (m) => m.value === fundAccountId
+              );
+              let label = fundAccountOption
+                ? fundAccountOption.label
+                : fundAccountsState.getLabel(fundAccountId);
 
               return [
                 { text: label.toUpperCase(), fontSize: 9 },
@@ -419,11 +423,13 @@ export async function exportFinancialReportPDF(options: FinancialReportOptions) 
                   fontSize: 9
                 }
               ] as TableCell[],
-              ...Object.entries(feeTypeMopSummary[code]).map(([mop, data]) => {
-                const mopConst = availableMops.find((m) => {
-                  return m.value === mop;
+              ...Object.entries(feeTypeFundAccountSummary[code]).map(([fundAccountId, data]) => {
+                const fundAccountOption = availableFundAccounts.find((m) => {
+                  return m.value === fundAccountId;
                 });
-                const label = mopConst ? mopConst.label : fundAccountsState.getLabel(mop);
+                const label = fundAccountOption
+                  ? fundAccountOption.label
+                  : fundAccountsState.getLabel(fundAccountId);
                 return [
                   { text: label.toUpperCase(), fontSize: 9, margin: [15, 0, 0, 0] },
                   { text: formatAccounting(data.incoming), alignment: "right", fontSize: 9 },

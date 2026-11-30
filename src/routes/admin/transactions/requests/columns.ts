@@ -57,15 +57,15 @@ export const columns: ColumnDef<PaymentRequestRecord>[] = [
     header: "Payment Details",
     cell: ({ row }) => {
       const r = row.original;
-      const snippet = createRawSnippet<[{ mop: string; notes: string }]>((p) => ({
+      const snippet = createRawSnippet<[{ fundAccountId: string; notes: string }]>((p) => ({
         render: () => `
           <div class="flex flex-col">
-            <span class="text-sm font-medium uppercase">${fundAccountsState.getLabel(p().mop)}</span>
+            <span class="text-sm font-medium uppercase">${fundAccountsState.getLabel(p().fundAccountId)}</span>
             ${p().notes ? `<span class="text-sm text-muted-foreground italic truncate max-w-75 block">— ${p().notes}</span>` : ""}
           </div>
         `
       }));
-      return renderSnippet(snippet, { mop: r.mop, notes: r.notes });
+      return renderSnippet(snippet, { fundAccountId: r.fundAccountId, notes: r.notes });
     }
   },
   {
