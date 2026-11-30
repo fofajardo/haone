@@ -24,8 +24,7 @@
   import { auth } from "$state/auth.svelte";
   import { isPendingReceipt } from "$lib/types";
   import { settings } from "$state/settings.svelte";
-  import { fetchJournalEntries } from "$api/controllers/journal-controller";
-  import { fetchResidents } from "$api/controllers/resident-controller";
+  import { fetchAdminDashboardStats } from "$api/controllers/resident-controller";
   import { formatCurrency } from "$utils/formatters";
   import { formatTermLabel } from "$utils/formatters";
   import DashboardActionCard from "$components/dashboard/DashboardActionCard.svelte";
@@ -159,39 +158,20 @@
     isLoading = true;
 
     try {
-      const [journalEntries, allResidents] = await Promise.all([
-        fetchJournalEntries(
-          settings.currentTermId != null ? { term: settings.currentTermId } : undefined
-        ),
-        fetchResidents(false, settings.currentTermId)
-      ]);
+      const termId = settings.currentTermId;
+      if (termId == null) {
+        stats.activeResidents = 0;
+        stats.pendingSettlements = 0;
+        stats.totalCollected = 0;
+        stats.collectionRate = 0;
+        return;
+      }
 
-      const journals = Array.isArray(journalEntries) ? journalEntries : journalEntries.items;
-
-      // Stats from Accounts
-      const accounts = allResidents.filter((r) => {
-        return (
-          r.termId === settings.currentTermId &&
-          r.email &&
-          r.email !== "_vacant" &&
-          !(r.bed || "").includes("(")
-        );
-      });
-
-      stats.activeResidents = accounts.length;
-
-      const fullyPaidCount = accounts.filter((r) => r.isFullyPaid).length;
-      stats.collectionRate =
-        stats.activeResidents > 0 ? (fullyPaidCount / stats.activeResidents) * 100 : 0;
-
-      // Stats from Journal
-      const journalData = journals;
-      const pending = journalData.filter((r) => isPendingReceipt(r, settings.currentTermId));
-
-      stats.pendingSettlements = pending.length;
-
-      // Total Collected in Term
-      stats.totalCollected = accounts.reduce((sum, r) => sum + r.paid, 0);
+      const data = await fetchAdminDashboardStats(termId);
+      stats.activeResidents = data.activeResidents;
+      stats.pendingSettlements = data.pendingReceipts;
+      stats.totalCollected = data.totalCollected;
+      stats.collectionRate = data.collectionRate;
     } catch (e) {
       console.error("Dashboard load failed", e);
     } finally {

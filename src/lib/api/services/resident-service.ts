@@ -778,5 +778,39 @@ export const residentService = {
     if (currErr) {
       handleSupabaseError(currErr);
     }
+  },
+
+  async fetchAdminDashboardStats(
+    termId: number,
+    bypassCache = false
+  ): Promise<{
+    activeResidents: number;
+    pendingReceipts: number;
+    totalCollected: number;
+    collectionRate: number;
+  }> {
+    if (!supabase) {
+      return { activeResidents: 0, pendingReceipts: 0, totalCollected: 0, collectionRate: 0 };
+    }
+    const sb = supabase;
+    return cachedQuery(
+      `rpc:admin_dashboard_stats:${termId}`,
+      async () => {
+        const { data, error } = await sb.rpc("get_admin_dashboard_stats", {
+          p_term_id: termId
+        });
+        if (error) {
+          handleSupabaseError(error);
+        }
+        const row = Array.isArray(data) ? data[0] : data;
+        return {
+          activeResidents: Number(row?.active_residents ?? 0),
+          pendingReceipts: Number(row?.pending_receipts ?? 0),
+          totalCollected: Number(row?.total_collected ?? 0),
+          collectionRate: Number(row?.collection_rate ?? 0)
+        };
+      },
+      { bypassCache }
+    );
   }
 };

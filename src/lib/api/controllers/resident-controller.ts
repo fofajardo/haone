@@ -489,3 +489,7 @@ export async function changeAccountType(
 ): Promise<void> {
   return residentService.changeAccountType(residentId, termId, newType);
 }
+
+export async function fetchAdminDashboardStats(termId: number, bypassCache = false) {
+  return residentService.fetchAdminDashboardStats(termId, bypassCache);
+}
