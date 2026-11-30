@@ -192,13 +192,13 @@
       <Card.Header class="p-4">
         <div class="flex items-center gap-2 text-destructive">
           <CircleAlert class="h-5 w-5" />
-          <Card.Title class="text-base font-bold"
-            >Unassigned Residents ({unassignedResidents.length})</Card.Title
-          >
+          <Card.Title class="text-base font-bold">
+            Unassigned Residents ({unassignedResidents.length})
+          </Card.Title>
         </div>
-        <Card.Description
-          >Residents for the current term without a room assignment.</Card.Description
-        >
+        <Card.Description>
+          Residents for the current term without a room assignment.
+        </Card.Description>
       </Card.Header>
       <Card.Content class="p-4 pt-0">
         <div class="flex flex-wrap gap-2">
@@ -222,8 +222,10 @@
         class="mt-2"
         onclick={() => loadData()}
         {isLoading}
-        icon={RefreshCcw}>Try Again</Button
+        icon={RefreshCcw}
       >
+        Try Again
+      </Button>
     </ErrorView>
   {:else}
     <div class="grid gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">

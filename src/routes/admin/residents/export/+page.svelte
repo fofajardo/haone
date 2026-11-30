@@ -481,9 +481,9 @@
     >
       <!-- Step 1: Type -->
       <section class="space-y-4">
-        <Label class="text-xs font-bold tracking-widest text-muted-foreground uppercase"
-          >1. Type</Label
-        >
+        <Label class="text-xs font-bold tracking-widest text-muted-foreground uppercase">
+          1. Type
+        </Label>
         <RadioGroup.Root bind:value={reportType} class="grid gap-3 sm:grid-cols-3">
           {#each reportTypes as rt}
             <RadioGroup.Card
@@ -589,9 +589,9 @@
 
       <!-- Step 2: Scope -->
       <section class="space-y-4">
-        <Label class="text-xs font-bold tracking-widest text-muted-foreground uppercase"
-          >2. Scope</Label
-        >
+        <Label class="text-xs font-bold tracking-widest text-muted-foreground uppercase">
+          2. Scope
+        </Label>
         <div class="grid gap-6 rounded-2xl border bg-card p-6">
           <div class="flex flex-col gap-8">
             <div class="space-y-2">
@@ -642,9 +642,9 @@
                 <div class="flex items-start gap-3">
                   <Checkbox id="useLegalNamePage" bind:checked={useLegalName} />
                   <div class="space-y-1">
-                    <Label for="useLegalNamePage" class="cursor-pointer font-medium"
-                      >Use Legal Name</Label
-                    >
+                    <Label for="useLegalNamePage" class="cursor-pointer font-medium">
+                      Use Legal Name
+                    </Label>
                     <p class="text-xs text-muted-foreground">
                       Format names as LAST NAME, FIRST NAME SUFFIX (ignore preferred names).
                     </p>
@@ -653,9 +653,9 @@
                 <div class="flex items-start gap-3">
                   <Checkbox id="hideEmailsPage" bind:checked={hideSignatoryEmails} />
                   <div class="space-y-1">
-                    <Label for="hideEmailsPage" class="cursor-pointer font-medium"
-                      >Hide Signatory Emails</Label
-                    >
+                    <Label for="hideEmailsPage" class="cursor-pointer font-medium">
+                      Hide Signatory Emails
+                    </Label>
                     <p class="text-xs text-muted-foreground">
                       Omit email addresses for the signatories at the bottom.
                     </p>
@@ -668,9 +668,9 @@
       </section>
 
       <section class="space-y-4">
-        <Label class="text-xs font-bold tracking-widest text-muted-foreground uppercase"
-          >3. Export Format</Label
-        >
+        <Label class="text-xs font-bold tracking-widest text-muted-foreground uppercase">
+          3. Export Format
+        </Label>
         <RadioGroup.Root bind:value={exportFormat} class="grid gap-3 sm:grid-cols-2">
           <RadioGroup.Card
             value="pdf"
@@ -690,9 +690,9 @@
       </section>
 
       <section class="space-y-4">
-        <Label class="text-xs font-bold tracking-widest text-muted-foreground uppercase"
-          >4. Signatories</Label
-        >
+        <Label class="text-xs font-bold tracking-widest text-muted-foreground uppercase">
+          4. Signatories
+        </Label>
         <div class="grid gap-6 rounded-2xl border bg-card p-6">
           <!-- Issued By -->
           <div class="space-y-3">

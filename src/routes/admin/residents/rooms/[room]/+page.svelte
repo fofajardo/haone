@@ -114,8 +114,10 @@
         class="mt-2"
         onclick={() => loadData()}
         {isLoading}
-        icon={RefreshCcw}>Try Again</Button
+        icon={RefreshCcw}
       >
+        Try Again
+      </Button>
     </ErrorView>
   {:else if !roomConfig}
     <ErrorView error="Room configuration not found." />

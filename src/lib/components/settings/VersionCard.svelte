@@ -18,14 +18,16 @@
           By using this platform, you agree to our <a
             href="/terms"
             class="underline underline-offset-2 transition-colors hover:text-foreground"
-            >Terms of Service</a
           >
+            Terms of Service
+          </a>
           and
           <a
             href="/privacy"
             class="underline underline-offset-2 transition-colors hover:text-foreground"
-            >Privacy Policy</a
-          >.
+          >
+            Privacy Policy
+          </a>.
         </p>
       </div>
 

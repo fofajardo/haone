@@ -119,9 +119,10 @@
         source software licensed under the <a
           href="https://www.mozilla.org/en-US/MPL/2.0/"
           class="underline underline-offset-4 transition-colors hover:text-primary"
-          >Mozilla Public License 2.0 (MPL 2.0)</a
-        >. The source code is publicly available under this license. You retain no ownership rights
-        to any proprietary content or configurations of the Platform.
+        >
+          Mozilla Public License 2.0 (MPL 2.0)
+        </a>. The source code is publicly available under this license. You retain no ownership
+        rights to any proprietary content or configurations of the Platform.
       </p>
 
       <h3 class="mt-6 text-lg font-semibold">4.2 Your Content</h3>

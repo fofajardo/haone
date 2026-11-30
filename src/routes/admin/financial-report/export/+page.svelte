@@ -147,15 +147,17 @@
           return loadData();
         }}
         {isLoading}
-        icon={RefreshCcw}>Try Again</Button
+        icon={RefreshCcw}
       >
+        Try Again
+      </Button>
     </ErrorView>
   {:else}
     <div class="mx-auto max-w-2xl space-y-8 {isProcessing ? 'pointer-events-none opacity-50' : ''}">
       <section class="space-y-4">
-        <Label class="text-xs font-bold tracking-widest text-muted-foreground uppercase"
-          >1. Scope</Label
-        >
+        <Label class="text-xs font-bold tracking-widest text-muted-foreground uppercase">
+          1. Scope
+        </Label>
         <div class="grid gap-6 rounded-2xl border bg-card p-6">
           <div class="space-y-4">
             <div class="space-y-2">
@@ -179,21 +181,21 @@
             </div>
           </div>
           <div class="rounded-xl bg-muted/30 p-4 text-xs">
-            Found <span class="font-bold text-foreground"
-              >{pluralize(journal.length, "transaction", "transactions")}</span
-            >
+            Found <span class="font-bold text-foreground">
+              {pluralize(journal.length, "transaction", "transactions")}
+            </span>
             and
-            <span class="font-bold text-foreground"
-              >{pluralize(accounts.length, "resident record", "resident records")}</span
-            >.
+            <span class="font-bold text-foreground">
+              {pluralize(accounts.length, "resident record", "resident records")}
+            </span>.
           </div>
         </div>
       </section>
 
       <section class="space-y-4">
-        <Label class="text-xs font-bold tracking-widest text-muted-foreground uppercase"
-          >2. Signatories</Label
-        >
+        <Label class="text-xs font-bold tracking-widest text-muted-foreground uppercase">
+          2. Signatories
+        </Label>
         <div class="grid gap-6 rounded-2xl border bg-card p-6">
           <!-- Issued By -->
           <div class="space-y-3">

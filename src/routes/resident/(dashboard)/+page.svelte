@@ -142,10 +142,11 @@
       <div>
         View your profile, track your financial standing, and manage your clearance for <span
           class="font-semibold"
-          >{settings.currentTermRecord
+        >
+          {settings.currentTermRecord
             ? formatTermLabel(settings.currentTermRecord)
-            : settings.currentTerm || "Active Term"}</span
-        >.
+            : settings.currentTerm || "Active Term"}
+        </span>.
       </div>
     </div>
     <Button

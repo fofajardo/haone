@@ -201,8 +201,10 @@
         }}
         class="mt-4"
         {isLoading}
-        icon={RefreshCcw}>Retry</Button
+        icon={RefreshCcw}
       >
+        Retry
+      </Button>
     </ErrorView>
   {:else if achievement}
     <AchievementDetailsView {achievement} {earners} {isAdmin} />

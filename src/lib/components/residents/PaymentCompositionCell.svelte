@@ -29,11 +29,11 @@
   {:else if variant === "mop"}
     <div class="flex flex-col">
       <span class="">{fundAccountsState.getLabel(record.mop)}</span>
-      <span class="text-muted-foreground"
-        >{"mopRefNo" in record && record.mopRefNo && record.mopRefNo !== "N/A"
+      <span class="text-muted-foreground">
+        {"mopRefNo" in record && record.mopRefNo && record.mopRefNo !== "N/A"
           ? record.mopRefNo
-          : "No Reference Code"}</span
-      >
+          : "No Reference Code"}
+      </span>
     </div>
   {:else}
     {#each activeItems as fee}

@@ -343,9 +343,9 @@
             <Table.Row>
               <Table.Cell class="font-medium">Payment receipts</Table.Cell>
               <Table.Cell>Indefinite</Table.Cell>
-              <Table.Cell
-                >Financial accountability, resident access, residence hall records</Table.Cell
-              >
+              <Table.Cell>
+                Financial accountability, resident access, residence hall records
+              </Table.Cell>
             </Table.Row>
             <Table.Row>
               <Table.Cell class="font-medium">Session logs</Table.Cell>

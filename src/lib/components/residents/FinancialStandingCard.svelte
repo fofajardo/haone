@@ -51,9 +51,9 @@
           </div>
           <div class="flex flex-col gap-0.5">
             <span>Balance</span>
-            <span class="text-foreground {(fb?.balance ?? 0) < 0 ? 'text-primary' : ''}"
-              >{formatAmount(fb?.balance ?? 0)}</span
-            >
+            <span class="text-foreground {(fb?.balance ?? 0) < 0 ? 'text-primary' : ''}">
+              {formatAmount(fb?.balance ?? 0)}
+            </span>
           </div>
         </div>
       </div>

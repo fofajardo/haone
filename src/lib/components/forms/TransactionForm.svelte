@@ -713,9 +713,9 @@
     {#if error}
       <ErrorView {error} class="mb-4">
         {#if accounts.length === 0}
-          <Button variant="outline" size="sm" class="mt-2" onclick={() => loadData()}
-            >Try Again</Button
-          >
+          <Button variant="outline" size="sm" class="mt-2" onclick={() => loadData()}>
+            Try Again
+          </Button>
         {/if}
       </ErrorView>
     {/if}
@@ -802,15 +802,16 @@
                   <div class="flex flex-col">
                     <span
                       class="mb-1 text-xs leading-none font-bold text-muted-foreground uppercase"
-                      >Current Selection</span
                     >
-                    <span class="text-xs font-bold text-foreground/80"
-                      >{formData.creatorName || "None selected"}</span
-                    >
+                      Current Selection
+                    </span>
+                    <span class="text-xs font-bold text-foreground/80">
+                      {formData.creatorName || "None selected"}
+                    </span>
                     {#if formData.creatorStNo}
-                      <span class="mt-0.5 font-mono text-xs text-muted-foreground"
-                        >{formData.creatorStNo}</span
-                      >
+                      <span class="mt-0.5 font-mono text-xs text-muted-foreground">
+                        {formData.creatorStNo}
+                      </span>
                     {/if}
                   </div>
                 </div>
@@ -833,15 +834,16 @@
                     <div class="flex flex-col">
                       <span
                         class="mb-1 text-xs leading-none font-bold text-muted-foreground uppercase"
-                        >Current Selection</span
                       >
-                      <span class="text-xs font-bold text-foreground/80"
-                        >{formatAccountName(formData.accountName)}</span
-                      >
+                        Current Selection
+                      </span>
+                      <span class="text-xs font-bold text-foreground/80">
+                        {formatAccountName(formData.accountName)}
+                      </span>
                       {#if formData.accountStNo}
-                        <span class="mt-0.5 font-mono text-xs text-muted-foreground"
-                          >{formData.accountStNo}</span
-                        >
+                        <span class="mt-0.5 font-mono text-xs text-muted-foreground">
+                          {formData.accountStNo}
+                        </span>
                       {/if}
                     </div>
 
@@ -973,11 +975,11 @@
                   : ''}"
               >
                 <div class="space-y-1.5">
-                  <Label
-                    >{formData.type === TransactionType.FUND_TRANSFER
+                  <Label>
+                    {formData.type === TransactionType.FUND_TRANSFER
                       ? "Fund Account (From)"
-                      : "Fund Account"}</Label
-                  >
+                      : "Fund Account"}
+                  </Label>
                   <Combobox
                     bind:value={formData.mop}
                     options={mopOptions}

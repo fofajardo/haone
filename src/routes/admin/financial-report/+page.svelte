@@ -328,8 +328,10 @@
           return loadData();
         }}
         {isLoading}
-        icon={RefreshCcw}>Try Again</Button
+        icon={RefreshCcw}
       >
+        Try Again
+      </Button>
     </ErrorView>
   {:else}
     <div class="space-y-6">
@@ -376,17 +378,19 @@
                   <Table.Body>
                     {#each Object.entries(mopSummary) as [mop, data]}
                       <Table.Row>
-                        <Table.Cell class="uppercase"
-                          >{availableMops.find((m) => m.value === mop)?.label ||
-                            fundAccountsState.getLabel(mop)}</Table.Cell
-                        >
-                        <Table.Cell class="text-right">{formatAccounting(data.incoming)}</Table.Cell
-                        >
-                        <Table.Cell class="text-right">{formatAccounting(data.outgoing)}</Table.Cell
-                        >
-                        <Table.Cell class="text-right"
-                          >{formatAccounting(data.incoming - data.outgoing)}</Table.Cell
-                        >
+                        <Table.Cell class="uppercase">
+                          {availableMops.find((m) => m.value === mop)?.label ||
+                            fundAccountsState.getLabel(mop)}
+                        </Table.Cell>
+                        <Table.Cell class="text-right">
+                          {formatAccounting(data.incoming)}
+                        </Table.Cell>
+                        <Table.Cell class="text-right">
+                          {formatAccounting(data.outgoing)}
+                        </Table.Cell>
+                        <Table.Cell class="text-right">
+                          {formatAccounting(data.incoming - data.outgoing)}
+                        </Table.Cell>
                       </Table.Row>
                     {/each}
                     <Table.Row class="bg-muted/30 font-bold">
@@ -414,34 +418,34 @@
                     {#each feeCodesState.codes as code (code)}
                       <Table.Row class="font-bold">
                         <Table.Cell>{feeCodesState.labels[code].toUpperCase()}</Table.Cell>
-                        <Table.Cell class="text-right"
-                          >{formatAccounting(fundSummary.feeSummary[code].incoming)}</Table.Cell
-                        >
-                        <Table.Cell class="text-right"
-                          >{formatAccounting(fundSummary.feeSummary[code].outgoing)}</Table.Cell
-                        >
-                        <Table.Cell class="text-right"
-                          >{formatAccounting(
+                        <Table.Cell class="text-right">
+                          {formatAccounting(fundSummary.feeSummary[code].incoming)}
+                        </Table.Cell>
+                        <Table.Cell class="text-right">
+                          {formatAccounting(fundSummary.feeSummary[code].outgoing)}
+                        </Table.Cell>
+                        <Table.Cell class="text-right">
+                          {formatAccounting(
                             fundSummary.feeSummary[code].incoming -
                               fundSummary.feeSummary[code].outgoing
-                          )}</Table.Cell
-                        >
+                          )}
+                        </Table.Cell>
                       </Table.Row>
                       {#each Object.entries(fundSummary.feeTypeMopSummary[code]) as [mop, data]}
                         <Table.Row>
-                          <Table.Cell class="pl-6 uppercase"
-                            >{availableMops.find((m) => m.value === mop)?.label ||
-                              fundAccountsState.getLabel(mop)}</Table.Cell
-                          >
-                          <Table.Cell class="text-right"
-                            >{formatAccounting(data.incoming)}</Table.Cell
-                          >
-                          <Table.Cell class="text-right"
-                            >{formatAccounting(data.outgoing)}</Table.Cell
-                          >
-                          <Table.Cell class="text-right"
-                            >{formatAccounting(data.incoming - data.outgoing)}</Table.Cell
-                          >
+                          <Table.Cell class="pl-6 uppercase">
+                            {availableMops.find((m) => m.value === mop)?.label ||
+                              fundAccountsState.getLabel(mop)}
+                          </Table.Cell>
+                          <Table.Cell class="text-right">
+                            {formatAccounting(data.incoming)}
+                          </Table.Cell>
+                          <Table.Cell class="text-right">
+                            {formatAccounting(data.outgoing)}
+                          </Table.Cell>
+                          <Table.Cell class="text-right">
+                            {formatAccounting(data.incoming - data.outgoing)}
+                          </Table.Cell>
                         </Table.Row>
                       {/each}
                     {/each}
@@ -476,8 +480,10 @@
                     <Table.Row class={i > 0 ? "border-t" : ""}>
                       <Table.Cell
                         rowspan={getCollectionRowCount(c)}
-                        class="border-r align-middle font-bold uppercase">{c.label}</Table.Cell
+                        class="border-r align-middle font-bold uppercase"
                       >
+                        {c.label}
+                      </Table.Cell>
                       <Table.Cell class="text-foreground">TARGET</Table.Cell>
                       <Table.Cell class="text-right">{formatAccounting(c.target)}</Table.Cell>
                     </Table.Row>
@@ -486,9 +492,9 @@
                       <Table.Cell class="text-right">{formatAccounting(c.waived)}</Table.Cell>
                     </Table.Row>
                     <Table.Row>
-                      <Table.Cell class="text-foreground"
-                        >TOTAL COLLECTION FROM RESIDENTS</Table.Cell
-                      >
+                      <Table.Cell class="text-foreground">
+                        TOTAL COLLECTION FROM RESIDENTS
+                      </Table.Cell>
                       <Table.Cell class="text-right">{formatAccounting(c.resident)}</Table.Cell>
                     </Table.Row>
                     <Table.Row>
@@ -501,9 +507,9 @@
                     </Table.Row>
                     <Table.Row class="bg-muted/30 font-bold">
                       <Table.Cell>TOTAL COLLECTION</Table.Cell>
-                      <Table.Cell class="text-right"
-                        >{formatAccounting(c.resident - c.refunds + c.uho)}</Table.Cell
-                      >
+                      <Table.Cell class="text-right">
+                        {formatAccounting(c.resident - c.refunds + c.uho)}
+                      </Table.Cell>
                     </Table.Row>
                     <Table.Row class="font-bold">
                       <Table.Cell>OVERDUE ACCOUNTS²</Table.Cell>
@@ -512,27 +518,25 @@
                     {#if c.supplier}
                       {#if c.supplier.aquaAltria > 0}
                         <Table.Row>
-                          <Table.Cell class="text-foreground"
-                            >PAID TO WATER SUPPLIER (AQUA ALTRIA)³</Table.Cell
-                          >
-                          <Table.Cell class="text-right"
-                            >{formatAccounting(c.supplier.aquaAltria)}</Table.Cell
-                          >
+                          <Table.Cell class="text-foreground">
+                            PAID TO WATER SUPPLIER (AQUA ALTRIA)³
+                          </Table.Cell>
+                          <Table.Cell class="text-right">
+                            {formatAccounting(c.supplier.aquaAltria)}
+                          </Table.Cell>
                         </Table.Row>
                       {/if}
                       <Table.Row>
                         <Table.Cell class="text-foreground">PAID TO WATER SUPPLIER³</Table.Cell>
-                        <Table.Cell class="text-right"
-                          >{formatAccounting(c.supplier.regular)}</Table.Cell
-                        >
+                        <Table.Cell class="text-right">
+                          {formatAccounting(c.supplier.regular)}
+                        </Table.Cell>
                       </Table.Row>
                       <Table.Row class="bg-muted/40 font-bold">
                         <Table.Cell>PAID TO WATER SUPPLIER (TOTAL)³</Table.Cell>
-                        <Table.Cell class="text-right"
-                          >{formatAccounting(
-                            c.supplier.aquaAltria + c.supplier.regular
-                          )}</Table.Cell
-                        >
+                        <Table.Cell class="text-right">
+                          {formatAccounting(c.supplier.aquaAltria + c.supplier.regular)}
+                        </Table.Cell>
                       </Table.Row>
                     {/if}
                   {/each}
@@ -564,9 +568,9 @@
                   <ChartLineIcon class="h-5 w-5" />
                   Fee Balances Trend
                 </Card.Title>
-                <Card.Description
-                  >Cumulative running balances for all funds held by the association across the term</Card.Description
-                >
+                <Card.Description>
+                  Cumulative running balances for all funds held by the association across the term
+                </Card.Description>
               </Card.Header>
               <Card.Content class="space-y-6">
                 <div class="h-80 w-full">
@@ -645,8 +649,10 @@
                         ></div>
                         <span
                           class="truncate text-xs font-semibold text-foreground/80"
-                          title={item.label}>{item.label}</span
+                          title={item.label}
                         >
+                          {item.label}
+                        </span>
                       </div>
                       <div class="flex shrink-0 items-center gap-2">
                         <span class="text-xs font-bold text-foreground">{item.value}</span>
@@ -699,9 +705,9 @@
                         </span>
                       </div>
                       <div class="flex shrink-0 items-center gap-2">
-                        <span class="text-xs font-bold text-foreground"
-                          >₱{formatAccounting(item.value)}</span
-                        >
+                        <span class="text-xs font-bold text-foreground">
+                          ₱{formatAccounting(item.value)}
+                        </span>
                         <span class="text-xs text-muted-foreground">({item.percentage})</span>
                       </div>
                     </div>

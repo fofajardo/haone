@@ -141,11 +141,11 @@
     <Card.Root class="mx-auto max-w-2xl">
       <Card.Header>
         <Card.Title>Officer Details</Card.Title>
-        <Card.Description
-          >Assign a resident to an officer position for {settings.currentTermRecord
+        <Card.Description>
+          Assign a resident to an officer position for {settings.currentTermRecord
             ? formatTermLabel(settings.currentTermRecord)
-            : settings.currentTerm}.</Card.Description
-        >
+            : settings.currentTerm}.
+        </Card.Description>
       </Card.Header>
       <Card.Content class="space-y-6">
         <div class="space-y-2">

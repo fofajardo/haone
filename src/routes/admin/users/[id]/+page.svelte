@@ -273,15 +273,17 @@
             <Badge
               variant="outline"
               class="border-primary/20 bg-primary/5 text-xs font-black tracking-tighter text-primary uppercase"
-              >Overpaid</Badge
             >
+              Overpaid
+            </Badge>
           {/if}
           {#if currentAccount.bal === 0 && (currentAccount.waterBal < 0 || currentAccount.assocBal < 0)}
             <Badge
               variant="outline"
               class="border-amber-200 bg-amber-100 text-xs font-black tracking-tighter text-amber-700 uppercase"
-              >Potential Misassignment</Badge
             >
+              Potential Misassignment
+            </Badge>
           {/if}
         </div>
       {/if}
@@ -308,39 +310,39 @@
         <Card.Content class="flex-1 space-y-4">
           <div class="grid grid-cols-2 gap-4">
             <div class="space-y-1">
-              <Label class="text-xs font-bold tracking-widest text-muted-foreground uppercase"
-                >First Name</Label
-              >
+              <Label class="text-xs font-bold tracking-widest text-muted-foreground uppercase">
+                First Name
+              </Label>
               <p class="text-sm font-semibold">{user.firstName}</p>
             </div>
             <div class="space-y-1">
-              <Label class="text-xs font-bold tracking-widest text-muted-foreground uppercase"
-                >Last Name</Label
-              >
+              <Label class="text-xs font-bold tracking-widest text-muted-foreground uppercase">
+                Last Name
+              </Label>
               <p class="text-sm font-semibold">{user.lastName}</p>
             </div>
           </div>
 
           <div class="grid grid-cols-2 gap-4">
             <div class="space-y-1">
-              <Label class="text-xs font-bold tracking-widest text-muted-foreground uppercase"
-                >Middle Name</Label
-              >
+              <Label class="text-xs font-bold tracking-widest text-muted-foreground uppercase">
+                Middle Name
+              </Label>
               <p class="text-sm font-semibold">{user.middleName || "—"}</p>
             </div>
             <div class="space-y-1">
-              <Label class="text-xs font-bold tracking-widest text-muted-foreground uppercase"
-                >Suffix</Label
-              >
+              <Label class="text-xs font-bold tracking-widest text-muted-foreground uppercase">
+                Suffix
+              </Label>
               <p class="text-sm font-semibold">{user.suffix || "—"}</p>
             </div>
           </div>
 
           {#if user.overrideName}
             <div class="space-y-1">
-              <Label class="text-xs font-bold tracking-widest text-muted-foreground uppercase"
-                >Override Name</Label
-              >
+              <Label class="text-xs font-bold tracking-widest text-muted-foreground uppercase">
+                Override Name
+              </Label>
               <p class="text-sm font-semibold text-primary">{user.overrideName}</p>
             </div>
           {/if}
@@ -433,8 +435,9 @@
                   <div class="flex flex-col gap-0.5">
                     <span
                       class="text-xs font-bold tracking-widest text-primary uppercase opacity-80"
-                      >{q.college}</span
                     >
+                      {q.college}
+                    </span>
                     <p class="text-sm leading-tight font-bold text-foreground">{q.program}</p>
                   </div>
                 </div>

@@ -257,9 +257,9 @@
       <Card.Header class="border-b p-8 transition-colors {headerColors()}">
         <div class="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
           <div class="space-y-1">
-            <span class="text-xs font-bold tracking-widest text-primary uppercase"
-              >{translateTransactionType(transaction.type)}</span
-            >
+            <span class="text-xs font-bold tracking-widest text-primary uppercase">
+              {translateTransactionType(transaction.type)}
+            </span>
             <div class="flex items-center gap-3">
               <h2 class="text-3xl font-bold tracking-tight text-foreground">
                 {formatCurrency(total)}
@@ -434,9 +434,9 @@
               {#each fees as fee}
                 <div class="flex items-center justify-between border-b border-border pb-3">
                   <span class="text-sm font-semibold text-muted-foreground">{fee.name}</span>
-                  <span class="font-mono text-sm font-bold text-foreground"
-                    >{formatAccounting(fee.amount)}</span
-                  >
+                  <span class="font-mono text-sm font-bold text-foreground">
+                    {formatAccounting(fee.amount)}
+                  </span>
                 </div>
               {/each}
               <div class="flex items-center justify-between pt-2">
@@ -454,9 +454,9 @@
             </Label>
             <div class="grid grid-cols-1 gap-6">
               <div class="space-y-1.5">
-                <Label class="text-xs font-bold text-muted-foreground uppercase"
-                  >Series Number</Label
-                >
+                <Label class="text-xs font-bold text-muted-foreground uppercase">
+                  Series Number
+                </Label>
                 <p class="font-mono text-sm leading-none font-bold text-primary">
                   {transaction.receipt?.id || "—"}
                 </p>
@@ -464,18 +464,18 @@
               {#if mopInfo}
                 <div class="grid grid-cols-2 gap-4 border-t border-border pt-4">
                   <div class="space-y-1.5">
-                    <Label class="text-xs font-bold text-muted-foreground uppercase"
-                      >Reference Number</Label
-                    >
+                    <Label class="text-xs font-bold text-muted-foreground uppercase">
+                      Reference Number
+                    </Label>
                     <p class="font-mono text-sm leading-none font-bold text-foreground/80">
                       {mopInfo.reference}
                     </p>
                   </div>
                   {#if mopInfo.invoice}
                     <div class="space-y-1.5">
-                      <Label class="text-xs font-bold text-muted-foreground uppercase"
-                        >InstaPay Invoice Number</Label
-                      >
+                      <Label class="text-xs font-bold text-muted-foreground uppercase">
+                        InstaPay Invoice Number
+                      </Label>
                       <p class="font-mono text-sm leading-none font-bold text-foreground/80">
                         {mopInfo.invoice}
                       </p>

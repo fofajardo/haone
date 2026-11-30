@@ -66,16 +66,16 @@
                 </span>
               {/if}
             </td>
-            <td class="border-y border-[#000000] px-3 pb-4 text-right tabular-nums"
-              >{item.amount.toLocaleString("en-PH", { minimumFractionDigits: 2 })}</td
-            >
+            <td class="border-y border-[#000000] px-3 pb-4 text-right tabular-nums">
+              {item.amount.toLocaleString("en-PH", { minimumFractionDigits: 2 })}
+            </td>
           </tr>
         {/each}
         <tr class="bg-[#f8fafc]">
           <td class="border-y border-[#000000] px-3 pb-4 text-right font-bold">Total Amount</td>
-          <td class="border-y border-[#000000] px-3 pb-4 text-right font-bold tabular-nums"
-            >{formatCurrency(calculateTotal(receiptData.items))}</td
-          >
+          <td class="border-y border-[#000000] px-3 pb-4 text-right font-bold tabular-nums">
+            {formatCurrency(calculateTotal(receiptData.items))}
+          </td>
         </tr>
       </tbody>
     </table>

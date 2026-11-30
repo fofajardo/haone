@@ -140,8 +140,10 @@
         onclick={() => {
           open = false;
         }}
-        icon={X}>Cancel</Button
+        icon={X}
       >
+        Cancel
+      </Button>
       <Button
         onclick={handleConfirm}
         isLoading={isAwarding}

@@ -245,8 +245,10 @@
         onclick={() => goto("/admin/transactions/requests")}
         variant="outline"
         class="mt-4"
-        icon={ArrowLeft}>Back to List</Button
+        icon={ArrowLeft}
       >
+        Back to List
+      </Button>
     </ErrorView>
   {:else if currentPayment}
     <div class="grid gap-6 lg:grid-cols-3">
@@ -316,9 +318,9 @@
                     <TriangleAlert class="mt-0.5 h-4 w-4 shrink-0 text-destructive" />
                     <p class="text-xs">
                       This receipt was uploaded through this instance's storage provider. Approving
-                      or declining this request will <strong
-                        >permanently delete the image copy</strong
-                      >.
+                      or declining this request will <strong>
+                        permanently delete the image copy
+                      </strong>.
                     </p>
                   </div>
                 {/if}

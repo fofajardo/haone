@@ -91,9 +91,9 @@
           <h4 class="text-sm font-semibold tracking-wider text-muted-foreground uppercase">
             Resident Navigation
           </h4>
-          <span class="text-xs text-muted-foreground"
-            >{settings.residentNavIds.length} / 4 items</span
-          >
+          <span class="text-xs text-muted-foreground">
+            {settings.residentNavIds.length} / 4 items
+          </span>
         </div>
 
         <div class="flex min-h-13 flex-wrap gap-2 rounded-lg border bg-muted/30 p-3">

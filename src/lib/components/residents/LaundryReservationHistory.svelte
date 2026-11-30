@@ -190,19 +190,19 @@
         <NativeSelect.Option value={LaundryStatus.ACTIVE}>Active</NativeSelect.Option>
         <NativeSelect.Option value={LaundryStatus.COMPLETED}>Completed</NativeSelect.Option>
         {#if isAdmin}
-          <NativeSelect.Option value={LaundryStatus.CANCELLED_BY_ADMIN}
-            >Cancelled (Admin)</NativeSelect.Option
-          >
-          <NativeSelect.Option value={LaundryStatus.CANCELLED_BY_USER}
-            >Cancelled (User)</NativeSelect.Option
-          >
+          <NativeSelect.Option value={LaundryStatus.CANCELLED_BY_ADMIN}>
+            Cancelled (Admin)
+          </NativeSelect.Option>
+          <NativeSelect.Option value={LaundryStatus.CANCELLED_BY_USER}>
+            Cancelled (User)
+          </NativeSelect.Option>
         {:else}
-          <NativeSelect.Option value={LaundryStatus.CANCELLED_BY_USER}
-            >Cancelled (User)</NativeSelect.Option
-          >
-          <NativeSelect.Option value={LaundryStatus.CANCELLED_BY_ADMIN}
-            >Cancelled (Admin)</NativeSelect.Option
-          >
+          <NativeSelect.Option value={LaundryStatus.CANCELLED_BY_USER}>
+            Cancelled (User)
+          </NativeSelect.Option>
+          <NativeSelect.Option value={LaundryStatus.CANCELLED_BY_ADMIN}>
+            Cancelled (Admin)
+          </NativeSelect.Option>
         {/if}
       </NativeSelect.Root>
     </div>

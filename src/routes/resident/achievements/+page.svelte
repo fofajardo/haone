@@ -113,8 +113,10 @@
         onclick={() => {
           loadData(true);
         }}
-        class="mt-4">Retry</Button
+        class="mt-4"
       >
+        Retry
+      </Button>
     </ErrorView>
   {:else}
     <!-- Filter Bar (shown in Term mode) -->

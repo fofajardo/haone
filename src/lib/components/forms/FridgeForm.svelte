@@ -229,15 +229,16 @@
                   <div class="flex flex-col">
                     <span
                       class="mb-1 text-xs leading-none font-bold text-muted-foreground uppercase"
-                      >Current Selection</span
                     >
-                    <span class="text-xs font-bold text-foreground/80"
-                      >{formData.residentName || "None selected"}</span
-                    >
+                      Current Selection
+                    </span>
+                    <span class="text-xs font-bold text-foreground/80">
+                      {formData.residentName || "None selected"}
+                    </span>
                     {#if formData.residentStNo}
-                      <span class="mt-0.5 font-mono text-xs text-muted-foreground"
-                        >{formData.residentStNo}</span
-                      >
+                      <span class="mt-0.5 font-mono text-xs text-muted-foreground">
+                        {formData.residentStNo}
+                      </span>
                     {/if}
                   </div>
                 </div>

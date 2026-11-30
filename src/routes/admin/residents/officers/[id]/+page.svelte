@@ -180,9 +180,9 @@
     <Card.Root class="mx-auto max-w-2xl opacity-{isImmutable ? '70' : '100'}">
       <Card.Header>
         <Card.Title>{officer.name}</Card.Title>
-        <Card.Description
-          >Update officer details for {termsState.getLabel(officer.term)}.</Card.Description
-        >
+        <Card.Description>
+          Update officer details for {termsState.getLabel(officer.term)}.
+        </Card.Description>
       </Card.Header>
       <Card.Content class="space-y-6">
         <div class="grid grid-cols-2 gap-4">

@@ -39,8 +39,9 @@
           </Label>
           <Badge
             class="w-fit border-transparent bg-primary px-3 py-1 text-xs font-black text-primary-foreground"
-            >VERIFIED</Badge
           >
+            VERIFIED
+          </Badge>
         </div>
         <div class="flex flex-col gap-1 pt-2">
           <Label
@@ -69,8 +70,9 @@
           </Label>
           <Badge
             class="w-fit border-transparent bg-destructive px-3 py-1 text-xs font-black text-white"
-            >NOT CLEARED</Badge
           >
+            NOT CLEARED
+          </Badge>
         </div>
       </div>
     {/if}

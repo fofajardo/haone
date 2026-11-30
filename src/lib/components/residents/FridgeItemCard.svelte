@@ -278,9 +278,9 @@
             {item.actionByName || item.actionBy}
           </span>
           {#if item.checkOutDate}
-            <span class="shrink-0 text-muted-foreground"
-              >{formatDisplayDate(item.checkOutDate)}</span
-            >
+            <span class="shrink-0 text-muted-foreground">
+              {formatDisplayDate(item.checkOutDate)}
+            </span>
           {/if}
         </div>
       {/if}

@@ -217,10 +217,11 @@
     <div>
       Manage residents, track collections, and automate communications for <span
         class="font-semibold"
-        >{settings.currentTermRecord
+      >
+        {settings.currentTermRecord
           ? formatTermLabel(settings.currentTermRecord)
-          : settings.currentTerm || "Active Term"}</span
-      >.
+          : settings.currentTerm || "Active Term"}
+      </span>.
     </div>
   </div>
 

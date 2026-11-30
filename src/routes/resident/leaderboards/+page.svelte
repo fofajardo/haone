@@ -68,8 +68,10 @@
         }}
         class="mt-4"
         {isLoading}
-        icon={RefreshCcw}>Retry</Button
+        icon={RefreshCcw}
       >
+        Retry
+      </Button>
     </ErrorView>
   {:else}
     <AchievementLeaderboard {achievements} {logs} term={settings.currentTerm} {isGlobal} />

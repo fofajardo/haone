@@ -502,10 +502,9 @@
                   <Input id="lastName" bind:value={formData.lastName} />
                 </div>
                 <div class="space-y-2">
-                  <Label for="suffix"
-                    >Suffix <span class="text-xs font-normal text-muted-foreground">(Optional)</span
-                    ></Label
-                  >
+                  <Label for="suffix">
+                    Suffix <span class="text-xs font-normal text-muted-foreground">(Optional)</span>
+                  </Label>
                   <Input id="suffix" bind:value={formData.suffix} placeholder="Jr., III, etc." />
                 </div>
               </div>
@@ -619,43 +618,46 @@
                   <div class="flex items-center gap-3">
                     <Checkbox id="fb-page" bind:checked={formData.likedFBPage} />
                     <Label for="fb-page" class="text-sm leading-none font-medium">
-                      <span
-                        >I have liked the <a
+                      <span>
+                        I have liked the <a
                           href="https://www.facebook.com/atintcrha.uplb"
                           target="_blank"
                           rel="noopener noreferrer"
                           class="text-primary underline hover:text-primary/80"
-                          >Official Facebook Page</a
-                        > of the Association</span
-                      >
+                        >
+                          Official Facebook Page
+                        </a> of the Association
+                      </span>
                     </Label>
                   </div>
                   <div class="flex items-center gap-3">
                     <Checkbox id="fb-group" bind:checked={formData.joinedFBGroup} />
                     <Label for="fb-group" class="text-sm leading-none font-medium">
-                      <span
-                        >I have joined the <a
+                      <span>
+                        I have joined the <a
                           href="https://www.facebook.com/share/g/19hjZodpeg/"
                           target="_blank"
                           rel="noopener noreferrer"
                           class="text-primary underline hover:text-primary/80"
-                          >Official Facebook Group</a
-                        > of the Association</span
-                      >
+                        >
+                          Official Facebook Group
+                        </a> of the Association
+                      </span>
                     </Label>
                   </div>
                   <div class="flex items-center gap-3">
                     <Checkbox id="fb-chat" bind:checked={formData.joinedFBChat} />
                     <Label for="fb-chat" class="text-sm leading-none font-medium">
-                      <span
-                        >I have joined the <a
+                      <span>
+                        I have joined the <a
                           href="https://m.me/cm/AbaBWk2ZB-a2OA7y/"
                           target="_blank"
                           rel="noopener noreferrer"
                           class="text-primary underline hover:text-primary/80"
-                          >Official Facebook Messenger Group Chat</a
-                        > of the Residence Hall</span
-                      >
+                        >
+                          Official Facebook Messenger Group Chat
+                        </a> of the Residence Hall
+                      </span>
                     </Label>
                   </div>
                 </div>
@@ -760,11 +762,9 @@
               {#if status.currEntry?.accountType === AccountType.ALUMNUS}
                 We've received your registration for an <strong>alumni account</strong>.
               {:else}
-                We've received your registration for <strong
-                  >{status.activeTerm
-                    ? formatTermLabel(status.activeTerm)
-                    : "the current term"}</strong
-                >.
+                We've received your registration for <strong>
+                  {status.activeTerm ? formatTermLabel(status.activeTerm) : "the current term"}
+                </strong>.
               {/if}
             </p>
             <p>

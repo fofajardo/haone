@@ -194,9 +194,9 @@
               >
                 <TriangleAlert class="mt-0.5 h-4 w-4 shrink-0 text-destructive" />
                 <p class="text-xs">
-                  These emails will be sent using your personal account and <strong
-                    >not the hall association's</strong
-                  >
+                  These emails will be sent using your personal account and <strong>
+                    not the hall association's
+                  </strong>
                   account. Click <strong>Run Batch</strong> only if you are sure you want to send these
                   emails.
                 </p>
@@ -227,8 +227,10 @@
                   class="mt-2"
                   onclick={runBatch}
                   isLoading={isSending}
-                  icon={RefreshCcw}>Try Again</Button
+                  icon={RefreshCcw}
                 >
+                  Try Again
+                </Button>
               </ErrorView>
             {/if}
 
@@ -328,9 +330,9 @@
                 {#each batchSummary.items as fee}
                   <div class="flex items-center justify-between px-4 py-3">
                     <span class="text-xs font-semibold text-muted-foreground">{fee.name}</span>
-                    <span class="font-mono text-xs font-semibold text-foreground"
-                      >{formatAmount(fee.amount)}</span
-                    >
+                    <span class="font-mono text-xs font-semibold text-foreground">
+                      {formatAmount(fee.amount)}
+                    </span>
                   </div>
                 {/each}
               </div>
@@ -391,9 +393,9 @@
                 onclick={() => previewIndex--}
                 icon={ChevronLeft}
               />
-              <span class="text-xs font-bold tabular-nums"
-                >{previewIndex + 1} / {emailDispatcher.queue.length}</span
-              >
+              <span class="text-xs font-bold tabular-nums">
+                {previewIndex + 1} / {emailDispatcher.queue.length}
+              </span>
               <Button
                 variant="outline"
                 size="icon"

@@ -193,15 +193,15 @@
   {#if settings.currentTerm !== settings.activeTerm}
     <Banner variant="warning">
       <p>
-        The selected term is <strong
-          >{settings.currentTermRecord
+        The selected term is <strong>
+          {settings.currentTermRecord
             ? formatTermLabel(settings.currentTermRecord)
-            : settings.currentTerm}</strong
-        >, but changes only apply to the active term (<strong
-          >{settings.activeTermRecord
+            : settings.currentTerm}
+        </strong>, but changes only apply to the active term (<strong>
+          {settings.activeTermRecord
             ? formatTermLabel(settings.activeTermRecord)
-            : settings.activeTerm}</strong
-        >). Switch to the active term in settings to proceed.
+            : settings.activeTerm}
+        </strong>). Switch to the active term in settings to proceed.
       </p>
     </Banner>
   {:else if isLoading}
@@ -413,9 +413,9 @@
     <AlertDialog.Header>
       <AlertDialog.Title>Decline Registration</AlertDialog.Title>
       <AlertDialog.Description>
-        State the reason for declining the registration of <strong
-          >{declineDialog.residentName}</strong
-        >
+        State the reason for declining the registration of <strong>
+          {declineDialog.residentName}
+        </strong>
         ({declineDialog.email}). This reason will be shown on the resident's onboarding page.
       </AlertDialog.Description>
     </AlertDialog.Header>

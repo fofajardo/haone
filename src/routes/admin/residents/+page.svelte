@@ -231,8 +231,10 @@
           class="mt-2"
           onclick={() => loadData()}
           {isLoading}
-          icon={RefreshCcw}>Try Again</Button
+          icon={RefreshCcw}
         >
+          Try Again
+        </Button>
       </ErrorView>
     {:else}
       <FilterDrawer
