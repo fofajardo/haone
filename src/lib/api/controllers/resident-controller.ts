@@ -38,9 +38,10 @@ export async function fetchResidentStatus(term?: string, bypassCache = false): P
  */
 export async function fetchResidents(
   bypassCache = false,
-  term?: string
+  term?: string,
+  includeFinancials = true
 ): Promise<ResidentRecord[]> {
-  return residentService.fetchResidents(bypassCache, term);
+  return residentService.fetchResidents(bypassCache, term, includeFinancials);
 }
 
 export async function fetchUsers(bypassCache = false): Promise<UserRecord[]> {

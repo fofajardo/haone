@@ -90,7 +90,11 @@ function mapUserRecordToDb(data: Partial<UserRecord>): Record<string, any> {
 }
 
 export const residentService = {
-  async fetchResidents(bypassCache = false, term?: string): Promise<ResidentRecord[]> {
+  async fetchResidents(
+    bypassCache = false,
+    term?: string,
+    includeFinancials = true
+  ): Promise<ResidentRecord[]> {
     if (!supabase) {
       return [];
     }
@@ -118,30 +122,34 @@ export const residentService = {
           ),
         { bypassCache }
       ),
-      cachedQuery(
-        "table:journal_groups:all",
-        () =>
-          fetchAllSupabaseRows(() =>
-            sb
-              .from("journal_groups")
-              .select("*")
-              .order("created_at", { ascending: true })
-              .order("id", { ascending: true })
-          ),
-        { bypassCache }
-      ),
-      cachedQuery(
-        "table:journal:all",
-        () =>
-          fetchAllSupabaseRows(() =>
-            sb
-              .from("journal")
-              .select("*")
-              .order("created_at", { ascending: true })
-              .order("id", { ascending: true })
-          ),
-        { bypassCache }
-      )
+      includeFinancials
+        ? cachedQuery(
+            "table:journal_groups:all",
+            () =>
+              fetchAllSupabaseRows(() =>
+                sb
+                  .from("journal_groups")
+                  .select("*")
+                  .order("created_at", { ascending: true })
+                  .order("id", { ascending: true })
+              ),
+            { bypassCache }
+          )
+        : Promise.resolve([]),
+      includeFinancials
+        ? cachedQuery(
+            "table:journal:all",
+            () =>
+              fetchAllSupabaseRows(() =>
+                sb
+                  .from("journal")
+                  .select("*")
+                  .order("created_at", { ascending: true })
+                  .order("id", { ascending: true })
+              ),
+            { bypassCache }
+          )
+        : Promise.resolve([])
     ]);
 
     const groupMap = new Map<string, any>();
@@ -182,20 +190,22 @@ export const residentService = {
     const isWaivedEntry = (t: string) =>
       t === pmtWaived || (t && t.toUpperCase().includes("WAIVED"));
 
-    const feeConfigs = await feeCodeService.getFeeCodes(bypassCache);
-    const feeSchedRows = await cachedQuery(
-      "table:fee_schedule:all",
-      async () => {
-        const { data, error } = await sb
-          .from("fee_schedule")
-          .select("term_id, fee_code_id, amount, collection_periods");
-        if (error) {
-          handleSupabaseError(error);
-        }
-        return data || [];
-      },
-      { bypassCache }
-    );
+    const feeConfigs = includeFinancials ? await feeCodeService.getFeeCodes(bypassCache) : [];
+    const feeSchedRows = includeFinancials
+      ? await cachedQuery(
+          "table:fee_schedule:all",
+          async () => {
+            const { data, error } = await sb
+              .from("fee_schedule")
+              .select("term_id, fee_code_id, amount, collection_periods");
+            if (error) {
+              handleSupabaseError(error);
+            }
+            return data || [];
+          },
+          { bypassCache }
+        )
+      : [];
     const feeSchedMap = new Map<string, { amount: number; collectionPeriods: number }>();
     for (const schedRow of feeSchedRows || []) {
       feeSchedMap.set(`${schedRow.term_id}_${schedRow.fee_code_id}`, {

@@ -95,7 +95,7 @@
     error = null;
 
     try {
-      const allResidents = await fetchResidents(bypassCache);
+      const allResidents = await fetchResidents(bypassCache, undefined, false);
       const accounts = allResidents.filter(
         (r) => !settings.currentTerm || r.period === settings.currentTerm
       );
@@ -298,8 +298,10 @@
         class="mt-2"
         onclick={() => loadData()}
         {isLoading}
-        icon={RefreshCcw}>Try Again</Button
+        icon={RefreshCcw}
       >
+        Try Again
+      </Button>
     </ErrorView>
   {:else}
     <!-- Term Tab -->
@@ -333,9 +335,12 @@
               >
                 <div class="flex items-center gap-2 truncate">
                   <div class="h-2 w-2 rounded-full" style="background-color: {item.fill}"></div>
-                  <span class="truncate text-xs font-semibold text-foreground/80" title={item.label}
-                    >{item.label}</span
+                  <span
+                    class="truncate text-xs font-semibold text-foreground/80"
+                    title={item.label}
                   >
+                    {item.label}
+                  </span>
                 </div>
                 <div class="flex shrink-0 items-center gap-2">
                   <span class="text-xs font-bold text-foreground">{item.value}</span>
@@ -376,8 +381,9 @@
               >
                 <div class="flex items-center gap-2 truncate">
                   <div class="h-2 w-2 rounded-full" style="background-color: {item.fill}"></div>
-                  <span class="truncate text-xs font-semibold text-foreground/80">{item.label}</span
-                  >
+                  <span class="truncate text-xs font-semibold text-foreground/80">
+                    {item.label}
+                  </span>
                 </div>
                 <div class="flex shrink-0 items-center gap-2">
                   <span class="text-xs font-bold text-foreground">{item.value}</span>
@@ -421,8 +427,10 @@
                     <div class="h-2 w-2 rounded-full" style="background-color: {item.fill}"></div>
                     <span
                       class="truncate text-xs font-semibold text-foreground/80"
-                      title={item.label}>{item.label}</span
+                      title={item.label}
                     >
+                      {item.label}
+                    </span>
                   </div>
                   <div class="flex shrink-0 items-center gap-2">
                     <span class="text-xs font-bold text-foreground">{item.value}</span>

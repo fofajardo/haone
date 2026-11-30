@@ -44,7 +44,7 @@
       const [resResult, allUsers, allResidents] = await Promise.all([
         fetchAdminLaundryReservations(true),
         fetchUsers(true),
-        fetchResidents(true)
+        fetchResidents(true, undefined, false)
       ]);
 
       const newRoomMap = new Map<string, string>();
