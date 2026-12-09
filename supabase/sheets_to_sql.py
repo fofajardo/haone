@@ -1328,11 +1328,18 @@ class MigrationBuilder:
             if not group_id:
                 group_id = str(uuid.uuid4())
 
+            row_idx = len(group_inserts)
+            created_at_sql = (
+                f"({sql_str(date_val + ' 00:00:00+08')}::timestamptz + INTERVAL '{row_idx} seconds')"
+                if date_val
+                else f"(NOW() + INTERVAL '{row_idx} milliseconds')"
+            )
+
             group_inserts.append(
                 f"({sql_uuid(group_id)}, {sql_str(date_val) if date_val else 'CURRENT_DATE'}, "
                 f"{sql_uuid(creator_id)}, {sql_uuid(resident_id)}, {sql_fund_account_subquery(mop_code)}, "
                 f"{sql_str(period)}, {sql_str(entry_type)}, {sql_str(notes)}, {sql_str(notes_priv)}, "
-                f"{mop_ref_no_sql}, {sql_uuid(auditor_id)})"
+                f"{mop_ref_no_sql}, {sql_uuid(auditor_id)}, {created_at_sql})"
             )
 
             fee_components: list[tuple[str, float]] = []
@@ -1374,7 +1381,7 @@ class MigrationBuilder:
                 "-- ── journal_groups ─────────────────────────────────────────"
             )
             self.sql_lines.append(
-                "INSERT INTO journal_groups (id, date, creator_id, resident_id, fund_account_id, term_id, type, notes, notes_private, payment_references, auditor_id)\n"
+                "INSERT INTO journal_groups (id, date, creator_id, resident_id, fund_account_id, term_id, type, notes, notes_private, payment_references, auditor_id, created_at)\n"
                 "VALUES\n  " + ",\n  ".join(group_inserts) + "\n"
                 "ON CONFLICT (id) DO NOTHING;\n"
             )
