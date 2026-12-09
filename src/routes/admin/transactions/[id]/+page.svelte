@@ -6,7 +6,7 @@
   import { goto } from "$app/navigation";
   import { globalDialog } from "$state/dialog.svelte";
   import {
-    fetchJournalEntries,
+    fetchJournalEntryById,
     deleteJournalEntry,
     batchAuditEntries
   } from "$api/controllers/journal-controller";
@@ -43,7 +43,7 @@
 
   import { getJournalActiveItems, type JournalRecord } from "$lib/types";
   import { feeCodesState } from "$state/fee-codes.svelte";
-  import { fetchResidents } from "$api/controllers/resident-controller";
+  import { fetchUserById } from "$api/controllers/resident-controller";
   import { toast } from "svelte-sonner";
   import Banner from "$components/content/Banner.svelte";
 
@@ -93,36 +93,27 @@
     error = null;
 
     try {
-      const entries = await fetchJournalEntries(undefined, undefined);
-      const list = Array.isArray(entries) ? entries : entries.items;
-      const idx = list.findIndex((row, i) => row.id === id || (i + 1).toString() === id);
-      const match = list[idx];
+      const match = id ? await fetchJournalEntryById(id) : null;
 
       if (!match) {
         error = "Transaction not found in the ledger.";
       } else {
         transaction = match;
+        creatorId = match.creatorId || null;
+        residentId = match.residentId || null;
 
         try {
-          const allResidents = await fetchResidents();
-          const creatorMatch = allResidents.find((r) => r.email === match.creatorEmail);
-          if (creatorMatch) {
-            creatorStNo = creatorMatch.stno;
-            creatorId = creatorMatch.residentId;
-          }
-          const residentMatch = allResidents.find(
-            (r) =>
-              (match.residentStudentNo && r.stno === match.residentStudentNo) ||
-              (match.residentEmail && r.email.toLowerCase() === match.residentEmail.toLowerCase())
-          );
-          if (residentMatch) {
-            residentId = residentMatch.residentId;
-          }
+          const [creatorUser, auditorUser] = await Promise.all([
+            match.creatorId ? fetchUserById(match.creatorId) : Promise.resolve(null),
+            match.auditorId && match.auditorId !== "00000000-0000-0000-0000-000000000000"
+              ? fetchUserById(match.auditorId)
+              : Promise.resolve(null)
+          ]);
+          creatorStNo = creatorUser?.studentNo || null;
           if (match.auditorId === "00000000-0000-0000-0000-000000000000") {
             auditorName = "Migrated";
           } else if (match.auditorId) {
-            const auditor = allResidents.find((r) => r.residentId === match.auditorId);
-            auditorName = auditor?.name || null;
+            auditorName = auditorUser?.displayName || null;
           } else {
             auditorName = null;
           }

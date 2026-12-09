@@ -3,7 +3,7 @@
   import { onMount } from "svelte";
   import { page } from "$app/state";
   import { goto } from "$app/navigation";
-  import { fetchJournalEntries, updateJournalEntry } from "$api/controllers/journal-controller";
+  import { fetchJournalEntryById, updateJournalEntry } from "$api/controllers/journal-controller";
   import { type JournalEntryInput, type JournalRecord } from "$lib/types";
   import TransactionForm from "$components/forms/TransactionForm.svelte";
   import LoadingView from "$components/content/LoadingView.svelte";
@@ -21,9 +21,7 @@
     error = null;
 
     try {
-      const entries = await fetchJournalEntries();
-      const list = Array.isArray(entries) ? entries : entries.items;
-      const txn = list.find((row) => row.id === id);
+      const txn = id ? await fetchJournalEntryById(id) : null;
       if (!txn) {
         error = "Transaction not found.";
         return;

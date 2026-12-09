@@ -284,7 +284,10 @@
   async function loadData() {
     isLoading = true;
     try {
-      const [allResidents] = await Promise.all([fetchResidents(), fundAccountsState.load()]);
+      const [allResidents] = await Promise.all([
+        fetchResidents(false, initialData?.termId ?? settings.currentTermId, true),
+        fundAccountsState.load()
+      ]);
 
       accounts = Array.from(new Map(allResidents.map((a) => [a.email, a])).values());
 
