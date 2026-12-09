@@ -22,3 +22,7 @@ export const LS_KEYS = {
   UI_NAV_RESIDENT: "halsk.ui.nav.res",
   UI_NAV_ADMIN: "halsk.ui.nav.adm"
 } as const;
+
+export const SYSTEM_IDS = {
+  MIGRATED_AUDITOR: "00000000-0000-0000-0000-000000000000"
+} as const;

@@ -1,5 +1,6 @@
 <script lang="ts">
   import { pageState } from "$state/page-info.svelte";
+  import { SYSTEM_IDS } from "$lib/constants";
   import { auth } from "$state/auth.svelte";
   import { onMount } from "svelte";
   import { page } from "$app/state";
@@ -105,12 +106,12 @@
         try {
           const [creatorUser, auditorUser] = await Promise.all([
             match.creatorId ? fetchUserById(match.creatorId) : Promise.resolve(null),
-            match.auditorId && match.auditorId !== "00000000-0000-0000-0000-000000000000"
+            match.auditorId && match.auditorId !== SYSTEM_IDS.MIGRATED_AUDITOR
               ? fetchUserById(match.auditorId)
               : Promise.resolve(null)
           ]);
           creatorStNo = creatorUser?.studentNo || null;
-          if (match.auditorId === "00000000-0000-0000-0000-000000000000") {
+          if (match.auditorId === SYSTEM_IDS.MIGRATED_AUDITOR) {
             auditorName = "Migrated";
           } else if (match.auditorId) {
             auditorName = auditorUser?.displayName || null;
