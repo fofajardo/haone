@@ -47,6 +47,7 @@
 
   let residents = $state<Resident[]>([]);
   const tableColumns = $derived(getColumns(feeCodesState.list.filter((c) => c.isMandatory)));
+  let totalCount = $state(0);
   let isLoading = $state(false);
   let error = $state<string | null>(null);
   const tableSync = new TableSync({
@@ -65,7 +66,21 @@
     error = null;
     selectedIndices = new Set();
     try {
-      residents = await fetchResidents(bypassCache, settings.currentTermId);
+      const res = await fetchResidents(
+        bypassCache,
+        settings.currentTermId,
+        true,
+        {
+          room: tableSync.filters!.room,
+          search: tableSync.filters!.search
+        },
+        {
+          page: tableSync.pagination.pageIndex + 1,
+          pageSize: tableSync.pagination.pageSize
+        }
+      );
+      residents = res.items;
+      totalCount = res.totalCount;
     } catch (e: any) {
       error = e.message;
     } finally {
@@ -78,7 +93,11 @@
   });
 
   $effect(() => {
-    settings.currentTermId;
+    void settings.currentTermId;
+    void tableSync.pagination.pageIndex;
+    void tableSync.pagination.pageSize;
+    void tableSync.filters!.room;
+    void tableSync.filters!.search;
     loadData();
   });
 
@@ -273,6 +292,21 @@
         <DataTable
           data={filteredResidents}
           columns={tableColumns}
+          manualPagination={true}
+          rowCount={totalCount}
+          onSelectAllMatch={async () => {
+            const all = await fetchResidents(
+              false,
+              settings.currentTermId,
+              true,
+              {
+                room: tableSync.filters!.room,
+                search: tableSync.filters!.search
+              },
+              { page: 1, pageSize: Math.max(totalCount, 1000) }
+            );
+            return all.items.map((r) => r.id);
+          }}
           pagination={tableSync.pagination}
           onPaginationChange={(p) => (tableSync.pagination = p)}
           onRowClick={(r) => goto(`/admin/users/${r.residentId}?term=${r.termId}`)}

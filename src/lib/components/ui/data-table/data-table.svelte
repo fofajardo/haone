@@ -44,6 +44,9 @@
     sorting?: SortingState;
     defaultSorting?: SortingState;
     onSortingChange?: (sorting: SortingState) => void;
+    manualPagination?: boolean;
+    rowCount?: number;
+    onSelectAllMatch?: () => Promise<string[]> | string[];
   };
 
   let {
@@ -63,7 +66,10 @@
     actions,
     sorting: sortingProp,
     defaultSorting = [],
-    onSortingChange: onSortingChangeProp
+    onSortingChange: onSortingChangeProp,
+    manualPagination = false,
+    rowCount,
+    onSelectAllMatch
   }: DataTableProps<TData, TValue> & { meta?: any } = $props();
 
   let internalSorting = $state<SortingState>(untrack(() => sortingProp ?? defaultSorting));
@@ -88,6 +94,12 @@
   const table = createTable<typeof features, TData>({
     features,
     autoResetPageIndex: false,
+    get manualPagination() {
+      return manualPagination;
+    },
+    get rowCount() {
+      return rowCount;
+    },
     get data() {
       return data;
     },
@@ -183,31 +195,56 @@
   // Sync selection back to parent if requested
   $effect(() => {
     if (onSelectionChange) {
-      const selected = new Set<string>(
-        table.getFilteredSelectedRowModel().rows.map((row: any) => String(row.id))
-      );
-      onSelectionChange(selected);
+      if (manualPagination) {
+        const selected = new Set<string>(Object.keys(rowSelection).filter((k) => rowSelection[k]));
+        onSelectionChange(selected);
+      } else {
+        const selected = new Set<string>(
+          table.getFilteredSelectedRowModel().rows.map((row: any) => String(row.id))
+        );
+        onSelectionChange(selected);
+      }
     }
   });
 
+  async function handleSelectAllMatch() {
+    if (manualPagination && onSelectAllMatch) {
+      const ids = await onSelectAllMatch();
+      const next: RowSelectionState = {};
+      for (const id of ids) {
+        next[String(id)] = true;
+      }
+      rowSelection = next;
+    } else {
+      table.toggleAllRowsSelected(true);
+    }
+  }
+
   const hasSelection = $derived(enableSelection);
   const currentPagination = $derived(table.atoms.pagination.get());
+  const selectedCount = $derived(
+    manualPagination
+      ? Object.values(rowSelection).filter(Boolean).length
+      : table.getFilteredSelectedRowModel().rows.length
+  );
 </script>
 
 <div class={cn("w-full", className)}>
-  {#if hasSelection && table.getFilteredSelectedRowModel().rows.length > 0}
-    {@const selectedCount = table.getFilteredSelectedRowModel().rows.length}
+  {#if hasSelection && selectedCount > 0}
     {@const pageCount = table.getPaginatedRowModel().rows.length}
-    {@const totalFilteredCount = table.getFilteredRowModel().rows.length}
+    {@const totalFilteredCount =
+      manualPagination && rowCount != null ? rowCount : table.getFilteredRowModel().rows.length}
     {@const isAllPageSelected = table.getIsAllPageRowsSelected()}
-    {@const isAllMatchSelected = table.getIsAllRowsSelected()}
+    {@const isAllMatchSelected = manualPagination
+      ? selectedCount >= totalFilteredCount && totalFilteredCount > 0
+      : table.getIsAllRowsSelected()}
 
     <div
       transition:fly={{ y: 16, duration: 180 }}
       class="fixed inset-x-3 bottom-22 z-30 flex flex-col gap-2 rounded-xl border border-border bg-card p-3 shadow-lg transition-all sm:sticky sm:inset-auto sm:top-2 sm:z-20 sm:mb-3 sm:flex-row sm:items-center sm:justify-between sm:px-4 sm:py-2.5 sm:shadow-sm"
     >
       <div class="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-        {#if isAllPageSelected && !isAllMatchSelected && totalFilteredCount > pageCount}
+        {#if isAllPageSelected && !isAllMatchSelected && totalFilteredCount > pageCount && (!manualPagination || onSelectAllMatch)}
           <span>
             All <span class="font-semibold text-foreground">{pageCount}</span> on page selected.
           </span>
@@ -215,7 +252,7 @@
             variant="link"
             size="sm"
             class="font-semibold text-primary"
-            onclick={() => table.toggleAllRowsSelected(true)}
+            onclick={handleSelectAllMatch}
           >
             Select all {totalFilteredCount} in match
           </Button>

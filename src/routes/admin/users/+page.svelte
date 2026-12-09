@@ -23,6 +23,7 @@
   import { translateCollege, translateProgram } from "$utils/translators";
 
   let users = $state<User[]>([]);
+  let totalCount = $state(0);
   let isLoading = $state(false);
   let error = $state<string | null>(null);
   const tableSync = new TableSync({
@@ -35,7 +36,21 @@
     isLoading = true;
     error = null;
     try {
-      users = await fetchUsers(bypassCache);
+      const res = await fetchUsers(
+        bypassCache,
+        {
+          search: tableSync.filters!.search,
+          college: tableSync.filters!.college,
+          program: tableSync.filters!.program,
+          tag: tableSync.filters!.tags
+        },
+        {
+          page: tableSync.pagination.pageIndex + 1,
+          pageSize: tableSync.pagination.pageSize
+        }
+      );
+      users = res.items;
+      totalCount = res.totalCount;
     } catch (e: any) {
       error = e.message;
     } finally {
@@ -43,9 +58,18 @@
     }
   }
 
+  $effect(() => {
+    void tableSync.pagination.pageIndex;
+    void tableSync.pagination.pageSize;
+    void tableSync.filters!.search;
+    void tableSync.filters!.college;
+    void tableSync.filters!.program;
+    void tableSync.filters!.tags;
+    loadData();
+  });
+
   onMount(() => {
     pageState.title = "Users";
-    loadData();
   });
 
   const collegeOptions = $derived.by(() => {
@@ -199,10 +223,12 @@
       </div>
     </FilterDrawer>
 
-    {#if filteredUsers.length > 0}
+    {#if users.length > 0}
       <DataTable
-        data={filteredUsers}
+        data={users}
         {columns}
+        manualPagination={true}
+        rowCount={totalCount}
         pagination={tableSync.pagination}
         onPaginationChange={(p) => (tableSync.pagination = p)}
         onRowClick={(r) => goto(`/admin/users/${r.id}`)}

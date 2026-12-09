@@ -14,6 +14,13 @@ export async function fetchJournalEntries(
   return journalService.fetchJournalEntries(filters, options, bypassCache);
 }
 
+export async function fetchJournalEntryById(
+  id: string,
+  bypassCache = false
+): Promise<JournalRecord | null> {
+  return journalService.fetchJournalEntryById(id, bypassCache);
+}
+
 export async function addJournalEntry(data: JournalEntryInput): Promise<void> {
   return journalService.addJournalEntry(data);
 }

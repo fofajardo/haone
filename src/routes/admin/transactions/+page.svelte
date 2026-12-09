@@ -26,6 +26,7 @@
   import { globalDialog } from "$state/dialog.svelte";
 
   let journal = $state<JournalRecord[]>([]);
+  let totalCount = $state(0);
   let fundAccountTypes = $state<{ value: string; label: string }[]>([]);
   let isLoading = $state(false);
   let error = $state<string | null>(null);
@@ -46,8 +47,16 @@
     try {
       const [entries, fundAccounts] = await Promise.all([
         fetchJournalEntries(
-          settings.currentTermId != null ? { term: settings.currentTermId } : undefined,
-          undefined,
+          {
+            term: settings.currentTermId,
+            type: tableSync.filters!.type,
+            fundAccountId: tableSync.filters!.fundAccount,
+            search: tableSync.filters!.search
+          },
+          {
+            page: tableSync.pagination.pageIndex + 1,
+            pageSize: tableSync.pagination.pageSize
+          },
           bypassCache
         ),
         fundAccountService
@@ -58,6 +67,7 @@
       fundAccountTypes = [{ value: "", label: "N/A" }, ...fundAccounts];
 
       const journals = Array.isArray(entries) ? entries : entries.items;
+      totalCount = Array.isArray(entries) ? entries.length : entries.totalCount;
 
       const mappedJournal: JournalRecord[] = journals
         .map((res) => ({
@@ -131,7 +141,12 @@
   });
 
   $effect(() => {
-    settings.currentTermId;
+    void settings.currentTermId;
+    void tableSync.pagination.pageIndex;
+    void tableSync.pagination.pageSize;
+    void tableSync.filters!.search;
+    void tableSync.filters!.type;
+    void tableSync.filters!.fundAccount;
     loadData();
   });
 
@@ -233,10 +248,22 @@
       </div>
     </FilterDrawer>
 
-    {#if filteredJournal.length > 0}
+    {#if journal.length > 0}
       <DataTable
-        data={filteredJournal}
+        data={journal}
         {columns}
+        manualPagination={true}
+        rowCount={totalCount}
+        onSelectAllMatch={async () => {
+          const all = await fetchJournalEntries({
+            term: settings.currentTermId,
+            type: tableSync.filters!.type,
+            fundAccountId: tableSync.filters!.fundAccount,
+            search: tableSync.filters!.search
+          });
+          const list = Array.isArray(all) ? all : all.items;
+          return list.map((r) => r.id);
+        }}
         pagination={tableSync.pagination}
         onPaginationChange={(p) => (tableSync.pagination = p)}
         onRowClick={(r) => goto(`/admin/transactions/${r.id}`)}

@@ -1,6 +1,13 @@
 import { goto } from "$app/navigation";
 import type { BrandingProfile } from "$lib/types";
-import { type ResidentRecord, type UserRecord, FeatureFlagKey, ReservationType } from "$lib/types";
+import {
+  type PaginatedResponse,
+  type PaginationOptions,
+  type ResidentRecord,
+  type UserRecord,
+  FeatureFlagKey,
+  ReservationType
+} from "$lib/types";
 import { emailDispatcher } from "$state/dispatcher.svelte";
 import { feeCodesState } from "$state/fee-codes.svelte";
 import { ClearanceCertificateTemplate } from "$templates/clearance";
@@ -10,7 +17,11 @@ import { parseCSVAmount } from "$utils/math";
 
 export { parseCSVAmount };
 
-import { residentService } from "$api/services/resident-service";
+import {
+  type ResidentFilters,
+  type UserFilters,
+  residentService
+} from "$api/services/resident-service";
 import { fetchFeatureFlagMulti } from "$api/utils/feature-flags";
 import { getCustomServices } from "$lib/services";
 
@@ -36,15 +47,46 @@ export async function fetchResidentStatus(term?: number | null, bypassCache = fa
  * Fetches joined resident data from Accounts and Resident records.
  */
 export async function fetchResidents(
+  bypassCache?: boolean,
+  term?: number | null,
+  includeFinancials?: boolean
+): Promise<ResidentRecord[]>;
+export async function fetchResidents(
+  bypassCache: boolean,
+  term: number | null | undefined,
+  includeFinancials: boolean,
+  filters: ResidentFilters | undefined,
+  options: PaginationOptions
+): Promise<PaginatedResponse<ResidentRecord>>;
+export async function fetchResidents(
   bypassCache = false,
   term?: number | null,
-  includeFinancials = true
-): Promise<ResidentRecord[]> {
-  return residentService.fetchResidents(bypassCache, term, includeFinancials);
+  includeFinancials = true,
+  filters?: ResidentFilters,
+  options?: PaginationOptions
+): Promise<ResidentRecord[] | PaginatedResponse<ResidentRecord>> {
+  return residentService.fetchResidents(
+    bypassCache,
+    term,
+    includeFinancials,
+    undefined,
+    filters,
+    options
+  );
 }
 
-export async function fetchUsers(bypassCache = false): Promise<UserRecord[]> {
-  return residentService.fetchUsers(bypassCache);
+export async function fetchUsers(bypassCache?: boolean): Promise<UserRecord[]>;
+export async function fetchUsers(
+  bypassCache: boolean,
+  filters: UserFilters | undefined,
+  options: PaginationOptions
+): Promise<PaginatedResponse<UserRecord>>;
+export async function fetchUsers(
+  bypassCache = false,
+  filters?: UserFilters,
+  options?: PaginationOptions
+): Promise<UserRecord[] | PaginatedResponse<UserRecord>> {
+  return residentService.fetchUsers(bypassCache, filters, options);
 }
 
 /**
@@ -69,7 +111,8 @@ export async function fetchReservationsByUserId(
   userId: string,
   bypassCache = false
 ): Promise<ResidentRecord[]> {
-  return residentService.fetchResidents(bypassCache, undefined, true, userId);
+  const res = await residentService.fetchResidents(bypassCache, undefined, true, userId);
+  return Array.isArray(res) ? res : res.items;
 }
 
 export async function deleteUser(userId: string) {

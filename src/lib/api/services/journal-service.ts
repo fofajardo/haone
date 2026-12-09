@@ -22,20 +22,25 @@ export interface JournalFilters {
   type?: string;
   fundAccountId?: string;
   residentId?: string;
+  search?: string;
 }
 
 function applyFilters(query: any, filters?: JournalFilters) {
   if (filters?.term) {
     query = query.eq("term_id", filters.term);
   }
-  if (filters?.type) {
+  if (filters?.type && filters.type !== "ALL") {
     query = query.eq("type", filters.type);
   }
-  if (filters?.fundAccountId) {
+  if (filters?.fundAccountId && filters.fundAccountId !== "ALL") {
     query = query.eq("fund_account_id", filters.fundAccountId);
   }
   if (filters?.residentId) {
     query = query.eq("resident_id", filters.residentId);
+  }
+  const s = (filters?.search || "").trim().replace(/[%_,()]/g, "");
+  if (s) {
+    query = query.or(`notes.ilike.%${s}%,type.ilike.%${s}%`);
   }
   return query;
 }
@@ -212,6 +217,76 @@ export const journalService = {
     }
 
     return allItems;
+  },
+
+  async fetchJournalEntryById(id: string, bypassCache = false): Promise<JournalRecord | null> {
+    if (!supabase || !isUuid(id)) {
+      return null;
+    }
+    const sb = supabase;
+    const group = await cachedQuery(
+      `table:journal_groups:${id}`,
+      async () => {
+        const { data, error } = await sb
+          .from("journal_groups")
+          .select(
+            "*, journal(id, group_id, fee_code, value), acknowledgment_receipts(id, group_id, date_issued, receipt_url), creator:users!creator_id(id, email, display_name, student_no), account:users!resident_id(id, email, display_name, student_no)"
+          )
+          .eq("id", id)
+          .maybeSingle();
+        if (error) {
+          handleSupabaseError(error);
+        }
+        return data;
+      },
+      { bypassCache }
+    );
+    if (!group) {
+      return null;
+    }
+
+    const creatorUser = Array.isArray(group.creator) ? group.creator[0] : group.creator;
+    const accountUser = Array.isArray(group.account) ? group.account[0] : group.account;
+    const items = (group.journal || []).map((item: any) => ({
+      id: item.id,
+      groupId: group.id,
+      feeCode: item.fee_code,
+      value: Number(item.value) || 0
+    }));
+    const amount = items.reduce((sum: number, item: any) => sum + item.value, 0);
+    const receiptRow = Array.isArray(group.acknowledgment_receipts)
+      ? group.acknowledgment_receipts[0]
+      : group.acknowledgment_receipts;
+    const receipt = receiptRow
+      ? {
+          id: receiptRow.id,
+          groupId: group.id,
+          dateIssued: receiptRow.date_issued || null,
+          receiptUrl: auth.isResident ? "" : receiptRow.receipt_url || null
+        }
+      : null;
+
+    return {
+      id: group.id,
+      items,
+      receipt,
+      date: group.date,
+      creatorEmail: creatorUser?.email || "",
+      residentEmail: accountUser?.email || "",
+      amount,
+      fundAccountId: group.fund_account_id || "",
+      termId: group.term_id ?? null,
+      type: group.type || "",
+      notes: group.notes || "",
+      notesPrivate: auth.isResident ? "" : group.notes_private || "",
+      paymentReferences: group.payment_references ?? null,
+      creatorName: creatorUser?.display_name || "",
+      residentName: accountUser?.display_name || "",
+      residentStudentNo: accountUser?.student_no || "",
+      auditorId: group.auditor_id ?? null,
+      creatorId: group.creator_id || undefined,
+      residentId: group.resident_id || undefined
+    };
   },
 
   async addJournalEntry(data: JournalEntryInput): Promise<void> {

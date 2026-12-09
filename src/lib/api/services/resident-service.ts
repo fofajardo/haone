@@ -1,5 +1,5 @@
 import { feeCodeService } from "$api/services/fee-code-service";
-import type { ResidentRecord, UserRecord } from "$lib/types";
+import type { PaginatedResponse, PaginationOptions, ResidentRecord, UserRecord } from "$lib/types";
 import { ReservationType, TRANSACTION_TYPE_CONFIG, TransactionType } from "$lib/types";
 import { auth } from "$state/auth.svelte";
 import { parseCSVAmount } from "$utils/math";
@@ -89,168 +89,86 @@ function mapUserRecordToDb(data: Partial<UserRecord>): Record<string, any> {
   return payload;
 }
 
+export interface ResidentFilters {
+  room?: string;
+  search?: string;
+}
+
+export interface UserFilters {
+  search?: string;
+  college?: string;
+  program?: string;
+  tag?: string;
+}
+
 export const residentService = {
   async fetchResidents(
     bypassCache = false,
     term?: number | null,
     includeFinancials = true,
-    residentId?: string | null
-  ): Promise<ResidentRecord[]> {
+    residentId?: string | null,
+    filters?: ResidentFilters,
+    options?: PaginationOptions
+  ): Promise<ResidentRecord[] | PaginatedResponse<ResidentRecord>> {
     if (!supabase) {
-      return [];
+      return options?.page && options?.pageSize
+        ? {
+            items: [],
+            totalCount: 0,
+            page: options.page,
+            pageSize: options.pageSize,
+            totalPages: 0
+          }
+        : [];
     }
     const sb = supabase;
     const termScope = term && !auth.isResident ? term : null;
     const resScope = residentId && isUuid(residentId) ? residentId : null;
     const scopeSuffix = `${termScope || "all"}:${resScope || "all"}`;
-    const accKey = `table:reservations:${scopeSuffix}`;
-    const jgKey = `table:journal_groups_items:${scopeSuffix}`;
+    const isPaginated = Boolean(options?.page && options?.pageSize);
 
-    const [accData, journalGroups] = await Promise.all([
-      cachedQuery(
-        accKey,
-        () =>
-          fetchAllSupabaseRows(() => {
-            let query = sb
-              .from("reservations")
-              .select(
-                "*, resident:users!resident_id(id, email, display_name, display_name_fl, student_no, college, degree_program)"
-              );
-            if (termScope) {
-              query = query.eq("term_id", termScope);
-            }
-            if (resScope) {
-              query = query.eq("resident_id", resScope);
-            }
-            return query.order("created_at", { ascending: true }).order("id", { ascending: true });
-          }),
-        { bypassCache }
-      ),
-      includeFinancials
-        ? cachedQuery(
-            jgKey,
-            () =>
-              fetchAllSupabaseRows(() => {
-                let query = sb
-                  .from("journal_groups")
-                  .select("id, resident_id, term_id, type, journal(id, group_id, fee_code, value)");
-                if (termScope) {
-                  query = query.eq("term_id", termScope);
-                }
-                if (resScope) {
-                  query = query.eq("resident_id", resScope);
-                }
-                return query
-                  .order("created_at", { ascending: true })
-                  .order("id", { ascending: true });
-              }),
-            { bypassCache }
-          )
-        : Promise.resolve([])
-    ]);
-
-    const journalList: any[] = [];
-    for (const g of journalGroups) {
-      for (const item of g.journal || []) {
-        journalList.push({
-          ...g,
-          id: item.id,
-          group_id: item.group_id,
-          fee_code: item.fee_code,
-          value: item.value
-        });
+    if (isPaginated) {
+      let query = sb
+        .from(includeFinancials ? "reservations_summary_view" : "reservations")
+        .select(
+          includeFinancials
+            ? "*"
+            : "*, resident:users!resident_id(id, email, display_name, display_name_fl, student_no, college, degree_program)",
+          { count: "exact" }
+        );
+      if (termScope) {
+        query = query.eq("term_id", termScope);
       }
-    }
-
-    let currentUserId: string | null = null;
-    if (auth.isResident && auth.user) {
-      currentUserId = auth.userId;
-    }
-
-    const targetAccounts = currentUserId
-      ? accData.filter((a: any) => a.resident_id === currentUserId)
-      : accData;
-
-    const pmtWaived = TRANSACTION_TYPE_CONFIG[TransactionType.WAIVED].val;
-    const isWaivedEntry = (t: string) =>
-      t === pmtWaived || (t && t.toUpperCase().includes("WAIVED"));
-
-    const feeConfigs = includeFinancials ? await feeCodeService.getFeeCodes(bypassCache) : [];
-    const feeSchedRows = includeFinancials
-      ? await cachedQuery(
-          "table:fee_schedule:all",
-          async () => {
-            const { data, error } = await sb
-              .from("fee_schedule")
-              .select("term_id, fee_code_id, amount, collection_periods");
-            if (error) {
-              handleSupabaseError(error);
-            }
-            return data || [];
-          },
-          { bypassCache }
-        )
-      : [];
-    const feeSchedMap = new Map<string, { amount: number; collectionPeriods: number }>();
-    for (const schedRow of feeSchedRows || []) {
-      feeSchedMap.set(`${schedRow.term_id}_${schedRow.fee_code_id}`, {
-        amount: Number(schedRow.amount || 0),
-        collectionPeriods: Math.max(1, Number(schedRow.collection_periods || 1))
-      });
-    }
-    const result = targetAccounts
-      .map((row: any) => {
-        const u = (Array.isArray(row.resident) ? row.resident[0] : row.resident) || {};
-        const termId: number = row.term_id;
-        const resId = (row.resident_id || "").toLowerCase();
-
-        const filtered = journalList.filter((j: any) => {
-          if (j.term_id !== termId) {
-            return false;
-          }
-          const accId = (j.resident_id || "").toLowerCase().trim();
-          return (resId && accId === resId) || (u.id && accId === u.id.toLowerCase());
-        });
-
-        const financials: Record<string, number> = {};
-        let totalBase = 0;
-        let paid = 0;
-        let waived = 0;
-
-        const feeBalances: Record<
-          string,
-          { base: number; paid: number; waived: number; balance: number; collectionPeriods: number }
-        > = {};
-        for (const cfg of feeConfigs) {
-          if (cfg.isMandatory) {
-            const feePaid = filtered
-              .filter((j: any) => String(j.fee_code) === cfg.id && !isWaivedEntry(j.type || ""))
-              .reduce((sum: number, j: any) => sum + parseCSVAmount(j.value), 0);
-            const feeWaived = filtered
-              .filter((j: any) => String(j.fee_code) === cfg.id && isWaivedEntry(j.type || ""))
-              .reduce((sum: number, j: any) => sum + parseCSVAmount(j.value), 0);
-            const sched = feeSchedMap.get(`${termId}_${cfg.id}`);
-            const feeBase = sched?.amount ?? 0;
-
-            feeBalances[cfg.id] = {
-              base: feeBase,
-              paid: feePaid,
-              waived: feeWaived,
-              balance: feeBase - feePaid - feeWaived,
-              collectionPeriods: sched?.collectionPeriods ?? 1
-            };
-
-            totalBase += feeBase;
-            paid += feePaid;
-            waived += feeWaived;
-          }
-        }
-        const bal = totalBase - paid - waived;
-
+      if (resScope) {
+        query = query.eq("resident_id", resScope);
+      }
+      if (filters?.room && filters.room !== "ALL") {
+        query = query.eq("room", filters.room);
+      }
+      const s = (filters?.search || "").trim().replace(/[%_,()]/g, "");
+      if (s && includeFinancials) {
+        query = query.or(
+          `display_name.ilike.%${s}%,email.ilike.%${s}%,student_no.ilike.%${s}%,room.ilike.%${s}%`
+        );
+      }
+      const start = (options!.page! - 1) * options!.pageSize!;
+      const end = start + options!.pageSize! - 1;
+      const { data, count, error } = await query
+        .order("display_name", { ascending: true })
+        .order("id", { ascending: true })
+        .range(start, end);
+      if (error) {
+        handleSupabaseError(error);
+      }
+      const totalCount = count || 0;
+      const items: ResidentRecord[] = (data || []).map((row: any) => {
+        const u = includeFinancials
+          ? row
+          : (Array.isArray(row.resident) ? row.resident[0] : row.resident) || {};
         return {
           id: row.id,
           residentId: row.resident_id || "",
-          termId,
+          termId: row.term_id,
           room: row.room || "",
           bed: row.bed || "",
           ceRefNo: row.ce_ref_no || "",
@@ -265,13 +183,94 @@ export const residentService = {
           email: u.email || "",
           name: u.display_name || "",
           stno: u.student_no || "",
-          ...(financials as any),
+          feeBalances: includeFinancials ? row.fee_balances || {} : {},
+          totalBase: includeFinancials ? Number(row.total_base || 0) : 0,
+          paid: includeFinancials ? Number(row.paid || 0) : 0,
+          waived: includeFinancials ? Number(row.waived || 0) : 0,
+          bal: includeFinancials ? Number(row.bal || 0) : 0,
+          isFullyPaid: includeFinancials ? Boolean(row.is_fully_paid) : true,
+          college: u.college || "",
+          program: u.degree_program || "",
+          ceFullName: u.display_name_fl || "",
+          ledgerId: row.id
+        } as ResidentRecord;
+      });
+      return {
+        items,
+        totalCount,
+        page: options!.page!,
+        pageSize: options!.pageSize!,
+        totalPages: Math.ceil(totalCount / options!.pageSize!)
+      };
+    }
+    const accKey = `view:reservations_summary:${scopeSuffix}:${includeFinancials ? "fin" : "lite"}`;
+
+    const rows = await cachedQuery(
+      accKey,
+      () =>
+        fetchAllSupabaseRows(() => {
+          let query = sb
+            .from(includeFinancials ? "reservations_summary_view" : "reservations")
+            .select(
+              includeFinancials
+                ? "*"
+                : "*, resident:users!resident_id(id, email, display_name, display_name_fl, student_no, college, degree_program)"
+            );
+          if (termScope) {
+            query = query.eq("term_id", termScope);
+          }
+          if (resScope) {
+            query = query.eq("resident_id", resScope);
+          }
+          return query.order("created_at", { ascending: true }).order("id", { ascending: true });
+        }),
+      { bypassCache }
+    );
+
+    let currentUserId: string | null = null;
+    if (auth.isResident && auth.user) {
+      currentUserId = auth.userId;
+    }
+
+    const targetAccounts = currentUserId
+      ? rows.filter((a: any) => a.resident_id === currentUserId)
+      : rows;
+
+    const result = targetAccounts
+      .map((row: any) => {
+        const u = includeFinancials
+          ? row
+          : (Array.isArray(row.resident) ? row.resident[0] : row.resident) || {};
+        const totalBase = includeFinancials ? Number(row.total_base || 0) : 0;
+        const paid = includeFinancials ? Number(row.paid || 0) : 0;
+        const waived = includeFinancials ? Number(row.waived || 0) : 0;
+        const bal = includeFinancials ? Number(row.bal || 0) : 0;
+        const feeBalances = includeFinancials ? row.fee_balances || {} : {};
+
+        return {
+          id: row.id,
+          residentId: row.resident_id || "",
+          termId: row.term_id,
+          room: row.room || "",
+          bed: row.bed || "",
+          ceRefNo: row.ce_ref_no || "",
+          ceIssued: row.ce_issued || "",
+          ceLink:
+            (row.ce_link || "").trim() ||
+            (row.ce_issued && row.ce_ref_no ? `/clearance/${row.ce_ref_no}` : ""),
+          notes: row.notes || "",
+          issuerId: row.issuer_id || "",
+          checkInDate: row.check_in_date || "",
+          type: row.type || "",
+          email: u.email || "",
+          name: u.display_name || "",
+          stno: u.student_no || "",
           feeBalances,
           totalBase,
           paid,
           waived,
           bal,
-          isFullyPaid: bal <= 0,
+          isFullyPaid: includeFinancials ? Boolean(row.is_fully_paid) : true,
           college: u.college || "",
           program: u.degree_program || "",
           ceFullName: u.display_name_fl || "",
@@ -629,12 +628,59 @@ export const residentService = {
     assertSupabaseFound(data, "Reservation row not found.");
   },
 
-  async fetchUsers(bypassCache = false): Promise<UserRecord[]> {
+  async fetchUsers(
+    bypassCache = false,
+    filters?: UserFilters,
+    options?: PaginationOptions
+  ): Promise<UserRecord[] | PaginatedResponse<UserRecord>> {
     if (!supabase) {
-      return [];
+      return options?.page && options?.pageSize
+        ? {
+            items: [],
+            totalCount: 0,
+            page: options.page,
+            pageSize: options.pageSize,
+            totalPages: 0
+          }
+        : [];
     }
     const sb = supabase;
     const viewName = auth.isResident ? "resident_directory" : "users_view";
+
+    if (options?.page && options?.pageSize) {
+      let query = sb.from(viewName).select("*", { count: "exact" });
+      const s = (filters?.search || "").trim().replace(/[%_,()]/g, "");
+      if (s) {
+        query = query.or(`display_name.ilike.%${s}%,email.ilike.%${s}%,student_no.ilike.%${s}%`);
+      }
+      if (filters?.college && filters.college !== "ALL") {
+        query = query.ilike("college", `%${filters.college}%`);
+      }
+      if (filters?.program && filters.program !== "ALL") {
+        query = query.ilike("degree_program", `%${filters.program}%`);
+      }
+      if (filters?.tag && filters.tag !== "ALL") {
+        query = query.contains("tags", [filters.tag]);
+      }
+      const start = (options.page - 1) * options.pageSize;
+      const end = start + options.pageSize - 1;
+      const { data, count, error } = await query
+        .order("display_name", { ascending: true })
+        .order("id", { ascending: true })
+        .range(start, end);
+      if (error) {
+        handleSupabaseError(error);
+      }
+      const totalCount = count || 0;
+      return {
+        items: (data || []).map(mapDbUserToUserRecord),
+        totalCount,
+        page: options.page,
+        pageSize: options.pageSize,
+        totalPages: Math.ceil(totalCount / options.pageSize)
+      };
+    }
+
     const data = await cachedQuery(
       `table:${viewName}`,
       () =>
