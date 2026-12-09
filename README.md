@@ -32,43 +32,12 @@ HAOne is a residence hall association management system designed to handle day-t
 
 ## Getting Started
 
-### Prerequisites
+See [Local Development Setup](docs/setup.md) for prerequisites, environment configuration, and local Supabase instructions. For private configuration and deployment, see [`src-private-example/`](./src-private-example).
 
-- [pnpm](https://pnpm.io/) (Mandatory)
-- Google Cloud Project and OAuth clients for:
-  - Admin with Sheets and Gmail APIs enabled
-  - Resident for auth only
-- Cloudflare Account
+## Documentation
 
-### Installation
-
-1. Clone the repository:
-
-   ```bash
-   git clone <repository-url>
-   cd haone
-   ```
-
-2. Install dependencies:
-
-   ```bash
-   pnpm install
-   ```
-
-3. Configure environment variables:
-   Copy `.env.example` to `.env` and fill in the necessary information.
-
-4. Start the development server:
-   ```bash
-   pnpm dev
-   ```
-
-For custom configuration structure, private repository setup, and deployment instructions, see [`src-private-example/`](./src-private-example).
-
-#### Local Supabase Environment
-
-1. Ensure [Docker](https://www.docker.com/) is installed.
-
-2. Copy `seed_sample.sql` and rename the copy to `seed.sql`. Then update the seed data to use your own email address associated with a Google Account. Replace each occurrence of `<REPLACE THIS WITH EMAIL>`. Do not commit these changes.
-
-3. Run `pnpm supabase start` under the `/supabase` directory.
+- [Local Development Setup](docs/setup.md)
+- [Permission-Based Access Control (PBAC)](docs/pbac.md)
+- [Funding](docs/funding.md)
+- [Contributing](CONTRIBUTING.md)
+- [Security Policy](SECURITY.md)
