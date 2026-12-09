@@ -42,3 +42,9 @@ See [Local Development Setup](docs/setup.md) for prerequisites, environment conf
 - [Funding](docs/funding.md)
 - [Contributing](CONTRIBUTING.md)
 - [Security Policy](SECURITY.md)
+
+## Contributors
+
+<a href="https://github.com/fofajardo/haone/graphs/contributors">
+  <img src="https://contrib.rocks/image?repo=fofajardo/haone" alt="Contributors" />
+</a>
