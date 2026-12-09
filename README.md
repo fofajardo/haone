@@ -21,8 +21,8 @@ HAOne is a residence hall association management system designed to handle day-t
 
 ## Features
 
-- Management of water fees, association fees, and miscellaneous financial transactions.
-- Resident directory with room and bed assignments across academic terms.
+- Configurable fee codes, term-based fee schedules, fund accounts, transaction auditing, and financial reports.
+- Resident directory with room and bed assignments, occupancy views, and demographics across academic terms.
 - Automated PDF generation with QR code verification for payment receipts and clearance forms.
 - Resident self-service portal for checking balances, submitting payment requests, and tracking clearance.
 - Shared facility scheduling for laundry slot reservations and fridge storage tracking.
