@@ -319,15 +319,10 @@
   const bedOptions = $derived(
     selectedRoomConfig
       ? selectedRoomConfig.slots.map((s) => {
-          const isOccupiedByOther = status.occupiedBeds?.some(
-            (ob: any) => ob.room === formData.room && ob.bed === s
-          );
           return {
             value: s,
-            label: `Bed ${s}${isOccupiedByOther ? " (Taken)" : ""}`,
-            disabled:
-              (!selectedRoomConfig.available_slots.includes(s) || isOccupiedByOther) &&
-              formData.bed !== s
+            label: `Bed ${s}`,
+            disabled: !selectedRoomConfig.available_slots.includes(s) && formData.bed !== s
           };
         })
       : []

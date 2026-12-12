@@ -329,7 +329,7 @@ export const residentService = {
       ? await feeScheduleService.getScheduleForTerm(targetTermId)
       : [];
 
-    const [accRes, journalGroups, currRes, termAccRes] = await Promise.all([
+    const [accRes, journalGroups, currRes] = await Promise.all([
       userRow
         ? supabase.from("reservations").select("*").eq("resident_id", userRow.id)
         : Promise.resolve({ data: [], error: null }),
@@ -352,20 +352,13 @@ export const residentService = {
         .eq("term_id", activeTerm)
         .order("timestamp", { ascending: false })
         .limit(1)
-        .maybeSingle(),
-      supabase
-        .from("reservations")
-        .select("resident_id, room, bed, term_id")
-        .eq("term_id", targetTermId)
+        .maybeSingle()
     ]);
     if (accRes.error) {
       handleSupabaseError(accRes.error);
     }
     if (currRes.error) {
       handleSupabaseError(currRes.error);
-    }
-    if (termAccRes.error) {
-      handleSupabaseError(termAccRes.error);
     }
 
     const currentUser = userRow || null;
@@ -586,10 +579,7 @@ export const residentService = {
             isEvaluated
           }
         : null,
-      transactions: sortedTransactions.reverse(),
-      occupiedBeds: (termAccRes.data || [])
-        .filter((a: any) => a.room && a.bed && (!currentUser || a.resident_id !== currentUser.id))
-        .map((a: any) => ({ room: (a.room || "").trim(), bed: (a.bed || "").trim() }))
+      transactions: sortedTransactions.reverse()
     };
   },
 

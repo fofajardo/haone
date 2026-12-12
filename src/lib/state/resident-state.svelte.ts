@@ -60,11 +60,6 @@ export interface OnboardingAccountEntry {
   declineReason?: string;
 }
 
-export interface OccupiedBed {
-  room: string;
-  bed: string;
-}
-
 export interface ConstantOption {
   value: string;
   label: string;
@@ -97,8 +92,6 @@ export interface ResidentStatus {
   currEntry: OnboardingAccountEntry | null;
   /** An array of all transactions */
   transactions: Transaction[];
-  /** An array of all occupied beds */
-  occupiedBeds: OccupiedBed[];
 }
 
 import { fetchResidentStatus } from "$api/controllers/resident-controller";
