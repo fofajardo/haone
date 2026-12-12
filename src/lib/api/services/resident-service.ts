@@ -128,19 +128,28 @@ export const residentService = {
     const isPaginated = Boolean(options?.page && options?.pageSize);
 
     if (isPaginated) {
-      let query = sb
-        .from(includeFinancials ? "reservations_summary_view" : "reservations")
-        .select(
-          includeFinancials
-            ? "*"
-            : "*, resident:users!resident_id(id, email, display_name, display_name_fl, student_no, college, degree_program)",
-          { count: "exact" }
-        );
-      if (termScope) {
-        query = query.eq("term_id", termScope);
-      }
-      if (resScope) {
-        query = query.eq("resident_id", resScope);
+      let query = includeFinancials
+        ? sb.rpc(
+            "get_reservations_summary",
+            {
+              p_term_id: termScope ?? null,
+              p_resident_id: resScope ?? null
+            },
+            { count: "exact" }
+          )
+        : sb
+            .from("reservations")
+            .select(
+              "*, resident:users!resident_id(id, email, display_name, display_name_fl, student_no, college, degree_program)",
+              { count: "exact" }
+            );
+      if (!includeFinancials) {
+        if (termScope) {
+          query = query.eq("term_id", termScope);
+        }
+        if (resScope) {
+          query = query.eq("resident_id", resScope);
+        }
       }
       if (filters?.room && filters.room !== "ALL") {
         query = query.eq("room", filters.room);
@@ -205,16 +214,26 @@ export const residentService = {
     }
     const accKey = `view:reservations_summary:${scopeSuffix}:${includeFinancials ? "fin" : "lite"}`;
 
+    if (bypassCache && includeFinancials) {
+      await sb.rpc("refresh_reservations_summary_mv");
+    }
+
     const rows = await cachedQuery(
       accKey,
-      () =>
-        fetchAllSupabaseRows(() => {
+      () => {
+        if (includeFinancials) {
+          return fetchAllSupabaseRows(() =>
+            sb.rpc("get_reservations_summary", {
+              p_term_id: termScope ?? null,
+              p_resident_id: resScope ?? null
+            })
+          );
+        }
+        return fetchAllSupabaseRows(() => {
           let query = sb
-            .from(includeFinancials ? "reservations_summary_view" : "reservations")
+            .from("reservations")
             .select(
-              includeFinancials
-                ? "*"
-                : "*, resident:users!resident_id(id, email, display_name, display_name_fl, student_no, college, degree_program)"
+              "*, resident:users!resident_id(id, email, display_name, display_name_fl, student_no, college, degree_program)"
             );
           if (termScope) {
             query = query.eq("term_id", termScope);
@@ -223,7 +242,8 @@ export const residentService = {
             query = query.eq("resident_id", resScope);
           }
           return query.order("created_at", { ascending: true }).order("id", { ascending: true });
-        }),
+        });
+      },
       { bypassCache }
     );
 
