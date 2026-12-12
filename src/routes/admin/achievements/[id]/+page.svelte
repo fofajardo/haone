@@ -12,7 +12,6 @@
     fetchAchievementLogs,
     updateAchievement
   } from "$api/controllers/achievement-controller";
-  import { fetchUsers, fetchResidents } from "$api/controllers/resident-controller";
   import type { AchievementRecord } from "$lib/types";
   import AchievementDetailsView from "$components/residents/AchievementDetailsView.svelte";
   import { shareAchievementStory } from "$components/residents/story-share";
@@ -113,11 +112,9 @@
     isLoading = true;
     error = null;
     try {
-      const [allA, allL, allU, allR] = await Promise.all([
+      const [allA, allL] = await Promise.all([
         fetchAdminAchievements(bypassCache),
-        fetchAchievementLogs(bypassCache),
-        fetchUsers(bypassCache),
-        fetchResidents(bypassCache)
+        fetchAchievementLogs(bypassCache)
       ]);
 
       const foundA =
@@ -128,11 +125,7 @@
         throw new Error("Achievement not found");
       }
 
-      const eligibleCount = foundA.termId
-        ? allR.filter((r) => {
-            return r.termId === foundA.termId;
-          }).length
-        : allU.length;
+      const eligibleCount = foundA.totalEligibleCount ?? 0;
 
       achievement = {
         ...foundA,
@@ -143,15 +136,10 @@
         return l.achievementId === id;
       });
 
-      const userMap = new Map();
-      allU.forEach((u) => {
-        userMap.set(u.id, u.displayName || "Resident");
-      });
-
-      earners = achievementLogs.map((l) => {
+      earners = achievementLogs.map((l: any) => {
         return {
           residentId: l.residentId,
-          name: userMap.get(l.residentId) || "Resident",
+          name: l.residentName || "Resident",
           date: l.date,
           isPublic: true
         };

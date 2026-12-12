@@ -66,9 +66,10 @@
         return l.achievementId === id;
       });
       earners = logsForThis.map((l) => {
+        const canShowName = (l.isPublic ?? true) || l.residentId === currentResidentId;
         return {
           residentId: l.residentId,
-          name: l.displayName || "Anonymous",
+          name: canShowName ? l.displayName || "Mystery Resident" : "Mystery Resident",
           date: l.date,
           isPublic: l.isPublic ?? true
         };

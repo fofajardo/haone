@@ -48,7 +48,10 @@ export const achievementService = {
         data: d,
         error,
         count: c
-      } = await supabase.from("achievements").select("*", { count: "exact" }).range(start, end);
+      } = await supabase
+        .from("achievements_with_counts_view")
+        .select("*", { count: "exact" })
+        .range(start, end);
       if (error) {
         handleSupabaseError(error);
       }
@@ -59,7 +62,7 @@ export const achievementService = {
       data = await cachedQuery(
         "table:achievements:all",
         async () => {
-          const { data: d, error } = await sb.from("achievements").select("*");
+          const { data: d, error } = await sb.from("achievements_with_counts_view").select("*");
           if (error) {
             handleSupabaseError(error);
           }
@@ -77,6 +80,7 @@ export const achievementService = {
       icon: row.icon || "",
       extraUrl: row.extra_url || "",
       termId: row.term_id ?? null,
+      totalEligibleCount: row.total_eligible_count ?? 0,
       points: row.points || 0
     }));
 
@@ -110,7 +114,7 @@ export const achievementService = {
     let count = 0;
 
     if (isPaginated) {
-      let query = supabase.from("achievement_records").select("*", { count: "exact" });
+      let query = supabase.from("achievement_records_view").select("*", { count: "exact" });
       if (residentId) {
         query = query.eq("resident_id", residentId);
       }
@@ -129,7 +133,7 @@ export const achievementService = {
         `table:achievement_records:${residentId || "all"}`,
         () =>
           fetchAllSupabaseRows(() => {
-            let query = sb.from("achievement_records").select("*");
+            let query = sb.from("achievement_records_view").select("*");
             if (residentId) {
               query = query.eq("resident_id", residentId);
             }
@@ -145,6 +149,9 @@ export const achievementService = {
       residentId: row.resident_id,
       date: row.date,
       achievementId: row.achievement_id,
+      displayName: row.display_name || "",
+      residentName: row.display_name || "",
+      isPublic: row.is_public ?? false,
       termId: row.term_id ?? null
     }));
 

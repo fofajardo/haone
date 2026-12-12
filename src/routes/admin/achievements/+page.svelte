@@ -12,7 +12,6 @@
     fetchAchievementLogs,
     addAchievement
   } from "$api/controllers/achievement-controller";
-  import { fetchResidents, fetchUsers } from "$api/controllers/resident-controller";
   import type { AchievementLogRecord, AchievementRecord } from "$lib/types";
   import { toast } from "svelte-sonner";
   import { Checkbox } from "$ui/checkbox";
@@ -63,28 +62,14 @@
     isLoading = true;
     error = null;
     try {
-      const [a, l, r, allU] = await Promise.all([
+      const [a, l] = await Promise.all([
         fetchAdminAchievements(bypassCache),
-        fetchAchievementLogs(bypassCache),
-        fetchResidents(bypassCache),
-        fetchUsers(bypassCache)
+        fetchAchievementLogs(bypassCache)
       ]);
-      const accountsCountMap = new Map<number, number>();
-      r.forEach((res) => {
-        if (res.termId) {
-          accountsCountMap.set(res.termId, (accountsCountMap.get(res.termId) || 0) + 1);
-        }
-      });
 
-      achievements = a.map((ach) => {
-        const eligible = ach.termId ? accountsCountMap.get(ach.termId) || 0 : allU.length;
-        return {
-          ...ach,
-          totalEligibleCount: eligible
-        };
-      });
+      achievements = a;
       logs = l;
-      totalUsersCount = allU.length;
+      totalUsersCount = a.find((ach) => !ach.termId)?.totalEligibleCount ?? 0;
       currentUserId = auth.userId;
     } catch (e: any) {
       error = e.message;
