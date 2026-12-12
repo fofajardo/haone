@@ -150,8 +150,6 @@ export const journalService = {
       }
       const amount = items.reduce((sum, item) => sum + item.value, 0);
 
-      const creatorUser = Array.isArray(group.creator) ? group.creator[0] : group.creator;
-      const accountUser = Array.isArray(group.resident) ? group.resident[0] : group.resident;
       const rawReceipt = Array.isArray(group.acknowledgment_receipts)
         ? group.acknowledgment_receipts[0]
         : group.acknowledgment_receipts;
@@ -175,8 +173,8 @@ export const journalService = {
         items,
         receipt,
         date: group.date,
-        creatorEmail: creatorUser?.email || "",
-        residentEmail: accountUser?.email || "",
+        creatorEmail: group.creator?.email || "",
+        residentEmail: group.resident?.email || "",
         amount,
         fundAccountId: group.fund_account_id || "",
         termId: group.term_id ?? null,
@@ -184,9 +182,9 @@ export const journalService = {
         notes: group.notes || "",
         notesPrivate: group.notes_private || "",
         paymentReferences: group.payment_references ?? null,
-        creatorName: creatorUser?.display_name || "",
-        residentName: accountUser?.display_name || "",
-        residentStudentNo: accountUser?.student_no || "",
+        creatorName: group.creator?.display_name || "",
+        residentName: group.resident?.display_name || "",
+        residentStudentNo: group.resident?.student_no || "",
         auditorId: group.auditor_id ?? null,
         creatorId: group.creator_id || undefined,
         residentId: group.resident_id || undefined
@@ -245,8 +243,6 @@ export const journalService = {
       return null;
     }
 
-    const creatorUser = Array.isArray(group.creator) ? group.creator[0] : group.creator;
-    const accountUser = Array.isArray(group.account) ? group.account[0] : group.account;
     const items = (group.journal || []).map((item: any) => ({
       id: item.id,
       groupId: group.id,
@@ -271,8 +267,8 @@ export const journalService = {
       items,
       receipt,
       date: group.date,
-      creatorEmail: creatorUser?.email || "",
-      residentEmail: accountUser?.email || "",
+      creatorEmail: group.creator?.email || "",
+      residentEmail: group.account?.email || "",
       amount,
       fundAccountId: group.fund_account_id || "",
       termId: group.term_id ?? null,
@@ -280,9 +276,9 @@ export const journalService = {
       notes: group.notes || "",
       notesPrivate: auth.isResident ? "" : group.notes_private || "",
       paymentReferences: group.payment_references ?? null,
-      creatorName: creatorUser?.display_name || "",
-      residentName: accountUser?.display_name || "",
-      residentStudentNo: accountUser?.student_no || "",
+      creatorName: group.creator?.display_name || "",
+      residentName: group.account?.display_name || "",
+      residentStudentNo: group.account?.student_no || "",
       auditorId: group.auditor_id ?? null,
       creatorId: group.creator_id || undefined,
       residentId: group.resident_id || undefined
