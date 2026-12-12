@@ -20,7 +20,6 @@ The final points and amounts are then published and signed by every member.
 | **M** | 2      | New page or feature with database and UI work, or testing a full module.                                           |
 | **L** | 3      | Big feature touching multiple parts of the app (like auth or permissions), data migration, or major schema change. |
 
-
 ## Example
 
 Suppose the fund is 10,000 PHP and the team has 10 members, labeled A through J, who delivered the following work.
