@@ -22,7 +22,6 @@
     CheckCheck,
     X
   } from "@lucide/svelte";
-  import { fetchJournalEntries } from "$api/controllers/journal-controller";
   import {
     matchesStatusFilter,
     fetchResidents,
@@ -314,7 +313,7 @@
     isLoading = true;
     try {
       const [mapped, officerList, usersList] = await Promise.all([
-        fetchResidents(bypassCache),
+        fetchResidents(bypassCache, settings.currentTermId),
         fetchOfficers(bypassCache),
         fetchUsers(bypassCache)
       ]);
@@ -324,22 +323,8 @@
       officers = officerList;
       rawUsers = usersList;
 
-      // Auto-Period
-      const entries = await fetchJournalEntries(
-        { term: settings.currentTermId },
-        undefined,
-        bypassCache
-      );
-      const journalList = Array.isArray(entries) ? entries : entries.items;
-      const dates = journalList
-        .map((j) => j.date)
-        .filter(Boolean)
-        .sort();
-
-      if (dates.length > 0) {
-        periodStart = dates[0];
-        periodEnd = dates[dates.length - 1];
-      }
+      periodStart = settings.currentTermRecord?.startDate || "";
+      periodEnd = settings.currentTermRecord?.endDate || "";
 
       if (auth.user) {
         if (!issuedBy) {
