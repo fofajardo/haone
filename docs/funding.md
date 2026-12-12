@@ -6,6 +6,8 @@ Project funds are distributed to development team members in proportion to the w
 
 The project maintainer prepares a shared sheet listing every feature, module, or task delivered during the funding period, with one item per row. Each row is sized as small, medium, or large (1, 2, or 3 points according to the sizing guide below), and its points go to whoever did the work. When several people contributed to a row, they split its points between them.
 
+Points on a shared row are divided according to each contributor's approximate share of the work, in whole or half points. The contributors on a row agree on the split among themselves first. If they cannot agree, the points are split evenly. Issues are assigned on a voluntary basis. This can be done by informing the project maintainer via email or by leaving a comment on the relevant issue, indicating their intent to take it on and its associated tasks.
+
 The sheet is shared with the team before the review meeting so members have time to check it. Once the points are final, the value of one point is calculated by dividing the fund by the total number of points. Each member receives their points multiplied by that value, so the full fund is always paid out regardless of the total point count.
 
 The final points and amounts are then published and signed by every member.
@@ -18,11 +20,6 @@ The final points and amounts are then published and signed by every member.
 | **M** | 2      | New page or feature with database and UI work, or testing a full module.                                           |
 | **L** | 3      | Big feature touching multiple parts of the app (like auth or permissions), data migration, or major schema change. |
 
-The scale stops at large. Work bigger than that is split into multiple rows instead of given a larger size. Rows are sized by scope rather than time spent. Follow-up changes to a member's own feature are counted within that feature's row, while maintenance or bug-fix sweeps across other people's work can be listed separately.
-
-## Splitting Shared Work
-
-Points on a shared row are divided according to each contributor's approximate share of the work, in whole or half points. The contributors on a row agree on the split among themselves first. If they cannot agree, the points are split evenly.
 
 ## Example
 
