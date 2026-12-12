@@ -2,19 +2,14 @@
   import { onMount } from "svelte";
   import { settings } from "$state/settings.svelte";
   import { termService, type TermRecord } from "$api/services/term-service";
-  import { formatTermLabel } from "$utils/formatters";
+  import { buildTermOptions } from "$utils/formatters";
   import { Combobox } from "$ui/combobox";
   import Skeleton from "../ui/skeleton/skeleton.svelte";
 
   let activeTerm = $derived(settings.currentTermId);
   let terms = $state<TermRecord[]>([]);
 
-  const termOptions = $derived(
-    terms.map((t) => ({
-      value: String(t.termId),
-      label: formatTermLabel(t)
-    }))
-  );
+  const termOptions = $derived(buildTermOptions(terms));
   let isLoading = $state(false);
 
   async function loadTerms() {

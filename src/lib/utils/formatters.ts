@@ -1,3 +1,4 @@
+import type { TermRecord } from "$api/services/term-service";
 import type { UserRecord } from "$lib/types";
 import { brandingState } from "$state/branding.svelte";
 
@@ -145,6 +146,16 @@ export function pluralize(count: number, singular: string, plural: string) {
 
 export function formatTermLabel(term: { ay: string; term: string; termId: number }): string {
   return `AY ${term.ay} ${term.term} (${term.termId})`;
+}
+
+export function buildTermOptions(terms: TermRecord[]): { value: string; label: string }[] {
+  const activeRecord = terms.find((t) => t.isActive) ?? null;
+  return terms
+    .filter((t) => t.isActive || !activeRecord || t.termId <= activeRecord.termId)
+    .map((t) => ({
+      value: String(t.termId),
+      label: formatTermLabel(t)
+    }));
 }
 
 export function formatAccountName(name?: string | null): string {

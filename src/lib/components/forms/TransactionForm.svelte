@@ -12,7 +12,8 @@
     formatAccountName,
     formatAmount,
     formatAccounting,
-    formatTermLabel
+    formatTermLabel,
+    buildTermOptions
   } from "$utils/formatters";
   import * as Card from "$ui/card";
   import { Button } from "$ui/button";
@@ -293,10 +294,7 @@
 
       const termRecords = await termService.getTerms();
 
-      academicTerms = termRecords.map((t) => ({
-        value: String(t.termId),
-        label: formatTermLabel(t)
-      }));
+      academicTerms = buildTermOptions(termRecords);
 
       fundAccountTypes = [
         { value: "", label: "N/A" },

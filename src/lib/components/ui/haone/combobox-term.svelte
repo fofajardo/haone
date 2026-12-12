@@ -1,7 +1,7 @@
 <script lang="ts">
   import { onMount } from "svelte";
   import { termService, type TermRecord } from "$api/services/term-service";
-  import { formatTermLabel } from "$utils/formatters";
+  import { buildTermOptions } from "$utils/formatters";
   import { Combobox } from "$ui/combobox";
   import { Label } from "$ui/label";
   import { Input } from "$ui/input";
@@ -17,12 +17,7 @@
 
   let terms = $state<TermRecord[]>([]);
 
-  const termOptions = $derived(
-    terms.map((t) => ({
-      value: String(t.termId),
-      label: formatTermLabel(t)
-    }))
-  );
+  const termOptions = $derived(buildTermOptions(terms));
   let isLoading = $state(false);
 
   async function loadTerms() {
