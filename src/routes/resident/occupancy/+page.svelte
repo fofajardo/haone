@@ -16,7 +16,7 @@
   let isLoading = $state(true);
   let error = $state<string | null>(null);
 
-  import { fetchResidentStatus, fetchResidents } from "$api/controllers/resident-controller";
+  import { fetchResidentStatus } from "$api/controllers/resident-controller";
   import { settings } from "$state/settings.svelte";
 
   async function loadData(bypassCache = false) {
@@ -26,13 +26,10 @@
     isLoading = true;
     error = null;
     try {
-      const [statusJson, occJson] = await Promise.all([
-        fetchResidentStatus(undefined, bypassCache),
-        fetchResidents(bypassCache)
-      ]);
+      const statusJson = await fetchResidentStatus(undefined, bypassCache);
 
       status = statusJson;
-      occupancyData = Array.isArray(occJson) ? occJson : (occJson as any).accounts || [];
+      occupancyData = statusJson?.accounts || [];
     } catch (e: any) {
       error = e.message;
     } finally {

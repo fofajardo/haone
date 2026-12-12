@@ -555,6 +555,26 @@ export const residentService = {
             type: (targetAccount.type || "").trim().toUpperCase()
           }
         : null,
+      accounts: userAccounts.map((a: any) => ({
+        id: a.id || "",
+        residentId: currentUser?.id || a.resident_id || "",
+        ledgerId: a.id || "",
+        email: currentUser?.email || "",
+        termId: a.term_id,
+        room: a.room || "",
+        bed: a.bed || "",
+        checkInDate: a.check_in_date || "",
+        name: currentUser?.display_name || "",
+        stno: currentUser?.student_no || "",
+        ceRefNo: a.ce_ref_no || "",
+        ceIssued: a.ce_issued || "",
+        ceLink:
+          (a.ce_link || "").trim() ||
+          (a.ce_issued && a.ce_ref_no ? `/clearance/${a.ce_ref_no}` : ""),
+        college,
+        program,
+        type: (a.type || "").trim().toUpperCase()
+      })),
       currEntry: currEntryData
         ? {
             room: currEntryData.room || "",

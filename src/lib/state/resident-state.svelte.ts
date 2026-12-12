@@ -88,6 +88,8 @@ export interface ResidentStatus {
   profile: ResidentProfile | null;
   /** Resident's account information */
   account: ResidentAccount | null;
+  /** All resident reservations across terms */
+  accounts?: ResidentAccount[];
   /** Resident's onboarding information */
   currEntry: OnboardingAccountEntry | null;
   /** An array of all transactions */
