@@ -348,7 +348,7 @@ export const residentService = {
       supabase
         .from("registrations")
         .select("*")
-        .ilike("email", email)
+        .eq("email", email)
         .eq("term_id", activeTerm)
         .order("timestamp", { ascending: false })
         .limit(1)
