@@ -329,46 +329,35 @@ export const residentService = {
       ? await feeScheduleService.getScheduleForTerm(targetTermId)
       : [];
 
-    const [accRes, journalGroups, journalItems, currRes, termAccRes, receiptsList] =
-      await Promise.all([
-        userRow
-          ? supabase.from("reservations").select("*").eq("resident_id", userRow.id)
-          : Promise.resolve({ data: [], error: null }),
-        userRow?.id
-          ? fetchAllSupabaseRows(() =>
-              sb
-                .from("journal_groups")
-                .select("*")
-                .eq("resident_id", userRow.id)
-                .order("created_at", { ascending: true })
-                .order("id", { ascending: true })
-            )
-          : Promise.resolve([]),
-        userRow?.id
-          ? fetchAllSupabaseRows(() =>
-              sb
-                .from("journal")
-                .select("*")
-                .order("created_at", { ascending: true })
-                .order("id", { ascending: true })
-            )
-          : Promise.resolve([]),
-        supabase
-          .from("registrations")
-          .select("*")
-          .ilike("email", email)
-          .eq("term_id", activeTerm)
-          .order("timestamp", { ascending: false })
-          .limit(1)
-          .maybeSingle(),
-        supabase
-          .from("reservations")
-          .select("resident_id, room, bed, term_id")
-          .eq("term_id", targetTermId),
-        userRow?.id
-          ? fetchAllSupabaseRows(() => sb.from("acknowledgment_receipts").select("*"))
-          : Promise.resolve([])
-      ]);
+    const [accRes, journalGroups, currRes, termAccRes] = await Promise.all([
+      userRow
+        ? supabase.from("reservations").select("*").eq("resident_id", userRow.id)
+        : Promise.resolve({ data: [], error: null }),
+      userRow?.id
+        ? fetchAllSupabaseRows(() =>
+            sb
+              .from("journal_groups")
+              .select(
+                "*, journal!inner(id, group_id, fee_code, value), acknowledgment_receipts(id, group_id, date_issued, receipt_url)"
+              )
+              .eq("resident_id", userRow.id)
+              .order("created_at", { ascending: true })
+              .order("id", { ascending: true })
+          )
+        : Promise.resolve([]),
+      supabase
+        .from("registrations")
+        .select("*")
+        .ilike("email", email)
+        .eq("term_id", activeTerm)
+        .order("timestamp", { ascending: false })
+        .limit(1)
+        .maybeSingle(),
+      supabase
+        .from("reservations")
+        .select("resident_id, room, bed, term_id")
+        .eq("term_id", targetTermId)
+    ]);
     if (accRes.error) {
       handleSupabaseError(accRes.error);
     }
@@ -383,32 +372,24 @@ export const residentService = {
     const userAccounts: any[] = accRes.data || [];
     const currEntryData = currRes.data;
 
-    const statusGroupMap = new Map<string, any>();
-    (journalGroups || []).forEach((g: any) => {
-      statusGroupMap.set(g.id, g);
-    });
-    const journalList = (journalItems || [])
-      .map((item: any) => {
-        const g = statusGroupMap.get(item.group_id);
-        if (!g) {
-          return null;
-        }
-        return {
-          ...g,
+    const journalList: any[] = [];
+    const receiptMap = new Map<string, any>();
+    for (const g of journalGroups || []) {
+      const { journal: groupItems, acknowledgment_receipts: rawReceipts, ...groupFields } = g;
+      const receiptRow = Array.isArray(rawReceipts) ? rawReceipts[0] : rawReceipts;
+      if (receiptRow && receiptRow.group_id) {
+        receiptMap.set(receiptRow.group_id, receiptRow);
+      }
+      for (const item of groupItems || []) {
+        journalList.push({
+          ...groupFields,
           id: item.id,
           group_id: item.group_id,
           fee_code: item.fee_code,
           value: item.value
-        };
-      })
-      .filter(Boolean);
-
-    const receiptMap = new Map<string, any>();
-    (receiptsList || []).forEach((r: any) => {
-      if (r.group_id) {
-        receiptMap.set(r.group_id, r);
+        });
       }
-    });
+    }
 
     const groupedTransactions = new Map<string, any>();
     for (const j of journalList) {
