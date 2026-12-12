@@ -35,7 +35,10 @@
   async function loadData() {
     isLoading = true;
     try {
-      [residents, officers] = await Promise.all([fetchResidents(), fetchOfficers()]);
+      [residents, officers] = await Promise.all([
+        fetchResidents(false, settings.currentTermId),
+        fetchOfficers()
+      ]);
     } catch (e: any) {
       toast.error(e.message);
     } finally {
