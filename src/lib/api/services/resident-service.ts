@@ -338,7 +338,7 @@ export const residentService = {
             sb
               .from("journal_groups")
               .select(
-                "*, journal!inner(id, group_id, fee_code, value), acknowledgment_receipts(id, group_id, date_issued, receipt_url)"
+                "*, journal!inner(id, group_id, fee_code, value), acknowledgment_receipts(id, group_id, date_issued, receipt_url), creator:users!creator_id(id, email, display_name), resident:users!resident_id(id, email, display_name, student_no)"
               )
               .eq("resident_id", userRow.id)
               .order("created_at", { ascending: true })
@@ -418,7 +418,10 @@ export const residentService = {
         termId: j.term_id ?? null,
         fundAccountId: j.fund_account_id || "",
         notes: j.notes || "",
-        creatorEmail: j.creator_id || j.creator_email || "",
+        creatorEmail: j.creator?.email || "",
+        creatorName: j.creator?.display_name || "",
+        residentName: j.resident?.display_name || "",
+        residentEmail: j.resident?.email || "",
         receipt,
         runningBalance: 0
       });
