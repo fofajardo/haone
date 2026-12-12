@@ -45,13 +45,13 @@
     error = null;
     try {
       const [resData, userData] = await Promise.all([
-        fetchResidents(bypassCache),
+        fetchResidents(bypassCache, settings.currentTermId),
         fetchUsers(bypassCache)
       ]);
       if (!settings.currentTermId) {
         throw new Error("Active academic term (TERM_CURR) not found in constants.");
       }
-      residents = resData.filter((r) => r.termId === settings.currentTermId);
+      residents = resData;
       users = userData;
     } catch (e: any) {
       error = e.message;

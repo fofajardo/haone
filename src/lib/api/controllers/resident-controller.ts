@@ -115,6 +115,15 @@ export async function fetchReservationsByUserId(
   return Array.isArray(res) ? res : res.items;
 }
 
+export async function fetchResidentsByRoom(
+  room: string,
+  termId?: number | null,
+  bypassCache = false
+): Promise<ResidentRecord[]> {
+  const res = await residentService.fetchResidents(bypassCache, termId, true, undefined, { room });
+  return Array.isArray(res) ? res : res.items;
+}
+
 export async function deleteUser(userId: string) {
   const reservations = await fetchReservationsByUserId(userId);
   if (reservations.length > 0) {

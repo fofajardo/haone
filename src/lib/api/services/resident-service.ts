@@ -124,7 +124,7 @@ export const residentService = {
     const sb = supabase;
     const termScope = term && !auth.isResident ? term : null;
     const resScope = residentId && isUuid(residentId) ? residentId : null;
-    const scopeSuffix = `${termScope || "all"}:${resScope || "all"}`;
+    const scopeSuffix = `${termScope || "all"}:${resScope || "all"}:${filters?.room || "all"}`;
     const isPaginated = Boolean(options?.page && options?.pageSize);
 
     if (isPaginated) {
@@ -222,12 +222,16 @@ export const residentService = {
       accKey,
       () => {
         if (includeFinancials) {
-          return fetchAllSupabaseRows(() =>
-            sb.rpc("get_reservations_summary", {
+          return fetchAllSupabaseRows(() => {
+            let query = sb.rpc("get_reservations_summary", {
               p_term_id: termScope ?? null,
               p_resident_id: resScope ?? null
-            })
-          );
+            });
+            if (filters?.room && filters.room !== "ALL") {
+              query = query.eq("room", filters.room);
+            }
+            return query;
+          });
         }
         return fetchAllSupabaseRows(() => {
           let query = sb
@@ -240,6 +244,9 @@ export const residentService = {
           }
           if (resScope) {
             query = query.eq("resident_id", resScope);
+          }
+          if (filters?.room && filters.room !== "ALL") {
+            query = query.eq("room", filters.room);
           }
           return query.order("created_at", { ascending: true }).order("id", { ascending: true });
         });

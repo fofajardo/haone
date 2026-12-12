@@ -1,6 +1,6 @@
 <script lang="ts">
   import { roomsState } from "$state/rooms.svelte";
-  import { fetchResidents, fetchUsers } from "$api/controllers/resident-controller";
+  import { fetchResidentsByRoom, fetchUsers } from "$api/controllers/resident-controller";
   import type { ResidentRecord, UserRecord } from "$lib/types";
   import RoomActionDialog from "$components/forms/RoomActionDialog.svelte";
   import ContentHeader from "$components/content/ContentHeader.svelte";
@@ -35,15 +35,13 @@
     error = null;
     try {
       const [resData, userData] = await Promise.all([
-        fetchResidents(bypassCache),
+        fetchResidentsByRoom(roomNumber, settings.currentTermId, bypassCache),
         fetchUsers(bypassCache)
       ]);
       if (!settings.currentTermId) {
         throw new Error("Active academic term (TERM_CURR) not found in constants.");
       }
-      residents = resData.filter(
-        (r) => r.termId === settings.currentTermId && r.room === roomNumber
-      );
+      residents = resData;
       users = userData;
     } catch (e: any) {
       error = e.message;

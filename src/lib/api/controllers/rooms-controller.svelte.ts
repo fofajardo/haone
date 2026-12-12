@@ -1,7 +1,7 @@
 import { addJournalEntries } from "$api/controllers/journal-controller";
 import {
   addUser,
-  fetchResidents,
+  fetchReservationsByUserId,
   fetchUsers,
   updateUser
 } from "$api/controllers/resident-controller";
@@ -583,7 +583,7 @@ export async function manualDelistResident(
         reason === "transferred") &&
       waiveBalance
     ) {
-      const residents = await fetchResidents(true);
+      const residents = await fetchReservationsByUserId(residentId, true);
       const resRecord = residents.find((r) => {
         return r.residentId === residentId && r.termId === termId;
       });
