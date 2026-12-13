@@ -35,7 +35,7 @@
       typeof answer === "string" &&
       answer.trim().toLowerCase() === task.completion.trueAnswer.trim().toLowerCase()
     ) {
-      progress.taskStatuses.set(task.id, "completed");
+      progress.save({ type: "setTaskStatus", taskId: task.id, status: "completed" });
       incorrectAnswers.delete(task.id);
     } else {
       incorrectAnswers.add(task.id);
@@ -52,16 +52,12 @@
         : null
   );
   let minimized = $state(untrack(() => progress.savedMinimized ?? config.display.startMinimized));
-  let dismissed = $state(
-    untrack(
-      () =>
-        !!progress.dismissedAt &&
-        config.tasks.every(
-          (task) => !task.required || progress.dismissedRequiredTaskIds.includes(task.id)
-        ) &&
-        progress.allRequiredDone(config.tasks)
-    )
-  );
+
+  $effect(() => {
+    if (!progress.isSaving) {
+      minimized = progress.savedMinimized ?? config.display.startMinimized;
+    }
+  });
 
   const applicableTasks = $derived(
     config.tasks.filter((task) => task.required || progress.taskStatus(task) !== "skipped")
@@ -72,7 +68,15 @@
   const percentage = $derived(
     applicableTasks.length ? Math.round((completedCount / applicableTasks.length) * 100) : 100
   );
+  const requiredTaskIds = $derived(
+    config.tasks.filter((task) => task.required).map((task) => task.id)
+  );
   const allRequiredDone = $derived(progress.allRequiredDone(config.tasks));
+  const dismissed = $derived(
+    !!progress.dismissedAt &&
+      requiredTaskIds.every((taskId) => progress.dismissedRequiredTaskIds.includes(taskId)) &&
+      allRequiredDone
+  );
   const accordionTransition = $derived({
     duration: prefersReducedMotion.current ? 0 : 200,
     easing: cubicOut
@@ -90,7 +94,13 @@
 
 {#if !dismissed}
   <section aria-labelledby="{id}-title" out:slide={accordionTransition}>
-    <Collapsible.Root open={!minimized} onOpenChange={(open) => (minimized = !open)}>
+    <Collapsible.Root
+      open={!minimized}
+      onOpenChange={(open) => {
+        minimized = !open;
+        progress.save({ type: "setMinimized", minimized });
+      }}
+    >
       <Card.Root class="gap-2.5 py-4">
         <Card.Header class="px-4 sm:px-5">
           <div class="flex items-start justify-between gap-2">
@@ -104,6 +114,7 @@
             </div>
             {#if config.display.allowMinimize}
               <Collapsible.Trigger
+                disabled={progress.isSaving}
                 aria-label={minimized
                   ? "Expand onboarding checklist"
                   : "Minimize onboarding checklist"}
@@ -124,6 +135,14 @@
             </span>
             <span class="font-semibold text-brand tabular-nums">{percentage}%</span>
           </div>
+          {#if progress.saveFailed}
+            <div class="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-lg bg-muted p-3">
+              <p role="alert" class="text-sm">Couldn’t save your onboarding progress.</p>
+              <Button variant="outline" size="sm" onclick={() => void progress.savePendingChanges()}>
+                Retry
+              </Button>
+            </div>
+          {/if}
           <div
             class={["onboarding-progress", !minimized && "mb-4"]}
             style:--onboarding-progress={`${percentage}%`}
@@ -238,7 +257,7 @@
                                           ? "noopener noreferrer"
                                           : undefined}
                                         onclick={() => {
-                                          if (task.action?.external) progress.visitedLinks.add(task.id);
+                                          if (task.action?.external) progress.recordLinkVisit(task.id);
                                         }}
                                       >
                                         {task.action.label}
@@ -257,7 +276,13 @@
 
                                     {#if !status && rule?.type === "button" && (!rule.after || progress.visitedLinks.has(task.id))}
                                       <Button
-                                        onclick={() => progress.taskStatuses.set(task.id, "completed")}
+                                        disabled={progress.isSaving}
+                                        onclick={() =>
+                                          progress.save({
+                                            type: "setTaskStatus",
+                                            taskId: task.id,
+                                            status: "completed"
+                                          })}
                                       >
                                         {rule.label}
                                       </Button>
@@ -281,7 +306,7 @@
                                         oninput={() => incorrectAnswers.delete(task.id)}
                                       />
                                     </label>
-                                    <Button type="submit">Submit</Button>
+                                    <Button type="submit" disabled={progress.isSaving}>Submit</Button>
                                     {#if incorrectAnswers.has(task.id)}
                                       <p role="alert" class="text-sm text-destructive">
                                         That answer didn’t match. Try again.
@@ -302,7 +327,8 @@
                     <Button
                       size="lg"
                       class="min-h-11 px-6 text-base font-semibold"
-                      onclick={() => (dismissed = true)}
+                      disabled={progress.isSaving}
+                      onclick={() => progress.save({ type: "dismiss", requiredTaskIds })}
                     >
                       Start using HAOne
                     </Button>

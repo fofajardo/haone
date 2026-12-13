@@ -146,18 +146,24 @@
   }
 
   function finishTour() {
-    const progress = onboarding.progress;
-    if (!progress) return;
-    if (tourTask && progress.taskStatuses.get(tourTask.id) === "skipped") {
-      progress.taskStatuses.delete(tourTask.id);
+    const { checklist, progress } = onboarding;
+    if (!checklist || !progress) return;
+
+    for (const task of checklist.tasks) {
+      if (
+        task.completion?.type === "event" &&
+        task.completion.event === "tour-finished" &&
+        progress.taskStatus(task) !== "completed"
+      ) {
+        progress.save({ type: "setTaskStatus", taskId: task.id, status: "completed" });
+      }
     }
-    progress.completedEvents.add("tour-finished");
   }
 
   function skipTour() {
     const progress = onboarding.progress;
-    if (tourTask && !tourTask.required && progress?.taskStatus(tourTask) !== "completed") {
-      progress?.taskStatuses.set(tourTask.id, "skipped");
+    if (progress && tourTask && !tourTask.required && progress.taskStatus(tourTask) !== "completed") {
+      progress.save({ type: "setTaskStatus", taskId: tourTask.id, status: "skipped" });
     }
   }
 
