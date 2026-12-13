@@ -30,7 +30,14 @@ export interface OnboardingTask {
   required: boolean;
   completeOnActivation: boolean;
   completion: OnboardingCompletion | null;
-  action: { label: string; href?: string; external?: boolean } | null;
+  action: { label: string; href?: string; external?: boolean; type?: "start-tour" } | null;
+}
+
+interface OnboardingTourStep {
+  id: string;
+  target: string;
+  title: string;
+  description: string;
 }
 
 export interface OnboardingChecklistConfig {
@@ -39,6 +46,7 @@ export interface OnboardingChecklistConfig {
   tasks: OnboardingTask[];
   blockServices: boolean;
   blockedPaths: string[];
+  tourSteps: OnboardingTourStep[];
   display: {
     startMinimized: boolean;
     autoExpandNextTask: boolean;
@@ -122,6 +130,9 @@ function taskAction(value: unknown): OnboardingTask["action"] {
   if (action.type === "enable-push") {
     return { label, href: "/resident/settings#notifications" };
   }
+  if (action.type === "start-tour") {
+    return { label, type: "start-tour" };
+  }
 
   if (action.type === "policy" || action.type === "external-link") {
     try {
@@ -134,6 +145,25 @@ function taskAction(value: unknown): OnboardingTask["action"] {
   }
 
   return { label };
+}
+
+function getTourSteps(value: unknown, accountType: string): OnboardingTourStep[] {
+  const { steps } = asRecord(value);
+  if (!Array.isArray(steps)) return [];
+
+  const result: OnboardingTourStep[] = [];
+  const ids = new Set<string>();
+  for (const item of steps) {
+    const step = asRecord(item);
+    const id = text(step.id);
+    const target = text(step.target);
+    const title = text(step.title);
+    if (!id || !target || !title || ids.has(id) || step.enabled === false) continue;
+    if (!isVisible(step.visibility, accountType)) continue;
+    ids.add(id);
+    result.push({ id, target, title, description: text(step.description) });
+  }
+  return result;
 }
 
 export function getOnboardingChecklist(
@@ -176,6 +206,7 @@ export function getOnboardingChecklist(
     blockedPaths: Array.isArray(config.blockedServices)
       ? config.blockedServices.filter(isBlockedService).map((service) => serviceRoutes[service])
       : [],
+    tourSteps: getTourSteps(config.tour, accountType),
     display: {
       allowMinimize: display.allowMinimize !== false,
       startMinimized: display.allowMinimize !== false && display.startMinimized === true,

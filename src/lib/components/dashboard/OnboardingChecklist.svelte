@@ -16,10 +16,12 @@
 
   let {
     config,
-    progress
+    progress,
+    onStartTour
   }: {
     config: OnboardingChecklistConfig;
     progress: OnboardingProgress;
+    onStartTour?: () => void;
   } = $props();
 
   const id = $props.id();
@@ -120,7 +122,8 @@
                 <ul class="mt-1">
                   {#each config.tasks as task (task.id)}
                     {@const status = progress.taskStatus(task)}
-                    {@const canExpand = status !== "completed" || !!task.action?.href}
+                    {@const canStartTour = task.action?.type === "start-tour" && !!onStartTour}
+                    {@const canExpand = status !== "completed" || !!task.action?.href || canStartTour}
                     {@const expanded = canExpand && expandedId === task.id}
                     {@const rule = task.completion}
                     <li
@@ -225,6 +228,10 @@
                                           <ExternalLink class="size-3" aria-hidden="true" />
                                           <span class="sr-only"> (opens in a new tab)</span>
                                         {/if}
+                                      </Button>
+                                    {:else if task.action?.type === "start-tour"}
+                                      <Button disabled={!canStartTour} onclick={onStartTour}>
+                                        {task.action.label}
                                       </Button>
                                     {:else if task.action}
                                       <Button disabled>{task.action.label}</Button>

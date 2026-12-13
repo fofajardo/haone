@@ -2,6 +2,7 @@
   import { auth } from "$state/auth.svelte";
   import { onMount } from "svelte";
   import { Button } from "$ui/button";
+  import { Tour, type TourStep } from "$ui/tour";
   import {
     RefreshCcw,
     Wallet,
@@ -124,6 +125,42 @@
   });
 
   const onboarding = getResidentOnboarding();
+  const tourTask = $derived(
+    onboarding.checklist?.tasks.find((task) => task.action?.type === "start-tour")
+  );
+  const tourSteps = $derived<TourStep[]>(
+    (onboarding.checklist?.tourSteps ?? []).map((step) => ({
+      title: step.title,
+      description: step.description,
+      target: () => document.getElementById(step.target)
+    }))
+  );
+  const canStartTour = $derived(!!tourTask && tourSteps.length > 0);
+  let tourOpen = $state(false);
+  let tourStep = $state(0);
+
+  function startTour() {
+    if (isLoading) return;
+    tourStep = 0;
+    tourOpen = true;
+  }
+
+  function finishTour() {
+    const progress = onboarding.progress;
+    if (!progress) return;
+    if (tourTask && progress.taskStatuses.get(tourTask.id) === "skipped") {
+      progress.taskStatuses.delete(tourTask.id);
+    }
+    progress.completedEvents.add("tour-finished");
+  }
+
+  function skipTour() {
+    const progress = onboarding.progress;
+    if (tourTask && !tourTask.required && progress?.taskStatus(tourTask) !== "completed") {
+      progress?.taskStatuses.set(tourTask.id, "skipped");
+    }
+  }
+
   onMount(() => {
     pageState.title = "Dashboard";
     pageState.isTopLevel = true;
@@ -137,8 +174,8 @@
 
 <div class="mx-auto max-w-7xl space-y-8">
   <!-- Header Section -->
-  <div class="mb-5 flex items-start justify-between">
-    <div>
+  <div id="dashboard-welcome" class="mb-5 flex items-start justify-between">
+    <div id="dashboard-status" tabindex="-1">
       <h1 class="mb-2 text-4xl font-bold tracking-tight">
         Welcome back, {namecase(auth.preferredName)}
       </h1>
@@ -173,6 +210,7 @@
     <OnboardingChecklist
       config={onboarding.checklist}
       progress={onboarding.progress}
+      onStartTour={canStartTour && !isLoading ? startTour : undefined}
     />
   {/if}
 
@@ -182,13 +220,13 @@
       <RecentActivityCard {status} />
     </div>
     <!-- Announcements Section (2 cols) -->
-    <div class="min-w-0 lg:col-span-2">
+    <div id="dashboard-announcements" class="min-w-0 lg:col-span-2">
       <AnnouncementsSection />
     </div>
   </div>
 
   <!-- Tools Section (3 cols) -->
-  <div class="my-6 space-y-6">
+  <div id="dashboard-tools" class="my-6 space-y-6">
     <h2 class="h2-base">Tools</h2>
     <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
       {#each actions as tool}
@@ -197,3 +235,14 @@
     </div>
   </div>
 </div>
+
+{#if canStartTour}
+  <Tour
+    bind:open={tourOpen}
+    bind:current={tourStep}
+    steps={tourSteps}
+    restoreFocus={() => document.getElementById("dashboard-status")}
+    onfinish={finishTour}
+    onskip={skipTour}
+  />
+{/if}
