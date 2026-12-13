@@ -9,24 +9,8 @@
   import * as Card from "$ui/card";
   import * as Collapsible from "$ui/collapsible";
   import { Progress } from "$ui/progress";
-  type OnboardingTask = { id: string; title: string; description: string; required: boolean };
-
-  type OnboardingChecklistConfig = {
-    title: string;
-    description: string;
-    tasks: OnboardingTask[];
-    display: {
-      startMinimized: boolean;
-      autoExpandNextTask: boolean;
-      allowMinimize: boolean;
-      allowDismissWhenComplete: boolean;
-    };
-  };
-
-  type OnboardingProgress = {
-    taskStatus(task: OnboardingTask): "completed" | "skipped" | undefined;
-    allRequiredDone(tasks: OnboardingTask[]): boolean;
-  };
+  import type { OnboardingProgress } from "$state/onboarding-progress.svelte";
+  import type { OnboardingChecklistConfig } from "./onboarding-checklist";
 
   let {
     config,

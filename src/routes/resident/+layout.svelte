@@ -6,9 +6,31 @@
   import { page } from "$app/state";
   import { goto } from "$app/navigation";
   import { isResidentRouteAllowed } from "$api/controllers/resident-controller";
+  import { getOnboardingChecklist } from "$components/dashboard/onboarding-checklist";
+  import { brandingState } from "$state/branding.svelte";
+  import { OnboardingProgress, setResidentOnboarding } from "$state/onboarding-progress.svelte";
 
   let { children } = $props();
   let isLoadingAuth = $state(true);
+
+  const residentId = $derived(auth.userId);
+  const onboardingProgress = $derived(residentId ? new OnboardingProgress() : null);
+  const onboarding = $derived.by(() => {
+    const current = residentState.status;
+    if (!current?.hasActiveAccount || !current.account || !current.systemActiveTerm) return null;
+    if (current.account.termId !== current.systemActiveTerm.termId) return null;
+    if (residentState.needsOnboarding) return null;
+    return getOnboardingChecklist(brandingState.profile.onboarding, current.account.type);
+  });
+
+  setResidentOnboarding({
+    get checklist() {
+      return onboarding;
+    },
+    get progress() {
+      return onboardingProgress;
+    }
+  });
 
   const isLoading = $derived(
     isLoadingAuth ||
@@ -17,14 +39,19 @@
   );
 
   onMount(async () => {
-    isLoadingAuth = false;
-    if (auth.isAuthenticated) {
-      await residentState.refresh();
+    try {
+      if (auth.isAuthenticated) {
+        await residentState.refresh();
+      }
+    } finally {
+      isLoadingAuth = false;
     }
   });
 
   // Redirect logic
   $effect(() => {
+    if (isLoadingAuth) return;
+
     const pathname = page.url.pathname as string;
     const isSignInPage = pathname === "/sign-in";
 

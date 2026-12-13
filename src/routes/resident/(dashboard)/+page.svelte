@@ -20,7 +20,9 @@
   import { formatTermLabel } from "$utils/formatters";
   import { pageState } from "$state/page-info.svelte";
   import DashboardActionCard from "$components/dashboard/DashboardActionCard.svelte";
+  import OnboardingChecklist from "$components/dashboard/OnboardingChecklist.svelte";
   import type { ResidentStatus } from "$state/resident-state.svelte";
+  import { getResidentOnboarding } from "$state/onboarding-progress.svelte";
   import {
     fetchResidentStatus,
     isResidentRouteAllowed
@@ -121,6 +123,7 @@
     return allActions.filter((tool) => isResidentRouteAllowed(tool.href, type, room));
   });
 
+  const onboarding = getResidentOnboarding();
   onMount(() => {
     pageState.title = "Dashboard";
     pageState.isTopLevel = true;
@@ -164,6 +167,13 @@
     <ErrorView {error}>
       <Button onclick={() => loadData()} class="mt-4" {isLoading} icon={RefreshCcw}>Retry</Button>
     </ErrorView>
+  {/if}
+
+  {#if onboarding.checklist && onboarding.progress}
+    <OnboardingChecklist
+      config={onboarding.checklist}
+      progress={onboarding.progress}
+    />
   {/if}
 
   <div class="mt-6 grid min-w-0 gap-8 lg:grid-cols-3">
