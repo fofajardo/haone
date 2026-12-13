@@ -72,7 +72,7 @@
 
 {#snippet completedIndicator()}
   <span
-    class="grid size-5 shrink-0 place-items-center rounded-full border border-brand text-brand"
+    class="grid size-5 shrink-0 place-items-center rounded-full border border-green-600/50 text-green-700 dark:text-green-400"
     aria-hidden="true"
   >
     <Check class="size-3.5" />
@@ -98,7 +98,7 @@
                 aria-label={minimized
                   ? "Expand onboarding checklist"
                   : "Minimize onboarding checklist"}
-                class="group inline-flex size-9 shrink-0 items-center justify-center rounded-md text-muted-foreground outline-hidden hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+                class="group inline-flex size-9 shrink-0 items-center justify-center rounded-md text-muted-foreground outline-hidden hover:bg-muted hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring focus-visible:ring-inset"
               >
                 <ChevronDown
                   class="size-4 transition-transform group-aria-expanded:rotate-180 motion-reduce:transition-none"
@@ -108,18 +108,27 @@
             {/if}
           </div>
         </Card.Header>
-        <Card.Content class="space-y-2 px-4 sm:px-5">
-          <div class="flex flex-wrap items-center justify-between gap-2 text-sm">
+        <Card.Content class="px-4 sm:px-5">
+          <div class="mb-2 flex flex-wrap items-center justify-between gap-2 text-sm">
             <span class="text-muted-foreground" aria-live="polite">
               {completedCount} of {applicableTasks.length} tasks completed
             </span>
             <span class="font-semibold text-brand tabular-nums">{percentage}%</span>
           </div>
-          <Progress value={percentage} aria-label="Onboarding progress" />
+          <div
+            class={["onboarding-progress", !minimized && "mb-4"]}
+            style:--onboarding-progress={`${percentage}%`}
+          >
+            <Progress
+              value={percentage}
+              aria-label="Onboarding progress"
+              class="h-2 bg-muted [&_[data-slot=progress-indicator]]:bg-brand"
+            />
+          </div>
           <Collapsible.Content forceMount>
             {#if !minimized}
               <div transition:slide={accordionTransition}>
-                <ul class="mt-1">
+                <ul class="grid gap-2">
                   {#each config.tasks as task (task.id)}
                     {@const status = progress.taskStatus(task)}
                     {@const canStartTour = task.action?.type === "start-tour" && !!onStartTour}
@@ -129,15 +138,15 @@
                     <li
                       class={[
                         "rounded-lg transition-colors motion-reduce:transition-none",
-                        expanded && "bg-muted/40"
+                        expanded && "bg-muted/25"
                       ]}
                     >
                       {#if !canExpand}
-                        <div class="flex items-center gap-2.5 px-2.5 py-1.5 text-sm">
+                        <div class="flex items-center gap-2.5 px-4 py-3 text-sm">
                           {@render completedIndicator()}
                           <span class="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
                             <span
-                              class="font-medium wrap-break-word text-muted-foreground"
+                              class="font-medium wrap-break-word text-muted-foreground dark:text-muted-foreground/85"
                             >
                               {task.title}
                             </span>
@@ -152,7 +161,7 @@
                             (openTask = { id: open ? task.id : null, nextTaskId })}
                         >
                           <Collapsible.Trigger
-                            class="group flex w-full items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-left text-sm outline-hidden hover:bg-muted/30 focus-visible:outline-2 focus-visible:outline-ring"
+                            class="group flex w-full items-center gap-2.5 rounded-lg px-4 py-3 text-left text-sm outline-hidden hover:bg-muted/30 focus-visible:ring-1 focus-visible:ring-ring focus-visible:ring-inset"
                           >
                             {#if status === "completed"}
                               {@render completedIndicator()}
@@ -181,7 +190,7 @@
                                   "wrap-break-word",
                                   expanded ? "font-semibold" : "font-medium",
                                   status === "completed" &&
-                                    "text-muted-foreground"
+                                    "text-muted-foreground dark:text-muted-foreground/85"
                                 ]}
                               >
                                 {task.title}
@@ -203,7 +212,7 @@
                           <Collapsible.Content forceMount>
                             {#if expanded}
                               <div
-                                class="space-y-2 pr-2.5 pb-2.5 pl-10"
+                                class="space-y-3 p-4"
                                 transition:slide={accordionTransition}
                               >
                                 {#if task.description}
@@ -213,7 +222,7 @@
                                   <div class="flex flex-wrap items-center gap-2">
                                     {#if task.action?.href}
                                       <Button
-                                        class="h-auto min-h-8 max-w-full whitespace-normal"
+                                        class="h-auto min-h-9 max-w-full whitespace-normal"
                                         href={task.action.href}
                                         target={task.action.external ? "_blank" : undefined}
                                         rel={task.action.external
@@ -249,13 +258,13 @@
 
                                 {#if !status && rule?.type === "input" && (!rule.after || progress.visitedLinks.has(task.id))}
                                   <form
-                                    class="space-y-2"
+                                    class="max-w-md space-y-3"
                                     onsubmit={(event) => {
                                       event.preventDefault();
                                       submitAnswer(task, event.currentTarget);
                                     }}
                                   >
-                                    <label class="block space-y-1 text-sm">
+                                    <label class="grid gap-2 text-sm">
                                       <span>{rule.label}</span>
                                       <Input
                                         name="answer"
@@ -282,7 +291,8 @@
                 {#if allRequiredDone && config.display.allowDismissWhenComplete}
                   <div class="mt-2 flex justify-end">
                     <Button
-                      size="sm"
+                      size="lg"
+                      class="min-h-11 px-6 text-base font-semibold"
                       onclick={() => (dismissed = true)}
                     >
                       Start using HAOne
@@ -297,3 +307,19 @@
     </Collapsible.Root>
   </section>
 {/if}
+
+<style>
+  .onboarding-progress :global([data-slot="progress-indicator"]) {
+    flex: none;
+    width: var(--onboarding-progress);
+    border-radius: 9999px;
+    transform: none !important;
+    transition: width 250ms ease-out;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .onboarding-progress :global([data-slot="progress-indicator"]) {
+      transition: none;
+    }
+  }
+</style>
