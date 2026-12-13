@@ -8,7 +8,6 @@
     ChevronLeft,
     ChevronRight,
     RefreshCcw,
-    Star,
     GraduationCap,
     Clock,
     Building,
@@ -170,11 +169,7 @@
     }
   }
 
-  let requireSocialMedia = $derived(
-    reservationType === ReservationType.STUDENT ||
-      reservationType === ReservationType.ALUMNUS ||
-      reservationType === ReservationType.BOOTCAMP
-  );
+
 
   $effect(() => {
     if (status) {
@@ -214,9 +209,6 @@
     sex: "",
     gender: "",
     checkInDate: "",
-    likedFBPage: false,
-    joinedFBGroup: false,
-    joinedFBChat: false
   });
 
   $effect(() => {
@@ -274,14 +266,10 @@
       (!formData.studentNo && isStudentNoRequired) ||
       !formData.college ||
       !formData.sex ||
-      !formData.program ||
-      (requireSocialMedia &&
-        (!formData.likedFBPage || !formData.joinedFBGroup || !formData.joinedFBChat))
-    ) {
+      !formData.program) {
       toast.error("Please fill in all fields.");
       return;
     }
-
     isSubmitting = true;
     try {
       if (!status.systemActiveTerm) {
@@ -357,11 +345,6 @@
     }
     if (!formData.college || !formData.program) return false;
     if (isStudentNoRequired && !formData.studentNo) return false;
-    if (
-      requireSocialMedia &&
-      (!formData.likedFBPage || !formData.joinedFBGroup || !formData.joinedFBChat)
-    )
-      return false;
     return true;
   });
 </script>
@@ -634,6 +617,15 @@
                   class="w-full"
                   disabled={!formData.college || isAcademicDisabled}
                 />
+                {#if reservationType !== ReservationType.STUDENT &&
+                reservationType !== ReservationType.BOOTCAMP &&
+                reservationType !== ReservationType.ALUMNUS
+                }
+                <div class="rounded-lg bg-muted/50 p-3">
+                  If you didn’t attend UPLB, select “No College Information” and
+                  “No Degree Program Information.”
+                </div>
+              {/if}
               </div>
 
               {#if status.profile?.college}
@@ -653,68 +645,6 @@
                 </div>
               {/if}
             </div>
-
-            {#if requireSocialMedia}
-              <div class="space-y-4 rounded-xl border bg-muted/20 p-4">
-                <Label
-                  class="flex items-center gap-2 text-xs font-bold tracking-widest text-foreground uppercase"
-                >
-                  <Star class="h-3.5 w-3.5" /> Social Media Requirements
-                </Label>
-                <div class="space-y-4">
-                  <div class="flex items-center gap-3">
-                    <Checkbox id="fb-page" bind:checked={formData.likedFBPage} />
-                    <Label for="fb-page" class="text-sm leading-none font-medium">
-                      <span>
-                        I have liked the <a
-                          href="https://www.facebook.com/atintcrha.uplb"
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          class="text-primary underline hover:text-primary/80"
-                        >
-                          Official Facebook Page
-                        </a> of the Association
-                      </span>
-                    </Label>
-                  </div>
-                  <div class="flex items-center gap-3">
-                    <Checkbox id="fb-group" bind:checked={formData.joinedFBGroup} />
-                    <Label for="fb-group" class="text-sm leading-none font-medium">
-                      <span>
-                        I have joined the <a
-                          href="https://www.facebook.com/share/g/19hjZodpeg/"
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          class="text-primary underline hover:text-primary/80"
-                        >
-                          Official Facebook Group
-                        </a> of the Association
-                      </span>
-                    </Label>
-                  </div>
-                  <div class="flex items-center gap-3">
-                    <Checkbox id="fb-chat" bind:checked={formData.joinedFBChat} />
-                    <Label for="fb-chat" class="text-sm leading-none font-medium">
-                      <span>
-                        I have joined the <a
-                          href="https://m.me/cm/AbaBWk2ZB-a2OA7y/"
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          class="text-primary underline hover:text-primary/80"
-                        >
-                          Official Facebook Messenger Group Chat
-                        </a> of the Residence Hall
-                      </span>
-                    </Label>
-                  </div>
-                </div>
-              </div>
-            {:else}
-              <div class="rounded-lg bg-muted/50 p-3">
-                Choose No College Information and No Degree Program Information if you did not
-                attend UPLB as a student.
-              </div>
-            {/if}
           </div>
           <div class="flex justify-between pt-6">
             {#if reservationType === ReservationType.ALUMNUS}

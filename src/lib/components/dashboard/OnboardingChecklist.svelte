@@ -3,14 +3,16 @@
   import { cubicOut } from "svelte/easing";
   import { slide } from "svelte/transition";
   import { prefersReducedMotion } from "svelte/motion";
-  import { Check, ChevronDown, Minus } from "@lucide/svelte";
+  import { SvelteSet } from "svelte/reactivity";
+  import { Check, ChevronDown, ExternalLink, Minus } from "@lucide/svelte";
   import { Badge } from "$ui/badge";
   import { Button } from "$ui/button";
   import * as Card from "$ui/card";
   import * as Collapsible from "$ui/collapsible";
+  import { Input } from "$ui/input";
   import { Progress } from "$ui/progress";
   import type { OnboardingProgress } from "$state/onboarding-progress.svelte";
-  import type { OnboardingChecklistConfig } from "./onboarding-checklist";
+  import type { OnboardingChecklistConfig, OnboardingTask } from "./onboarding-checklist";
 
   let {
     config,
@@ -21,6 +23,23 @@
   } = $props();
 
   const id = $props.id();
+  const incorrectAnswers = new SvelteSet<string>();
+
+  function submitAnswer(task: OnboardingTask, form: HTMLFormElement) {
+    if (task.completion?.type !== "input") return;
+
+    const answer = new FormData(form).get("answer");
+    if (
+      typeof answer === "string" &&
+      answer.trim().toLowerCase() === task.completion.trueAnswer.trim().toLowerCase()
+    ) {
+      progress.taskStatuses.set(task.id, "completed");
+      incorrectAnswers.delete(task.id);
+    } else {
+      incorrectAnswers.add(task.id);
+    }
+  }
+
   const nextTaskId = $derived(config.tasks.find((task) => !progress.taskStatus(task))?.id);
   let openTask = $state<{ id: string | null; nextTaskId?: string }>();
   const expandedId = $derived(
@@ -101,8 +120,9 @@
                 <ul class="mt-1">
                   {#each config.tasks as task (task.id)}
                     {@const status = progress.taskStatus(task)}
-                    {@const canExpand = status !== "completed"}
+                    {@const canExpand = status !== "completed" || !!task.action?.href}
                     {@const expanded = canExpand && expandedId === task.id}
+                    {@const rule = task.completion}
                     <li
                       class={[
                         "rounded-lg transition-colors motion-reduce:transition-none",
@@ -185,6 +205,64 @@
                               >
                                 {#if task.description}
                                   <p class="text-sm text-muted-foreground">{task.description}</p>
+                                {/if}
+                                {#if task.action || (!status && rule?.type === "button")}
+                                  <div class="flex flex-wrap items-center gap-2">
+                                    {#if task.action?.href}
+                                      <Button
+                                        class="h-auto min-h-8 max-w-full whitespace-normal"
+                                        href={task.action.href}
+                                        target={task.action.external ? "_blank" : undefined}
+                                        rel={task.action.external
+                                          ? "noopener noreferrer"
+                                          : undefined}
+                                        onclick={() => {
+                                          if (task.action?.external) progress.visitedLinks.add(task.id);
+                                        }}
+                                      >
+                                        {task.action.label}
+                                        {#if task.action.external}
+                                          <ExternalLink class="size-3" aria-hidden="true" />
+                                          <span class="sr-only"> (opens in a new tab)</span>
+                                        {/if}
+                                      </Button>
+                                    {:else if task.action}
+                                      <Button disabled>{task.action.label}</Button>
+                                    {/if}
+
+                                    {#if !status && rule?.type === "button" && (!rule.after || progress.visitedLinks.has(task.id))}
+                                      <Button
+                                        onclick={() => progress.taskStatuses.set(task.id, "completed")}
+                                      >
+                                        {rule.label}
+                                      </Button>
+                                    {/if}
+                                  </div>
+                                {/if}
+
+                                {#if !status && rule?.type === "input" && (!rule.after || progress.visitedLinks.has(task.id))}
+                                  <form
+                                    class="space-y-2"
+                                    onsubmit={(event) => {
+                                      event.preventDefault();
+                                      submitAnswer(task, event.currentTarget);
+                                    }}
+                                  >
+                                    <label class="block space-y-1 text-sm">
+                                      <span>{rule.label}</span>
+                                      <Input
+                                        name="answer"
+                                        required
+                                        oninput={() => incorrectAnswers.delete(task.id)}
+                                      />
+                                    </label>
+                                    <Button type="submit">Submit</Button>
+                                    {#if incorrectAnswers.has(task.id)}
+                                      <p role="alert" class="text-sm text-destructive">
+                                        That answer didn’t match. Try again.
+                                      </p>
+                                    {/if}
+                                  </form>
                                 {/if}
                               </div>
                             {/if}

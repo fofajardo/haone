@@ -11,8 +11,10 @@ class NotificationManager {
     if (browser) {
       this.#isSupported =
         "Notification" in window && "serviceWorker" in navigator && "PushManager" in window;
-      this.#permission = Notification.permission;
-      this.#checkCurrentSubscription();
+      if (this.#isSupported) {
+        this.#permission = Notification.permission;
+        this.#checkCurrentSubscription();
+      }
     }
   }
 

@@ -16,12 +16,21 @@ function isBlockedService(value: unknown): value is keyof typeof serviceRoutes {
   return typeof value === "string" && Object.hasOwn(serviceRoutes, value);
 }
 
+type OnboardingCompletion =
+  | { type: "button"; after: boolean; label: string }
+  | { type: "linkVisited" }
+  | { type: "pushNotification" }
+  | { type: "input"; label: string; trueAnswer: string; after: boolean }
+  | { type: "event"; event: string };
+
 export interface OnboardingTask {
   id: string;
   title: string;
   description: string;
   required: boolean;
   completeOnActivation: boolean;
+  completion: OnboardingCompletion | null;
+  action: { label: string; href?: string; external?: boolean } | null;
 }
 
 export interface OnboardingChecklistConfig {
@@ -50,6 +59,40 @@ function text(value: unknown): string {
   return typeof value === "string" ? value.trim() : "";
 }
 
+function parseCompletion(value: unknown): OnboardingCompletion | null {
+  const rule = asRecord(value);
+
+  switch (rule.type) {
+    case "button":
+      return {
+        type: "button",
+        after: rule.after === true,
+        label: text(rule.label) || "Mark as done"
+      };
+    case "linkVisited":
+      return { type: "linkVisited" };
+    case "pushNotification":
+      return { type: "pushNotification" };
+    case "input": {
+      const trueAnswer = text(rule.trueAnswer);
+      return trueAnswer
+        ? {
+            type: "input",
+            label: text(rule.label) || "Enter your answer",
+            trueAnswer,
+            after: rule.after === true
+          }
+        : null;
+    }
+    case "event": {
+      const event = text(rule.event);
+      return event ? { type: "event", event } : null;
+    }
+    default:
+      return null;
+  }
+}
+
 function matchesList(value: unknown, matches: (entry: string) => boolean, all = false) {
   if (value === undefined) return true;
   if (!Array.isArray(value) || !value.every((entry) => typeof entry === "string")) return false;
@@ -69,6 +112,28 @@ function isVisible(value: unknown, accountType: string) {
       true
     )
   );
+}
+
+function taskAction(value: unknown): OnboardingTask["action"] {
+  const action = asRecord(value);
+  const label = text(action.label);
+  if (!label) return null;
+
+  if (action.type === "enable-push") {
+    return { label, href: "/resident/settings#notifications" };
+  }
+
+  if (action.type === "policy" || action.type === "external-link") {
+    try {
+      const url = new URL(text(action.url));
+      if (url.protocol === "https:" && url.hostname !== "example.com") {
+        return { label, href: url.href, external: true };
+      }
+    } catch {
+    }
+  }
+
+  return { label };
 }
 
 export function getOnboardingChecklist(
@@ -95,7 +160,9 @@ export function getOnboardingChecklist(
       title,
       description: text(task.description),
       required: task.required !== false,
-      completeOnActivation: task.completion === true
+      completeOnActivation: task.completion === true,
+      completion: parseCompletion(task.completion),
+      action: taskAction(task.action)
     });
   }
 

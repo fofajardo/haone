@@ -32,6 +32,18 @@
     }
   });
 
+  const blockedByChecklist = $derived.by(() => {
+    const checklist = onboarding;
+    const progress = onboardingProgress;
+    if (!checklist?.blockServices || !progress) return false;
+
+    const pathname = page.url.pathname;
+    return (
+      checklist.blockedPaths.some((path) => pathname === path || pathname.startsWith(`${path}/`)) &&
+      !progress.allRequiredDone(checklist.tasks)
+    );
+  });
+
   const isLoading = $derived(
     isLoadingAuth ||
       (auth.isAuthenticated && !residentState.status) ||
@@ -72,6 +84,10 @@
         goto("/sign-in");
         return;
       }
+      if (blockedByChecklist) {
+        goto("/resident", { replaceState: true });
+        return;
+      }
       if (
         page.url.pathname.startsWith("/resident/achievements") &&
         auth.ability.cannot("view", "Achievement")
@@ -107,5 +123,7 @@
 </script>
 
 <AppShell {isLoading}>
-  {@render children()}
+  {#if !blockedByChecklist}
+    {@render children()}
+  {/if}
 </AppShell>
