@@ -162,7 +162,12 @@
 
   function skipTour() {
     const progress = onboarding.progress;
-    if (progress && tourTask && !tourTask.required && progress.taskStatus(tourTask) !== "completed") {
+    if (
+      progress &&
+      tourTask &&
+      !tourTask.required &&
+      progress.taskStatus(tourTask) !== "completed"
+    ) {
       progress.save({ type: "setTaskStatus", taskId: tourTask.id, status: "skipped" });
     }
   }

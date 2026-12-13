@@ -123,8 +123,7 @@ export const settingsService = {
     if (error) handleSupabaseError(error);
 
     const profiles = data?.onboarding_progress as
-      | Record<string, SavedOnboardingProgress>
-      | undefined;
+      Record<string, SavedOnboardingProgress> | undefined;
     const saved = profiles && Object.hasOwn(profiles, key) ? profiles[key] : undefined;
     return saved ?? { tasks: {} };
   },

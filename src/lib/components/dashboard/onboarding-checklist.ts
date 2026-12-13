@@ -140,8 +140,7 @@ function taskAction(value: unknown): OnboardingTask["action"] {
       if (url.protocol === "https:" && url.hostname !== "example.com") {
         return { label, href: url.href, external: true };
       }
-    } catch {
-    }
+    } catch {}
   }
 
   return { label };

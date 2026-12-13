@@ -1,17 +1,17 @@
-import { createContext } from "svelte";
-import { SvelteMap, SvelteSet } from "svelte/reactivity";
 import {
   settingsService,
   type OnboardingProgressChange,
   type SavedOnboardingProgress
 } from "$api/services/settings-service";
-import { auth } from "$state/auth.svelte";
-import { notifications } from "$state/notifications.svelte";
 import type {
   OnboardingChecklistConfig,
   OnboardingTask,
   OnboardingTaskStatus
 } from "$components/dashboard/onboarding-checklist";
+import { auth } from "$state/auth.svelte";
+import { notifications } from "$state/notifications.svelte";
+import { createContext } from "svelte";
+import { SvelteMap, SvelteSet } from "svelte/reactivity";
 
 export class OnboardingProgress {
   readonly visitedLinks = new SvelteSet<string>();

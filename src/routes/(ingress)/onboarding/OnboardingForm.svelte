@@ -169,8 +169,6 @@
     }
   }
 
-
-
   $effect(() => {
     if (status) {
       const isAllowed = allowedReservationTypes.includes(reservationType);
@@ -208,7 +206,7 @@
     livedLastName: "",
     sex: "",
     gender: "",
-    checkInDate: "",
+    checkInDate: ""
   });
 
   $effect(() => {
@@ -266,7 +264,8 @@
       (!formData.studentNo && isStudentNoRequired) ||
       !formData.college ||
       !formData.sex ||
-      !formData.program) {
+      !formData.program
+    ) {
       toast.error("Please fill in all fields.");
       return;
     }
@@ -617,15 +616,12 @@
                   class="w-full"
                   disabled={!formData.college || isAcademicDisabled}
                 />
-                {#if reservationType !== ReservationType.STUDENT &&
-                reservationType !== ReservationType.BOOTCAMP &&
-                reservationType !== ReservationType.ALUMNUS
-                }
-                <div class="rounded-lg bg-muted/50 p-3">
-                  If you didn’t attend UPLB, select “No College Information” and
-                  “No Degree Program Information.”
-                </div>
-              {/if}
+                {#if reservationType !== ReservationType.STUDENT && reservationType !== ReservationType.BOOTCAMP && reservationType !== ReservationType.ALUMNUS}
+                  <div class="rounded-lg bg-muted/50 p-3">
+                    If you didn’t attend UPLB, select “No College Information” and “No Degree
+                    Program Information.”
+                  </div>
+                {/if}
               </div>
 
               {#if status.profile?.college}

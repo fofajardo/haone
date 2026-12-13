@@ -54,7 +54,10 @@
   let activeSteps = $state.raw<TourStep[]>([]);
   const currentStep = $derived(activeSteps[current]);
   const tracker = createTourTarget();
-  const spotlight = new Tween<TargetRect>({ x: 0, y: 0, width: 0, height: 0 }, { easing: cubicOut });
+  const spotlight = new Tween<TargetRect>(
+    { x: 0, y: 0, width: 0, height: 0 },
+    { easing: cubicOut }
+  );
   const spotlightRect = $derived(tracker.measurement ? spotlight.current : null);
   let previousElement: HTMLElement | null = null;
 
@@ -158,7 +161,14 @@
   }
 
   function handleKeydown(event: KeyboardEvent) {
-    if (!open || !ready || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) {
+    if (
+      !open ||
+      !ready ||
+      event.defaultPrevented ||
+      event.altKey ||
+      event.ctrlKey ||
+      event.metaKey
+    ) {
       return;
     }
     if (event.key === "Escape") {
@@ -186,7 +196,7 @@
     <TourCard
       step={currentStep}
       rect={tracker.measurement?.rect ?? null}
-      current={current}
+      {current}
       total={activeSteps.length}
       active={open}
       {type}

@@ -136,9 +136,15 @@
             <span class="font-semibold text-brand tabular-nums">{percentage}%</span>
           </div>
           {#if progress.saveFailed}
-            <div class="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-lg bg-muted p-3">
+            <div
+              class="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-lg bg-muted p-3"
+            >
               <p role="alert" class="text-sm">Couldn’t save your onboarding progress.</p>
-              <Button variant="outline" size="sm" onclick={() => void progress.savePendingChanges()}>
+              <Button
+                variant="outline"
+                size="sm"
+                onclick={() => void progress.savePendingChanges()}
+              >
                 Retry
               </Button>
             </div>
@@ -160,7 +166,8 @@
                   {#each config.tasks as task (task.id)}
                     {@const status = progress.taskStatus(task)}
                     {@const canStartTour = task.action?.type === "start-tour" && !!onStartTour}
-                    {@const canExpand = status !== "completed" || !!task.action?.href || canStartTour}
+                    {@const canExpand =
+                      status !== "completed" || !!task.action?.href || canStartTour}
                     {@const expanded = canExpand && expandedId === task.id}
                     {@const rule = task.completion}
                     <li
@@ -257,7 +264,8 @@
                                           ? "noopener noreferrer"
                                           : undefined}
                                         onclick={() => {
-                                          if (task.action?.external) progress.recordLinkVisit(task.id);
+                                          if (task.action?.external)
+                                            progress.recordLinkVisit(task.id);
                                         }}
                                       >
                                         {task.action.label}
@@ -306,7 +314,9 @@
                                         oninput={() => incorrectAnswers.delete(task.id)}
                                       />
                                     </label>
-                                    <Button type="submit" disabled={progress.isSaving}>Submit</Button>
+                                    <Button type="submit" disabled={progress.isSaving}>
+                                      Submit
+                                    </Button>
                                     {#if incorrectAnswers.has(task.id)}
                                       <p role="alert" class="text-sm text-destructive">
                                         That answer didn’t match. Try again.
