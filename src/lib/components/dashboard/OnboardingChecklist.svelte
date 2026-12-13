@@ -51,8 +51,17 @@
         ? nextTaskId
         : null
   );
-  let minimized = $state(untrack(() => config.display.startMinimized));
-  let dismissed = $state(false);
+  let minimized = $state(untrack(() => progress.savedMinimized ?? config.display.startMinimized));
+  let dismissed = $state(
+    untrack(
+      () =>
+        !!progress.dismissedAt &&
+        config.tasks.every(
+          (task) => !task.required || progress.dismissedRequiredTaskIds.includes(task.id)
+        ) &&
+        progress.allRequiredDone(config.tasks)
+    )
+  );
 
   const applicableTasks = $derived(
     config.tasks.filter((task) => task.required || progress.taskStatus(task) !== "skipped")
