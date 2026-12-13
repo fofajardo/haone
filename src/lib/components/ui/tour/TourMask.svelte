@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { prefersReducedMotion } from "svelte/motion";
+  import { fade } from "svelte/transition";
   import type { TargetRect } from "./tour-target.svelte";
 
   let {
@@ -39,6 +41,7 @@
   width="100%"
   height="100%"
   aria-hidden="true"
+  transition:fade|global={{ duration: prefersReducedMotion.current ? 0 : 180 }}
 >
   <defs>
     <mask id={maskId} maskUnits="userSpaceOnUse" x="0" y="0" width="100%" height="100%">

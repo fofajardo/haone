@@ -1,5 +1,8 @@
 <script lang="ts">
-  import { tick } from "svelte";
+  import { tick, untrack } from "svelte";
+  import { cubicOut } from "svelte/easing";
+  import { prefersReducedMotion, Tween } from "svelte/motion";
+  import { fade } from "svelte/transition";
   import { X } from "@lucide/svelte";
   import { Button } from "$ui/button";
   import type { TourStep } from "./Tour.svelte";
@@ -33,13 +36,15 @@
     onclose: () => void;
   } = $props();
 
-  const position = $derived(placeCard(rect));
+  const position = new Tween({ x: 0, y: 0 }, { easing: cubicOut });
   const indicators = $derived(Array.from({ length: total }, (_, index) => index));
   let card = $state<HTMLElement | null>(null);
   let viewportWidth = $state(1024);
   let viewportHeight = $state(768);
   let cardWidth = $state(0);
   let cardHeight = $state(0);
+  let positioned = $state(false);
+  let placedStep: TourStep | undefined;
 
   function placeCard(anchor: TargetRect | null) {
     const edge = 12;
@@ -83,8 +88,20 @@
   }
 
   $effect(() => {
+    const next = placeCard(rect);
+    const currentStep = step;
+    const duration =
+      prefersReducedMotion.current || !placedStep ? 0 : placedStep === currentStep ? 120 : 240;
+    placedStep = currentStep;
+    untrack(() => {
+      void position.set(next, { duration });
+    });
+    positioned = true;
+  });
+
+  $effect(() => {
     const element = card;
-    if (!active || !element) return;
+    if (!active || !positioned || !element) return;
     void tick().then(() => {
       if (active && element.isConnected) element.focus({ preventScroll: true });
     });
@@ -125,8 +142,10 @@
       ? "border-primary bg-primary text-primary-foreground"
       : "bg-popover text-popover-foreground"
   ]}
-  style:transform={`translate3d(${position.x}px, ${position.y}px, 0)`}
+  style:visibility={positioned ? undefined : "hidden"}
+  style:transform={`translate3d(${position.current.x}px, ${position.current.y}px, 0)`}
   style:z-index={zIndex + 1}
+  transition:fade|global={{ duration: prefersReducedMotion.current ? 0 : 170 }}
 >
   <Button
     variant="ghost"
@@ -145,6 +164,8 @@
     {#key current}
       <div
         class="col-start-1 row-start-1 space-y-2 pr-7"
+        in:fade={{ duration: prefersReducedMotion.current ? 0 : 160 }}
+        out:fade={{ duration: prefersReducedMotion.current ? 0 : 110 }}
       >
         {#if step.cover}<img src={step.cover} alt="" class="w-full rounded-md" />{/if}
         <h2 class="font-semibold">{step.title}</h2>
@@ -162,7 +183,7 @@
         <span class="grid w-3 place-items-center">
           <span
             class={[
-              "h-1.5 rounded-full",
+              "h-1.5 rounded-full transition-[width,background-color,opacity] duration-200 motion-reduce:transition-none",
               index === current
                 ? type === "primary"
                   ? "w-2.5 bg-primary-foreground"

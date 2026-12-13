@@ -29,10 +29,11 @@
 
 <script lang="ts">
   import { onMount, tick, untrack } from "svelte";
-  import { prefersReducedMotion } from "svelte/motion";
+  import { cubicOut } from "svelte/easing";
+  import { prefersReducedMotion, Tween } from "svelte/motion";
   import TourCard from "./TourCard.svelte";
   import TourMask from "./TourMask.svelte";
-  import { createTourTarget, resolveTourTarget } from "./tour-target.svelte";
+  import { createTourTarget, resolveTourTarget, type TargetRect } from "./tour-target.svelte";
 
   let {
     open = $bindable(false),
@@ -53,6 +54,10 @@
   let activeSteps = $state.raw<TourStep[]>([]);
   const currentStep = $derived(activeSteps[current]);
   const tracker = createTourTarget();
+  const spotlight = new Tween<TargetRect>({ x: 0, y: 0, width: 0, height: 0 }, { easing: cubicOut });
+  const spotlightRect = $derived(tracker.measurement ? spotlight.current : null);
+  let previousElement: HTMLElement | null = null;
+
   onMount(() => {
     mounted = true;
   });
@@ -103,6 +108,25 @@
       }
     }
     return tracker.detach;
+  });
+
+  $effect(() => {
+    const measurement = tracker.measurement;
+    if (!open || !ready || !measurement) {
+      previousElement = null;
+      return;
+    }
+
+    const duration =
+      prefersReducedMotion.current || !previousElement
+        ? 0
+        : previousElement === measurement.element
+          ? 90
+          : 260;
+    previousElement = measurement.element;
+    untrack(() => {
+      void spotlight.set(measurement.rect, { duration });
+    });
   });
 
   function move(direction: -1 | 1) {
@@ -157,7 +181,7 @@
 {#if mounted && open && ready && currentStep}
   <div use:portal class="contents">
     {#if currentStep.mask ?? mask}
-      <TourMask rect={tracker.measurement?.rect ?? null} {zIndex} />
+      <TourMask rect={spotlightRect} {zIndex} />
     {/if}
     <TourCard
       step={currentStep}
