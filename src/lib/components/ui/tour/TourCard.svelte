@@ -13,7 +13,6 @@
     rect,
     total,
     current,
-    active,
     type = "default",
     zIndex,
     onprev,
@@ -106,7 +105,7 @@
       if (active && element.isConnected) element.focus({ preventScroll: true });
     });
   });
-
+  let active = $state(false);
   function handleTab(event: KeyboardEvent) {
     if (!active || event.key !== "Tab" || !card) return;
     const buttons = [...card.querySelectorAll<HTMLButtonElement>("button:not([disabled])")];
@@ -114,8 +113,12 @@
     const last = buttons.at(-1);
     if (!first || !last) return;
 
-    const active = document.activeElement;
-    if (!card.contains(active) || active === card || active === (event.shiftKey ? first : last)) {
+    const activeElement = document.activeElement;
+    if (
+      !card.contains(activeElement) ||
+      activeElement === card ||
+      activeElement === (event.shiftKey ? first : last)
+    ) {
       event.preventDefault();
       (event.shiftKey ? last : first).focus();
     }
@@ -212,7 +215,9 @@
         size="sm"
         onclick={current === total - 1 ? onfinish : onnext}
       >
-        {current === total - 1 ? (step.finishButtonText ?? "Finish") : (step.nextButtonText ?? "Next")}
+        {current === total - 1
+          ? (step.finishButtonText ?? "Finish")
+          : (step.nextButtonText ?? "Next")}
       </Button>
     </div>
   </div>
