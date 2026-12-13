@@ -30,6 +30,152 @@
       "Be mindful and inform others if you will not be able to attend.",
       "Inform other residents when done with your laundry."
     ],
-    "hero": []
+    "hero": [],
+    "onboarding": {
+      "enabled": true,
+      "title": "Get started with HAOne",
+      "description": "Set up your resident portal to access all features of the app.",
+      "blockServices": true,
+      "blockedServices": [
+        "finance",
+        "laundry",
+        "fridge",
+        "paymentRequest",
+        "achievement",
+        "leaderboards"
+      ],
+      "visibility": {
+        "roles": ["resident"],
+        "accountTypes": [],
+        "requiredFeatureFlags": []
+      },
+      "display": {
+        "startMinimized": false,
+        "autoExpandNextTask": true,
+        "allowMinimize": true,
+        "allowDismissWhenComplete": true
+      },
+      "tasks": [
+        {
+          "id": "complete-profile",
+          "enabled": true,
+          "required": true,
+          "title": "Complete your profile and reservation",
+          "description": "You completed this during registration.",
+          "completion": true
+        },
+        {
+          "id": "acknowledge-policies",
+          "enabled": true,
+          "required": true,
+          "title": "Review the NFRH Association Existing Policies",
+          "description": "Read and acknowledge the current residence hall policies.",
+          "icon": "ClipboardCheck",
+          "action": {
+            "type": "policy",
+            "label": "Review policies",
+            "url": "https://example.com/policies"
+          },
+          "completion": {
+            "type": "input",
+            "after": true,
+            "trueAnswer": "12345",
+            "label": "Enter the code"
+          }
+        },
+        {
+          "id": "connect-messenger",
+          "enabled": true,
+          "required": true,
+          "title": "Connect with the Sample Association on Messenger",
+          "description": "Open the Messenger invite and confirm once you’ve joined.",
+          "icon": "MessageCircle",
+          "action": {
+            "type": "external-link",
+            "label": "Open Messenger",
+            "url": "https://example.com/messenger"
+          },
+          "completion": {
+            "type": "button",
+            "after": true,
+            "label": "Mark as done"
+          }
+        },
+        {
+          "id": "follow-facebook",
+          "enabled": true,
+          "required": true,
+          "title": "Follow the residence hall’s Facebook page",
+          "description": "Visit the official page and confirm once you’ve followed it.",
+          "icon": "ExternalLink",
+          "action": {
+            "type": "external-link",
+            "label": "Visit Facebook page",
+            "url": "https://example.com/facebook"
+          },
+          "completion": {
+            "type": "button",
+            "after": true,
+            "label": "Mark as done"
+          }
+        },
+        {
+          "id": "enable-notifications",
+          "enabled": true,
+          "required": true,
+          "title": "Enable HAOne Push Notifications",
+          "description": "Receive announcements and service updates.",
+          "icon": "Bell",
+          "action": { "type": "enable-push", "label": "Enable notifications" },
+          "completion": {
+            "type": "pushNotification"
+          }
+        },
+        {
+          "id": "guided-tour",
+          "enabled": true,
+          "required": true,
+          "title": "Take a guided tour",
+          "description": "Get familiar with the resident dashboard.",
+          "icon": "Route",
+          "action": { "type": "start-tour", "label": "Start tour" },
+          "completion": { "type": "event", "event": "tour-finished" }
+        }
+      ],
+      "tour": {
+        "steps": [
+          {
+            "id": "welcome",
+            "target": "dashboard-welcome",
+            "title": "Welcome to HAOne",
+            "description": "This is your resident dashboard for the selected academic term."
+          },
+          {
+            "id": "laundry",
+            "target": "dashboard-laundry-area",
+            "title": "Laundry Area",
+            "description": "Check laundry availability and your next reservation."
+          },
+          {
+            "id": "status",
+            "target": "dashboard-resident-status",
+            "title": "Resident status",
+            "description": "Review your room assignment, payment status, and amount due."
+          },
+          {
+            "id": "announcements",
+            "target": "dashboard-announcements",
+            "title": "Announcements",
+            "description": "Find updates from your residence hall."
+          },
+          {
+            "id": "tools",
+            "target": "dashboard-tools",
+            "title": "Resident tools",
+            "description": "Find the services available to your account."
+          }
+        ]
+      }
+    }
   }
 }
