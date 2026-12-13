@@ -2,6 +2,21 @@ import type { UserSettingsRecord } from "$lib/types";
 import { isUuid } from "$utils/parsers";
 import { cachedQuery, handleSupabaseError, supabase } from "./common";
 
+export type OnboardingTaskStatus = "completed" | "skipped";
+
+export interface SavedOnboardingProgress {
+  tasks: Record<string, { linkVisited?: boolean; status?: OnboardingTaskStatus }>;
+  minimized?: boolean;
+  dismissedAt?: string | null;
+  dismissedRequiredTaskIds?: string[];
+}
+
+export type OnboardingProgressChange =
+  | { type: "visitLink"; taskId: string }
+  | { type: "setTaskStatus"; taskId: string; status: OnboardingTaskStatus }
+  | { type: "setMinimized"; minimized: boolean }
+  | { type: "dismiss"; requiredTaskIds: string[] };
+
 export const settingsService = {
   async fetchUserSettings(
     residentId: string,
@@ -87,6 +102,51 @@ export const settingsService = {
     if (error) {
       handleSupabaseError(error);
     }
+  },
+
+  async fetchOnboardingProgress(
+    residentId: string,
+    instanceKey: string
+  ): Promise<SavedOnboardingProgress> {
+    if (!supabase) throw new Error("Supabase is unavailable.");
+    if (!isUuid(residentId)) throw new Error("Invalid resident ID.");
+
+    const key = instanceKey.trim();
+    if (!key) throw new Error("Missing onboarding instance key.");
+
+    const { data, error } = await supabase
+      .from("user_settings")
+      .select("onboarding_progress")
+      .eq("resident_id", residentId)
+      .maybeSingle();
+
+    if (error) handleSupabaseError(error);
+
+    const profiles = data?.onboarding_progress as
+      | Record<string, SavedOnboardingProgress>
+      | undefined;
+    const saved = profiles && Object.hasOwn(profiles, key) ? profiles[key] : undefined;
+    return saved ?? { tasks: {} };
+  },
+
+  async saveOnboardingProgress(
+    instanceKey: string,
+    change: OnboardingProgressChange
+  ): Promise<SavedOnboardingProgress> {
+    if (!supabase) throw new Error("Supabase is unavailable.");
+
+    const key = instanceKey.trim();
+    if (!key) throw new Error("Missing onboarding instance key.");
+
+    const { data, error } = await supabase.rpc("save_onboarding_progress", {
+      p_instance_key: key,
+      p_change: change
+    });
+
+    if (error) handleSupabaseError(error);
+    if (!data) throw new Error("Supabase did not return the saved onboarding progress.");
+
+    return data as SavedOnboardingProgress;
   },
 
   async verifyAccess(): Promise<void> {
