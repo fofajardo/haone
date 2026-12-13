@@ -212,7 +212,7 @@
                           <Collapsible.Content forceMount>
                             {#if expanded}
                               <div
-                                class="space-y-3 p-4"
+                                class="space-y-3 ps-11.5 pe-4 pt-1 pb-4"
                                 transition:slide={accordionTransition}
                               >
                                 {#if task.description}
