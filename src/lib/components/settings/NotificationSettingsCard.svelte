@@ -26,7 +26,7 @@
   }
 </script>
 
-<Card.Root>
+<Card.Root id="notifications">
   <Card.Header>
     <Card.Title>Notifications</Card.Title>
     <Card.Description>Manage your alert preferences.</Card.Description>

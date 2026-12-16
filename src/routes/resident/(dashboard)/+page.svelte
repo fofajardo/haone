@@ -2,6 +2,7 @@
   import { auth } from "$state/auth.svelte";
   import { onMount } from "svelte";
   import { Button } from "$ui/button";
+  import { Tour, type TourStep } from "$ui/tour";
   import {
     RefreshCcw,
     Wallet,
@@ -20,7 +21,9 @@
   import { formatTermLabel } from "$utils/formatters";
   import { pageState } from "$state/page-info.svelte";
   import DashboardActionCard from "$components/dashboard/DashboardActionCard.svelte";
+  import OnboardingChecklist from "$components/dashboard/OnboardingChecklist.svelte";
   import type { ResidentStatus } from "$state/resident-state.svelte";
+  import { getResidentOnboarding } from "$state/onboarding-progress.svelte";
   import {
     fetchResidentStatus,
     isResidentRouteAllowed
@@ -121,6 +124,54 @@
     return allActions.filter((tool) => isResidentRouteAllowed(tool.href, type, room));
   });
 
+  const onboarding = getResidentOnboarding();
+  const tourTask = $derived(
+    onboarding.checklist?.tasks.find((task) => task.action?.type === "start-tour")
+  );
+  const tourSteps = $derived<TourStep[]>(
+    (onboarding.checklist?.tourSteps ?? []).map((step) => ({
+      title: step.title,
+      description: step.description,
+      target: () => document.getElementById(step.target)
+    }))
+  );
+  const canStartTour = $derived(!!tourTask && tourSteps.length > 0);
+  let tourOpen = $state(false);
+  let tourStep = $state(0);
+
+  function startTour() {
+    if (isLoading) return;
+    tourStep = 0;
+    tourOpen = true;
+  }
+
+  function finishTour() {
+    const { checklist, progress } = onboarding;
+    if (!checklist || !progress) return;
+
+    for (const task of checklist.tasks) {
+      if (
+        task.completion?.type === "event" &&
+        task.completion.event === "tour-finished" &&
+        progress.taskStatus(task) !== "completed"
+      ) {
+        progress.save({ type: "setTaskStatus", taskId: task.id, status: "completed" });
+      }
+    }
+  }
+
+  function skipTour() {
+    const progress = onboarding.progress;
+    if (
+      progress &&
+      tourTask &&
+      !tourTask.required &&
+      progress.taskStatus(tourTask) !== "completed"
+    ) {
+      progress.save({ type: "setTaskStatus", taskId: tourTask.id, status: "skipped" });
+    }
+  }
+
   onMount(() => {
     pageState.title = "Dashboard";
     pageState.isTopLevel = true;
@@ -134,8 +185,8 @@
 
 <div class="mx-auto max-w-7xl space-y-8">
   <!-- Header Section -->
-  <div class="mb-5 flex items-start justify-between">
-    <div>
+  <div id="dashboard-welcome" class="mb-5 flex items-start justify-between">
+    <div id="dashboard-status" tabindex="-1">
       <h1 class="mb-2 text-4xl font-bold tracking-tight">
         Welcome back, {namecase(auth.preferredName)}
       </h1>
@@ -166,19 +217,27 @@
     </ErrorView>
   {/if}
 
+  {#if onboarding.checklist && onboarding.progress}
+    <OnboardingChecklist
+      config={onboarding.checklist}
+      progress={onboarding.progress}
+      onStartTour={canStartTour && !isLoading ? startTour : undefined}
+    />
+  {/if}
+
   <div class="mt-6 grid min-w-0 gap-8 lg:grid-cols-3">
     <!-- Recent Transactions (1 col) -->
     <div class="min-w-0">
       <RecentActivityCard {status} />
     </div>
     <!-- Announcements Section (2 cols) -->
-    <div class="min-w-0 lg:col-span-2">
+    <div id="dashboard-announcements" class="min-w-0 lg:col-span-2">
       <AnnouncementsSection />
     </div>
   </div>
 
   <!-- Tools Section (3 cols) -->
-  <div class="my-6 space-y-6">
+  <div id="dashboard-tools" class="my-6 space-y-6">
     <h2 class="h2-base">Tools</h2>
     <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
       {#each actions as tool}
@@ -187,3 +246,14 @@
     </div>
   </div>
 </div>
+
+{#if canStartTour}
+  <Tour
+    bind:open={tourOpen}
+    bind:current={tourStep}
+    steps={tourSteps}
+    restoreFocus={() => document.getElementById("dashboard-status")}
+    onfinish={finishTour}
+    onskip={skipTour}
+  />
+{/if}

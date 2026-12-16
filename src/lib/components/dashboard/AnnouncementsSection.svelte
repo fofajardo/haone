@@ -3,7 +3,7 @@
   import { fetchAnnouncements } from "$api/controllers/announcement-controller";
   import type { AnnouncementRecord } from "$lib/types";
   import * as Card from "$ui/card";
-  import { ChevronRight, ChevronLeft } from "@lucide/svelte";
+  import { ChevronRight, ChevronLeft, Megaphone } from "@lucide/svelte";
   import { Button } from "$ui/button";
   import RichTextRenderer from "$components/editor/RichTextRenderer.svelte";
   import { Badge } from "$ui/badge";
@@ -11,16 +11,21 @@
   import { goto } from "$app/navigation";
   import { Skeleton } from "$components/ui/skeleton";
   import { computeDaysAgo } from "$utils/calendar";
+  import EmptyView from "$components/content/EmptyView.svelte";
+  import ErrorView from "$components/content/ErrorView.svelte";
 
   let announcements = $state<AnnouncementRecord[]>([]);
   let isLoading = $state(true);
   let activeIndex = $state(0);
+  let error = $state("");
 
   async function loadData() {
+    isLoading = true;
+    error = "";
     try {
       announcements = await fetchAnnouncements();
     } catch (e) {
-      console.error(e);
+      error = e instanceof Error ? e.message : "Couldn’t load announcements.";
     } finally {
       isLoading = false;
     }
@@ -37,12 +42,9 @@
   onMount(loadData);
 </script>
 
-{#if isLoading}
-  <Skeleton class="h-175 w-full" />
-{:else if announcements.length > 0}
-  <div class="flex flex-row items-center justify-between">
-    <h2 class="h2-base">Announcements</h2>
-    {#if announcements.length > 1}
+<div class="flex flex-row items-center justify-between">
+  <h2 class="h2-base">Announcements</h2>
+  {#if !isLoading && !error && announcements.length > 1}
       <div class="flex items-center gap-1">
         <Button
           variant="ghost"
@@ -65,8 +67,18 @@
           <ChevronRight class="h-4 w-4" />
         </Button>
       </div>
-    {/if}
+  {/if}
+</div>
+
+{#if isLoading}
+  <Skeleton class="mt-6 h-175 w-full" />
+{:else if error}
+  <div class="mt-6">
+    <ErrorView {error}>
+      <Button onclick={loadData} class="mt-4">Retry</Button>
+    </ErrorView>
   </div>
+{:else if announcements.length > 0}
   <div
     onclick={() => goto(`/resident/announcements/${announcements[activeIndex].slug}`)}
     onkeydown={(e) => {
@@ -133,4 +145,14 @@
       {/if}
     </Card.Root>
   </div>
+{:else}
+  <EmptyView
+    class="mt-6"
+    title="No announcements posted."
+    description="Check back later for important updates."
+  >
+    {#snippet icon()}
+      <Megaphone class="size-8 text-muted-foreground" aria-hidden="true" />
+    {/snippet}
+  </EmptyView>
 {/if}

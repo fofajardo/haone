@@ -175,7 +175,7 @@
       />
     </div>
 
-    <Card.Root class="mt-6 overflow-hidden p-0">
+    <Card.Root id="dashboard-laundry-area" class="mt-6 overflow-hidden p-0">
       <Card.Content class="divide-y p-0">
         <!-- Current User in Laundry Area -->
         <ActivityItem icon={WashingMachine} iconClass="bg-brand/10 text-brand">
@@ -245,7 +245,7 @@
   {#if !status || (status.account && status.currEntry?.reservationType !== ReservationType.ALUMNUS)}
     <div>
       <h2 class="h2-base">Status</h2>
-      <Card.Root class="mt-6 overflow-hidden p-0">
+      <Card.Root id="dashboard-resident-status" class="mt-6 overflow-hidden p-0">
         <Card.Content class="divide-y p-0">
           <ActivityItem icon={MapPinIcon} title="Room">
             {#snippet right()}

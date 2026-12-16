@@ -1,10 +1,12 @@
 <script lang="ts">
   let {
+    id,
     title,
     description,
     href,
     icon: Icon
   }: {
+    id?: string;
     title: string;
     description: string;
     href: string;
@@ -12,7 +14,11 @@
   } = $props();
 </script>
 
-<a {href} class="group relative flex h-full gap-4 rounded-2xl border-2 border-transparent bg-card">
+<a
+  {id}
+  {href}
+  class="group relative flex h-full gap-4 rounded-2xl border-2 border-transparent bg-card"
+>
   <div
     class="h-fit w-fit shrink-0 rounded-xl bg-brand/10 p-2.5 text-brand transition-all duration-300 group-hover:bg-brand/20"
   >
